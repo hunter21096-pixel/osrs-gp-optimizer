@@ -8,29 +8,60 @@ const PORT = Number(process.env.PORT) || 8765;
 const INTERVAL = 15 * 60 * 1000;
 const items = new Map();
 
-// Verified OSRS item IDs, XP per action, and real 3.0s (5-tick) anvil action times.
-// Herblore outputs are (3)-dose potions (what you actually receive when mixing in OSRS).
+// Verified OSRS item IDs, XP per action, output quantity per action, and inventory batch sizes.
+// Herblore finished potions output (3)-dose items; unfinished potions output (unf) items.
 const recipes = [
-  // Smithing: 5-tick (3.0s) anvil action per item; 27 inventory slots available (1 slot reserved for hammer).
-  { skill: 'Smithing', name: 'Bronze dagger', lvl: 1, xp: 12.5, out: 1205, ingredients: [[2349, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Bronze axe', lvl: 1, xp: 12.5, out: 1351, ingredients: [[2349, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Mithril dagger', lvl: 50, xp: 50, out: 1209, ingredients: [[2359, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Mithril platebody', lvl: 68, xp: 250, out: 1121, ingredients: [[2359, 5]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Adamant dagger', lvl: 70, xp: 62.5, out: 1211, ingredients: [[2361, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Adamant platebody', lvl: 88, xp: 312.5, out: 1123, ingredients: [[2361, 5]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Rune dagger', lvl: 85, xp: 75, out: 1213, ingredients: [[2363, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Rune platebody', lvl: 99, xp: 375, out: 1127, ingredients: [[2363, 5]], cycle: 3.0 },
+  // Smithing: Anvil items (5-tick / 3.0s per action; 27 inventory slots available with hammer)
+  { skill: 'Smithing', name: 'Bronze dagger', lvl: 1, xp: 12.5, out: 1205, outQty: 1, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Bronze axe', lvl: 1, xp: 12.5, out: 1351, outQty: 1, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Bronze dart tip (x10)', lvl: 4, xp: 12.5, out: 819, outQty: 10, invActions: 26, ingredients: [[2349, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Iron dart tip (x10)', lvl: 19, xp: 25, out: 820, outQty: 10, invActions: 26, ingredients: [[2351, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Steel dart tip (x10)', lvl: 34, xp: 37.5, out: 821, outQty: 10, invActions: 26, ingredients: [[2353, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Cannonball (x4, standard mould)', lvl: 35, xp: 25.5, out: 2, outQty: 4, invActions: 27, ingredients: [[2353, 1]], cycle: 5.4 },
+  { skill: 'Smithing', name: 'Mithril dagger', lvl: 50, xp: 50, out: 1209, outQty: 1, invActions: 27, ingredients: [[2359, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Mithril dart tip (x10)', lvl: 54, xp: 50, out: 822, outQty: 10, invActions: 26, ingredients: [[2359, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Mithril platebody', lvl: 68, xp: 250, out: 1121, outQty: 1, invActions: 5, ingredients: [[2359, 5]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Adamant dagger', lvl: 70, xp: 62.5, out: 1211, outQty: 1, invActions: 27, ingredients: [[2361, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Adamant dart tip (x10)', lvl: 74, xp: 62.5, out: 823, outQty: 10, invActions: 26, ingredients: [[2361, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Adamant platebody', lvl: 88, xp: 312.5, out: 1123, outQty: 1, invActions: 5, ingredients: [[2361, 5]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Rune dagger', lvl: 85, xp: 75, out: 1213, outQty: 1, invActions: 27, ingredients: [[2363, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Rune dart tip (x10)', lvl: 89, xp: 75, out: 824, outQty: 10, invActions: 26, ingredients: [[2363, 1]], cycle: 3.0 },
+  { skill: 'Smithing', name: 'Rune platebody', lvl: 99, xp: 375, out: 1127, outQty: 1, invActions: 5, ingredients: [[2363, 5]], cycle: 3.0 },
 
-  // Herblore: unfinished potion + secondary => (3)-dose potion, 1 action per potion.
-  { skill: 'Herblore', name: 'Attack potion (3)', lvl: 3, xp: 25, out: 121, ingredients: [[91, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Strength potion (3)', lvl: 12, xp: 50, out: 115, ingredients: [[95, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Restore potion (3)', lvl: 22, xp: 62.5, out: 127, ingredients: [[97, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, xp: 87.5, out: 139, ingredients: [[99, 1], [231, 1]] },
-  { skill: 'Herblore', name: 'Super attack (3)', lvl: 45, xp: 100, out: 145, ingredients: [[101, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, ingredients: [[105, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, ingredients: [[3004, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, ingredients: [[107, 1], [239, 1]] },
-  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, ingredients: [[109, 1], [245, 1]] }
+  // Smithing: Blast Furnace bar smelting (approx. 0.6s-0.9s active furnace time per bar + bank trip; excludes coffer fee)
+  { skill: 'Smithing', name: 'Steel bar (Blast Furnace)', lvl: 30, xp: 17.5, out: 2353, outQty: 1, invActions: 27, ingredients: [[440, 1], [453, 1]], cycle: 0.7 },
+  { skill: 'Smithing', name: 'Gold bar (Blast Furnace)', lvl: 40, xp: 56.2, out: 2357, outQty: 1, invActions: 27, ingredients: [[444, 1]], cycle: 0.7 },
+  { skill: 'Smithing', name: 'Mithril bar (Blast Furnace)', lvl: 50, xp: 30, out: 2359, outQty: 1, invActions: 27, ingredients: [[447, 1], [453, 2]], cycle: 0.8 },
+  { skill: 'Smithing', name: 'Adamantite bar (Blast Furnace)', lvl: 70, xp: 37.5, out: 2361, outQty: 1, invActions: 27, ingredients: [[449, 1], [453, 3]], cycle: 0.9 },
+  { skill: 'Smithing', name: 'Runite bar (Blast Furnace)', lvl: 85, xp: 50, out: 2363, outQty: 1, invActions: 27, ingredients: [[451, 1], [453, 4]], cycle: 1.0 },
+
+  // Herblore: Unfinished potions (clean herb + vial of water => (unf) potion, 0 XP)
+  { skill: 'Herblore', name: 'Ranarr potion (unf)', lvl: 30, xp: 0, out: 99, outQty: 1, ingredients: [[257, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Toadflax potion (unf)', lvl: 34, xp: 0, out: 3002, outQty: 1, ingredients: [[2998, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Irit potion (unf)', lvl: 45, xp: 0, out: 101, outQty: 1, ingredients: [[259, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Avantoe potion (unf)', lvl: 50, xp: 0, out: 103, outQty: 1, ingredients: [[261, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Kwuarm potion (unf)', lvl: 55, xp: 0, out: 105, outQty: 1, ingredients: [[263, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Snapdragon potion (unf)', lvl: 63, xp: 0, out: 3004, outQty: 1, ingredients: [[3000, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Cadantine potion (unf)', lvl: 66, xp: 0, out: 107, outQty: 1, ingredients: [[265, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Lantadyme potion (unf)', lvl: 69, xp: 0, out: 2483, outQty: 1, ingredients: [[2481, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Dwarf weed potion (unf)', lvl: 72, xp: 0, out: 109, outQty: 1, ingredients: [[267, 1], [227, 1]] },
+  { skill: 'Herblore', name: 'Torstol potion (unf)', lvl: 78, xp: 0, out: 111, outQty: 1, ingredients: [[269, 1], [227, 1]] },
+
+  // Herblore: Finished potions (unfinished potion + secondary => (3)-dose potion)
+  { skill: 'Herblore', name: 'Attack potion (3)', lvl: 3, xp: 25, out: 121, outQty: 1, ingredients: [[91, 1], [221, 1]] },
+  { skill: 'Herblore', name: 'Strength potion (3)', lvl: 12, xp: 50, out: 115, outQty: 1, ingredients: [[95, 1], [225, 1]] },
+  { skill: 'Herblore', name: 'Restore potion (3)', lvl: 22, xp: 62.5, out: 127, outQty: 1, ingredients: [[97, 1], [223, 1]] },
+  { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, xp: 87.5, out: 139, outQty: 1, ingredients: [[99, 1], [231, 1]] },
+  { skill: 'Herblore', name: 'Super attack (3)', lvl: 45, xp: 100, out: 145, outQty: 1, ingredients: [[101, 1], [221, 1]] },
+  { skill: 'Herblore', name: 'Super energy (3)', lvl: 52, xp: 117.5, out: 3018, outQty: 1, ingredients: [[103, 1], [2970, 1]] },
+  { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, ingredients: [[105, 1], [225, 1]] },
+  { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, ingredients: [[3004, 1], [223, 1]] },
+  { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, ingredients: [[107, 1], [239, 1]] },
+  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, ingredients: [[2483, 1], [241, 1]] },
+  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, ingredients: [[109, 1], [245, 1]] },
+  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, ingredients: [[2483, 1], [3138, 1]] },
+  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, ingredients: [[3002, 1], [6693, 1]] },
+  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] }
 ];
 
 const ids = [...new Set(recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]))];
