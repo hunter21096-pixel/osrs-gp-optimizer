@@ -76,3 +76,18 @@ $('herb').addEventListener('click',()=>{skill='Herblore';$('herb').setAttribute(
 ['level','bank','herbrate','budget','profitable','mode','chem','doublemould'].forEach(k=>$(k).addEventListener('input',render));
 $('refresh').addEventListener('click',async()=>{await fetch('/api/refresh',{method:'POST'});await poll()});
 poll();setInterval(poll,30000)})();</script></body></html>
+$('refresh').addEventListener('click',async()=>{
+  $('refresh').disabled=true;
+  $('refresh').textContent='Refreshing…';
+  $('status').textContent='Refreshing prices from GE Tracker…';
+  try{
+    const res=await fetch('/api/refresh',{method:'POST'});
+    if(!res.ok&&res.status!==409)throw Error('Refresh HTTP '+res.status);
+  }catch(e){
+    $('status').textContent='Refresh error: '+e.message;
+  }finally{
+    $('refresh').textContent='Refresh GE Tracker now';
+    await poll();
+  }
+});
+const prog=(state.refreshing&&state.totalItems)?`Refreshing prices (${state.completedCount||0}/${state.totalItems})… `:(state.refreshing?'Refreshing prices now. ':'');
