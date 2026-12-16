@@ -92,3 +92,673 @@
     .link{color:var(--sun)}
     .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
+    li{margin-bottom:5px}
+
+    @media(max-width:920px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-top{grid-template-columns:1fr}}
+    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){body{padding:10px}.panels{gap:8px}.panel{padding:12px}td,th{font-size:12px;padding:8px 6px}.kpi .value{font-size:18px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>⚒ OSRS Skill Profit Monitor</h1>
+        <p>Live GE rankings across all 5 skills. Click any row to inspect ingredients, 4-hour limits, and 24-hour output price history.</p>
+      </div>
+      <div class="presets" aria-label="Quick presets">
+        <span class="presets-label">Presets:</span>
+        <button class="preset-btn" type="button" data-preset="flip">Slow Flip</button>
+        <button class="preset-btn" type="button" data-preset="afk">AFK / Low Effort</button>
+        <button class="preset-btn" type="button" data-preset="maxgp">Max GP / Hr</button>
+        <button class="preset-btn" type="button" data-preset="all">Show All</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="false" id="tab-All" data-skill="All" type="button">🏆 All Skills</button>
+      <button role="tab" aria-selected="true" id="tab-Smithing" data-skill="Smithing" type="button">⚒ Smithing</button>
+      <button role="tab" aria-selected="false" id="tab-Herblore" data-skill="Herblore" type="button">🧪 Herblore</button>
+      <button role="tab" aria-selected="false" id="tab-Crafting" data-skill="Crafting" type="button">💎 Crafting</button>
+      <button role="tab" aria-selected="false" id="tab-Fletching" data-skill="Fletching" type="button">🏹 Fletching</button>
+      <button role="tab" aria-selected="false" id="tab-Cooking" data-skill="Cooking" type="button">🍳 Cooking</button>
+    </div>
+
+    <div class="panels">
+      <article class="panel kpi">
+        <div class="minor">Best GP / Hour</div>
+        <div class="value" id="best">—</div>
+        <div class="sub" id="best-sub">Filtered leaderboard leader</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best Method</div>
+        <div class="value" id="method">—</div>
+        <div class="sub" id="method-sub">Click a row for breakdown</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best XP / Hour</div>
+        <div class="value" id="bestxp">—</div>
+        <div class="sub" id="bestxp-sub">At current pace &amp; level</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Price Feed</div>
+        <div class="value" id="fresh">Checking…</div>
+        <div class="sub" id="fresh-sub">Auto-refreshes every 15m</div>
+      </article>
+    </div>
+
+    <section class="panel">
+      <h2>Profit Model &amp; Filters</h2>
+      <div class="row">
+        <label>Skill level<input id="level" type="number" min="1" max="99" value="99"></label>
+        <label>Banking time / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
+        <label>Actions / hr (non-anvil)<input id="actionrate" type="number" min="1" max="4000" value="2200"></label>
+        <label>Max action cost (gp)<input id="budget" type="number" min="0" max="100000000000" value="0"></label>
+        <label>Cash stack (gp, 0 = ignore)<input id="cashstack" type="number" min="0" max="1000000000000" value="0"></label>
+        <label>GE execution
+          <select id="mode">
+            <option value="instant" selected>Instant buy / Instant sell</option>
+            <option value="patient">Slow buy / Slow sell offers</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Chemistry bonus
+          <select id="chem">
+            <option value="0" selected>None (0%)</option>
+            <option value="0.05">Amulet of chemistry (5%)</option>
+            <option value="0.15">Alchemist's amulet (15%)</option>
+          </select>
+        </label>
+        <label>Herblore dose view
+          <select id="dosemode">
+            <option value="as_is" selected>As listed ((3) / (4) dose)</option>
+            <option value="per_dose">Per-dose value (x3 / x4)</option>
+          </select>
+        </label>
+        <label>BF coffer fee / hr (gp)<input id="cofferfee" type="number" min="0" max="500000" step="100" value="0"></label>
+        <label>Search method<input id="search" type="search" placeholder="Filter by item or method…"></label>
+      </div>
+      <div class="row">
+        <label class="check-pill"><input type="checkbox" id="doublemould"> Double ammo mould (8 cballs)</label>
+        <label class="check-pill"><input type="checkbox" id="coalbag"> Coal bag / fast BF pace</label>
+        <label class="check-pill"><input type="checkbox" id="gauntlets"> Cooking gauntlets</label>
+        <label class="check-pill"><input type="checkbox" id="profitable" checked> Profitable only</label>
+        <label class="check-pill"><input type="checkbox" id="nearbreakeven"> Minor loss (&le;250 gp)</label>
+        <button id="refresh" type="button">Refresh prices now</button>
+        <button id="copy-summary" type="button">Copy top 3</button>
+      </div>
+      <div id="status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="table-head">
+        <h2 id="heading" style="margin:0">Smithing profit leaderboard</h2>
+        <span class="minor" id="row-count">0 methods shown</span>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Method</th>
+              <th class="sortable" data-sort="gph">GP/hr ↕</th>
+              <th class="sortable" data-sort="xph">XP/hr ↕</th>
+              <th class="sortable" data-sort="cost">Cost/action ↕</th>
+              <th class="sortable" data-sort="profit">Profit/action ↕</th>
+              <th class="sortable" data-sort="gpXp">GP/XP ↕</th>
+              <th class="sortable" data-sort="alchNet">Alch Net ↕</th>
+              <th class="sortable" data-sort="stock4h">4h Stock ↕</th>
+              <th>Stack</th>
+              <th class="sortable" data-sort="limitHours">Limit hrs ↕</th>
+              <th class="sortable" data-sort="maxSpread">Spread / Age ↕</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr><td colspan="12">Checking GE price availability…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inspector" id="inspector" hidden>
+        <div class="inspector-top">
+          <div>
+            <h3 id="insp-title" style="margin:0 0 4px">Method Inspector</h3>
+            <div class="minor" id="insp-meta"></div>
+          </div>
+          <div class="spark-box">
+            <div class="spark-label">
+              <span>24h Output High Price</span>
+              <span id="spark-range">—</span>
+            </div>
+            <svg id="spark-svg" viewBox="0 0 240 46" width="100%" height="46" role="img" aria-label="24-hour output price sparkline">
+              <text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Select a row to load history</text>
+            </svg>
+          </div>
+        </div>
+        <div class="inspector-grid" id="insp-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel notes-grid">
+      <div>
+        <h3>Market &amp; Calculation Notes</h3>
+        <ul>
+          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at ask/selling prices and sells output at bid/buying prices; <em>Slow</em> models resting GE offers.</li>
+          <li><strong>GE tax:</strong> 2% seller tax per item sold (rounded down, capped at 5,000,000 gp per item; items under 50 gp are untaxed).</li>
+          <li><strong>Expanded recipes:</strong> Includes gem cutting, Superglass Make, broad/adamant/rune bolts, dart tips, bars, anvil items, potions, bows, and cooking.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference Links &amp; Uptime</h3>
+        <ul>
+          <li><strong>Keep-alive tip:</strong> Ping <code>/ping</code> every 10–14 minutes with a free uptime monitor so Render stays warm between 15-minute refreshes.</li>
+          <li><strong>OSRS Wiki calculators:</strong>
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Crafting">Crafting</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Fletching">Fletching</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Cooking">Cooking</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => Math.round(n).toLocaleString('en-US');
+    const signedMoney = (n) => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('en-US');
+    const int = (id, min, max, def) => {
+      const v = $(id).value;
+      const n = Number(v);
+      return v.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
+    };
+    const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - obs) / 60000));
+    const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
+
+    const ALLOWED_SKILLS = ['All', 'Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
+    const INPUT_KEYS = ['level', 'bank', 'actionrate', 'budget', 'cashstack', 'cofferfee', 'mode', 'chem', 'dosemode'];
+    const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven'];
+    const STORAGE_KEY = 'osrs_gp_optimizer_v5';
+
+    let skill = 'Smithing';
+    let sortKey = 'gph';
+    let sortAsc = false;
+    let selectedKey = null;
+    let lastComputedRows = [];
+    let historyRequestId = 0;
+    let state = null;
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (ALLOWED_SKILLS.includes(p.skill)) skill = p.skill;
+        if (typeof p.sortKey === 'string') sortKey = p.sortKey;
+        if (typeof p.sortAsc === 'boolean') sortAsc = p.sortAsc;
+        if (p.inputs && typeof p.inputs === 'object') {
+          for (const k of INPUT_KEYS) {
+            if (p.inputs[k] !== undefined && $(k)) $(k).value = String(p.inputs[k]);
+          }
+        }
+        if (p.checks && typeof p.checks === 'object') {
+          for (const k of CHECK_KEYS) {
+            if (typeof p.checks[k] === 'boolean' && $(k)) $(k).checked = p.checks[k];
+          }
+        }
+      } catch (_) {}
+    }
+
+    function savePrefs() {
+      try {
+        const inputs = {};
+        const checks = {};
+        for (const k of INPUT_KEYS) if ($(k)) inputs[k] = $(k).value;
+        for (const k of CHECK_KEYS) if ($(k)) checks[k] = $(k).checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ skill, sortKey, sortAsc, inputs, checks }));
+      } catch (_) {}
+    }
+
+    function setActiveTab(nextSkill) {
+      skill = ALLOWED_SKILLS.includes(nextSkill) ? nextSkill : 'Smithing';
+      selectedKey = null;
+      document.querySelectorAll('[data-skill]').forEach((b) => {
+        b.setAttribute('aria-selected', String(b.getAttribute('data-skill') === skill));
+      });
+      $('heading').textContent = skill === 'All'
+        ? 'All skills profit leaderboard'
+        : (skill + ' profit leaderboard');
+      savePrefs();
+    }
+
+    function applyPreset(name) {
+      if (name === 'flip') {
+        $('mode').value = 'patient';
+        $('profitable').checked = true;
+        $('nearbreakeven').checked = true;
+      } else if (name === 'afk') {
+        $('bank').value = '14';
+        $('actionrate').value = '1600';
+        $('profitable').checked = false;
+        $('nearbreakeven').checked = true;
+      } else if (name === 'maxgp') {
+        $('mode').value = 'instant';
+        $('bank').value = '7';
+        $('actionrate').value = '2500';
+        $('profitable').checked = true;
+        $('nearbreakeven').checked = false;
+      } else if (name === 'all') {
+        $('budget').value = '0';
+        $('cashstack').value = '0';
+        $('profitable').checked = false;
+        $('nearbreakeven').checked = true;
+      }
+      savePrefs();
+      render();
+    }
+
+    function burnRateFor(r, lvl, hasGauntlets) {
+      if (!r.isCookable || lvl >= 99) return 0;
+      const stopLvl = (hasGauntlets && r.gauntletsStopLvl) ? r.gauntletsStopLvl : (r.baseBurnLvl || 99);
+      if (lvl >= stopLvl) return 0;
+      const span = Math.max(1, stopLvl - r.lvl);
+      const remaining = Math.max(0, stopLvl - lvl);
+      return Math.min(0.45, (remaining / span) * 0.25);
+    }
+
+    function isFreshQuote(q) {
+      return !!(q && typeof q.bid === 'number' && typeof q.ask === 'number' && Date.now() - q.observedAt <= 60 * 60 * 1000);
+    }
+
+    async function drawSparkline(itemId) {
+      const svg = $('spark-svg');
+      const rangeEl = $('spark-range');
+      const reqId = ++historyRequestId;
+      svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Loading 24h history…</text>';
+      rangeEl.textContent = '—';
+
+      try {
+        const res = await fetch('/api/history/' + itemId);
+        const data = await res.json();
+        if (reqId !== historyRequestId) return;
+        const vals = (Array.isArray(data?.points) ? data.points : [])
+          .map((p) => (typeof p.avgHigh === 'number' ? p.avgHigh : p.avgLow))
+          .filter((v) => typeof v === 'number');
+
+        if (vals.length < 2) {
+          svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">No 24h series returned</text>';
+          return;
+        }
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = Math.max(1, maxV - minV);
+        const coords = vals.map((v, idx) => {
+          const x = 6 + (idx / (vals.length - 1)) * 228;
+          const y = 40 - ((v - minV) / span) * 32;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const trendingUp = vals[vals.length - 1] >= vals[0];
+        const stroke = trendingUp ? '#8ef0a7' : '#ffd27d';
+        svg.innerHTML = `<polyline fill="none" stroke="${stroke}" stroke-width="2" points="${coords.join(' ')}" />`;
+        rangeEl.textContent = `${money(minV)} – ${money(maxV)} gp`;
+      } catch (_) {
+        if (reqId !== historyRequestId) return;
+        svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">History unavailable</text>';
+      }
+    }
+
+    function renderInspector(row) {
+      const box = $('inspector');
+      if (!row || !row.completeQuotes) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      $('insp-title').textContent = `${row.name} (${row.skill} · Lv ${row.lvl})`;
+      $('insp-meta').textContent = `Pace: ${Math.round(row.perHour).toLocaleString('en-US')}/hr · Output unit sell: ${money(row.unitSell)} gp (tax ${money(row.unitTax)} gp)`;
+
+      const grid = $('insp-grid');
+      grid.replaceChildren();
+
+      for (const ing of row.ingDetails) {
+        const card = document.createElement('div');
+        card.className = 'ing-card';
+        card.innerHTML = `<strong>Item #${ing.id} × ${ing.qty}</strong>`
+          + `Unit: ${money(ing.unitPrice)} gp (${ing.source})<br>`
+          + `Subtotal: ${money(ing.subtotal)} gp`;
+        grid.append(card);
+      }
+
+      const outCard = document.createElement('div');
+      outCard.className = 'ing-card';
+      outCard.innerHTML = `<strong>Output #${row.out} (eff. ${row.effectiveOut.toFixed(2)})</strong>`
+        + `Net proceeds: ${money(row.netProceeds)} gp<br>`
+        + `Net profit/action: <span class="${row.profit >= 0 ? 'ok' : 'bad'}">${signedMoney(row.profit)} gp</span>`;
+      grid.append(outCard);
+
+      drawSparkline(row.out);
+    }
+
+    loadPrefs();
+    setActiveTab(skill);
+
+    function render() {
+      if (!state || !Array.isArray(state.recipes) || !state.items) return;
+      const min = int('level', 1, 99, 99);
+      const bank = int('bank', 0, 300, 9);
+      const actionRate = int('actionrate', 1, 4000, 2200);
+      const budget = int('budget', 0, 1e11, 0);
+      const cashStack = int('cashstack', 0, 1e12, 0);
+      const cofferFee = int('cofferfee', 0, 500000, 0);
+      const patient = $('mode').value === 'patient';
+      const chemRate = Number($('chem').value) || 0;
+      const perDoseMode = $('dosemode').value === 'per_dose';
+      const doubleMould = $('doublemould').checked;
+      const coalBag = $('coalbag').checked;
+      const gauntlets = $('gauntlets').checked;
+      const onlyProfitable = $('profitable').checked;
+      const allowMinorLoss = $('nearbreakeven').checked;
+      const query = ($('search').value || '').trim().toLowerCase();
+
+      const natQuote = isFreshQuote(state.items[state.natureRuneId || 561]) ? state.items[state.natureRuneId || 561] : null;
+      const natPrice = natQuote ? (patient ? natQuote.bid : natQuote.ask) : null;
+
+      let missingRecipeQuotes = 0;
+
+      const scopedRecipes = state.recipes.filter((x) => (skill === 'All' || x.skill === skill) && x.lvl <= min);
+
+      const availableForSkill = scopedRecipes.map((r) => {
+        const rawOut = state.items[r.out];
+        const hasOut = isFreshQuote(rawOut);
+        let hasAllIngs = true;
+        let cost = 0;
+        let maxActionsFromLimits = Infinity;
+        let maxSpread = hasOut ? spreadPct(rawOut) : 0;
+        let oldestAge = hasOut ? quoteAgeMinutes(rawOut.observedAt) : 0;
+        const ingDetails = [];
+
+        for (const [id, qty] of r.ingredients) {
+          const v = state.items[id];
+          if (!isFreshQuote(v)) {
+            hasAllIngs = false;
+            ingDetails.push({ id, qty, unitPrice: 0, subtotal: 0, source: 'Missing' });
+            continue;
+          }
+          const unitPrice = patient ? v.bid : v.ask;
+          const subtotal = unitPrice * qty;
+          maxSpread = Math.max(maxSpread, spreadPct(v));
+          oldestAge = Math.max(oldestAge, quoteAgeMinutes(v.observedAt));
+          cost += subtotal;
+          ingDetails.push({ id, qty, unitPrice, subtotal, source: v.source || 'GE' });
+          if (r.buyLimit && qty > 0) {
+            maxActionsFromLimits = Math.min(maxActionsFromLimits, Math.floor(r.buyLimit / qty));
+          }
+        }
+
+        const completeQuotes = hasOut && hasAllIngs;
+        if (!completeQuotes) missingRecipeQuotes++;
+
+        const burnRate = burnRateFor(r, min, gauntlets);
+        const goodRate = 1 - burnRate;
+
+        const outQty = r.isCannonball && doubleMould ? 8 : (r.outQty || 1);
+        const bonusMult = r.skill === 'Herblore' && r.chemistryEligible ? (1 + chemRate) : 1;
+        const doseMult = (r.skill === 'Herblore' && perDoseMode && r.doses) ? r.doses : 1;
+        const effectiveOut = outQty * bonusMult * doseMult * goodRate;
+
+        const unitSell = hasOut ? (patient ? rawOut.ask : rawOut.bid) : 0;
+        const unitTax = unitSell < 50 ? 0 : Math.min(5000000, Math.floor(unitSell * 0.02));
+        const netProceeds = (unitSell - unitTax) * effectiveOut;
+        const profit = completeQuotes ? (netProceeds - cost) : 0;
+
+        const isAnvil = r.skill === 'Smithing' && Number.isFinite(r.cycle);
+        const bfSpeedMult = (r.isBlastFurnace && coalBag) ? 1.15 : 1;
+        const bars = r.ingredients.reduce((n, x) => n + x[1], 0);
+        const batch = r.invActions || Math.max(1, Math.floor(27 / Math.max(1, bars)));
+        const perHour = isAnvil ? (3600 / (r.cycle + bank / batch)) * bfSpeedMult : actionRate;
+
+        const feeDeductionHr = r.isBlastFurnace ? cofferFee : 0;
+        const gph = completeQuotes ? ((profit * perHour) - feeDeductionHr) : 0;
+        const xph = r.xp * goodRate * perHour;
+        const gpPerXp = (completeQuotes && r.xp * goodRate > 0) ? (profit / (r.xp * goodRate)) : null;
+        const alchNet = (r.highAlch && natPrice !== null) ? ((r.highAlch * outQty * goodRate) - natPrice) : null;
+        const stock4h = (completeQuotes && Number.isFinite(maxActionsFromLimits)) ? (maxActionsFromLimits * cost) : null;
+        const limitHours = Number.isFinite(maxActionsFromLimits) && perHour > 0 ? (maxActionsFromLimits / perHour) : null;
+        const fitsStack = stock4h === null || cashStack <= 0 ? null : (stock4h <= cashStack);
+
+        return {
+          ...r,
+          rowKey: `${r.skill}:${r.name}`,
+          completeQuotes,
+          ingDetails,
+          effectiveOut,
+          unitSell,
+          unitTax,
+          netProceeds,
+          perHour,
+          cost,
+          profit,
+          gph,
+          xph,
+          gpXp: gpPerXp,
+          alchNet,
+          stock4h,
+          limitHours,
+          maxSpread,
+          oldestAge,
+          fitsStack,
+          gpXpText: gpPerXp !== null ? gpPerXp.toFixed(2) : '—',
+          alchNetText: alchNet !== null ? signedMoney(alchNet) : '—',
+          stock4hText: stock4h !== null ? money(stock4h) : '—',
+          limitText: limitHours !== null ? limitHours.toFixed(1) + 'h' : '—',
+          spreadAgeText: completeQuotes ? `${maxSpread.toFixed(1)}% · ${oldestAge}m` : 'Missing quote'
+        };
+      });
+
+      const profitableCount = availableForSkill.filter((r) => r.completeQuotes && r.profit > 0).length;
+
+      const rows = availableForSkill
+        .filter((r) => {
+          if (query && !r.name.toLowerCase().includes(query) && !r.skill.toLowerCase().includes(query)) return false;
+          if (budget > 0 && r.completeQuotes && r.cost > budget) return false;
+          if (!onlyProfitable) return true;
+          if (!r.completeQuotes) return false;
+          if (r.profit > 0) return true;
+          if (allowMinorLoss && r.profit >= -250) return true;
+          return false;
+        })
+        .sort((a, b) => {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          const aNum = typeof av === 'number' && Number.isFinite(av) ? av : (sortAsc ? Infinity : -Infinity);
+          const bNum = typeof bv === 'number' && Number.isFinite(bv) ? bv : (sortAsc ? Infinity : -Infinity);
+          return sortAsc ? (aNum - bNum) : (bNum - aNum);
+        });
+
+      lastComputedRows = rows;
+      $('row-count').textContent = `${rows.length} of ${availableForSkill.length} methods shown`;
+
+      const tbody = $('results');
+      tbody.replaceChildren();
+      for (const [i, r] of rows.entries()) {
+        const tr = document.createElement('tr');
+        if (r.rowKey === selectedKey) tr.classList.add('selected-row');
+        tr.addEventListener('click', () => {
+          selectedKey = selectedKey === r.rowKey ? null : r.rowKey;
+          render();
+        });
+
+        const tdRank = document.createElement('td');
+        tdRank.textContent = String(i + 1);
+        tr.append(tdRank);
+
+        const tdMethod = document.createElement('td');
+        if (skill === 'All') {
+          const tag = document.createElement('span');
+          tag.className = 'skill-tag';
+          tag.textContent = r.skill;
+          tdMethod.append(tag);
+        }
+        tdMethod.append(document.createTextNode(`${r.name} · Lv ${r.lvl}`));
+        tr.append(tdMethod);
+
+        const restCells = [
+          r.completeQuotes ? money(r.gph) : '—',
+          money(r.xph),
+          r.completeQuotes ? money(r.cost) : '—',
+          r.completeQuotes ? signedMoney(r.profit) : '—',
+          r.gpXpText,
+          r.alchNetText,
+          r.stock4hText,
+          r.fitsStack === null ? '—' : (r.fitsStack ? 'Fits' : 'Over'),
+          r.limitText,
+          r.spreadAgeText
+        ];
+
+        restCells.forEach((s, idx) => {
+          const td = document.createElement('td');
+          if (idx === 3 && r.completeQuotes) {
+            const span = document.createElement('span');
+            span.textContent = s;
+            span.className = 'badge ' + (r.profit > 0 ? 'b-good' : (r.profit >= -250 ? 'b-warn' : 'b-bad'));
+            td.append(span);
+          } else {
+            td.textContent = s;
+          }
+          if (idx === 7 && r.fitsStack !== null) {
+            td.className = r.fitsStack ? 'ok' : 'bad';
+          } else if (idx === 9) {
+            if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 20) td.className = 'bad';
+            else if (r.maxSpread >= 15 || r.oldestAge > 12) td.className = 'warn';
+          }
+          tr.append(td);
+        });
+        tbody.append(tr);
+      }
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 12;
+        td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable). Try "Show All" or switch GE execution mode.`;
+        tr.append(td);
+        tbody.append(tr);
+      }
+
+      const activeRow = rows.find((r) => r.rowKey === selectedKey) || rows[0] || null;
+      renderInspector(activeRow);
+
+      const topXpRow = [...rows].sort((a, b) => b.xph - a.xph)[0];
+      $('method').textContent = rows[0]?.name || 'Not available';
+      $('method-sub').textContent = rows[0] ? `${rows[0].skill} · ${signedMoney(rows[0].profit)} gp/action` : 'No matching method';
+      $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
+      $('best-sub').textContent = rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters';
+      $('bestxp').textContent = topXpRow ? money(topXpRow.xph) + ' xp' : '—';
+      $('bestxp-sub').textContent = topXpRow ? topXpRow.name : 'No XP data';
+      $('fresh').textContent = state.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'No live data';
+
+      const freshList = Object.values(state.items).filter(isFreshQuote);
+      const maxAge = freshList.length ? Math.max(...freshList.map((v) => quoteAgeMinutes(v.observedAt))) : 0;
+      $('fresh-sub').textContent = freshList.length ? `${freshList.length} items · oldest ${maxAge}m` : 'Waiting for quotes';
+
+      const prog = (state.refreshing && state.totalItems)
+        ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
+        : (state.refreshing ? 'Refreshing prices now.' : '');
+      const parts = [
+        prog,
+        state.lastError || '',
+        state.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No quote fetch yet.',
+        `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
+        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : ''
+      ].filter(Boolean);
+      $('status').textContent = parts.join(' · ');
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server HTTP ' + res.status);
+        state = await res.json();
+        render();
+      } catch (e) {
+        $('status').textContent = 'Cannot connect to price server: ' + e.message;
+      }
+      const isBusy = !!state?.refreshing;
+      $('refresh').disabled = isBusy;
+      if (!isBusy && $('refresh').textContent !== 'Refreshing…') {
+        $('refresh').textContent = 'Refresh prices now';
+      }
+    }
+
+    $('refresh').addEventListener('click', async () => {
+      const btn = $('refresh');
+      btn.disabled = true;
+      btn.textContent = 'Refreshing…';
+      $('status').textContent = 'Refreshing prices…';
+      try {
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
+      } catch (e) {
+        $('status').textContent = 'Refresh error: ' + e.message;
+      } finally {
+        btn.textContent = 'Refresh prices now';
+        btn.disabled = false;
+        await poll();
+      }
+    });
+
+    $('copy-summary').addEventListener('click', async () => {
+      const top = lastComputedRows.slice(0, 3);
+      if (!top.length) return;
+      const lines = top.map((r, i) => `#${i + 1} [${r.skill}] ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`);
+      const text = `${skill} Top Methods:\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('status').textContent = `Copied top ${top.length} ${skill} methods to clipboard.`;
+      } catch (_) {
+        $('status').textContent = text;
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset')));
+    });
+
+    document.querySelectorAll('[data-skill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveTab(btn.getAttribute('data-skill'));
+        render();
+      });
+    });
+
+    document.querySelectorAll('th.sortable[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort');
+        if (sortKey === key) {
+          sortAsc = !sortAsc;
+        } else {
+          sortKey = key;
+          sortAsc = false;
+        }
+        savePrefs();
+        render();
+      });
+    });
+
+    [...INPUT_KEYS, ...CHECK_KEYS, 'search'].forEach((k) => {
+      $(k).addEventListener('input', () => {
+        if (k !== 'search') savePrefs();
+        render();
+      });
+    });
+
+    poll();
+    setInterval(poll, 30000);
+  })();
+  </script>
+</body>
+</html>
