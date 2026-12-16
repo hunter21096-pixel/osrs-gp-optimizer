@@ -1,22 +1,500 @@
-<script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OSRS PvM &amp; Skilling Profit Tracker</title>
+  <style>
+    :root {
+      --bg: #0d1410;
+      --panel: #141f18;
+      --panel-2: #19271e;
+      --border: #283d30;
+      --text: #e6f1e9;
+      --muted: #9fb8a6;
+      --accent: #74e092;
+      --accent-2: #8ef0a7;
+      --warn: #ffd27d;
+      --bad: #ff8a80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+    .tabs, .presets, .insp-btns, .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button[aria-selected="true"] {
+      background: var(--accent);
+      color: #09150d;
+      border-color: var(--accent);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ctrl-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .minor { color: var(--muted); font-size: 12px; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 12px; user-select: none; }
+    th.sortable, th.sortable-pvm { cursor: pointer; }
+    th.sortable:hover, th.sortable-pvm:hover { color: var(--accent-2); }
+    tr.data-row { cursor: pointer; }
+    tr.data-row:hover { background: rgba(116, 224, 146, 0.06); }
+    tr.selected-row { background: rgba(116, 224, 146, 0.12); }
+    .star-btn {
+      background: transparent;
+      border: none;
+      padding: 0 6px 0 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    .star-btn.is-fav { color: var(--warn); }
+    .skill-tag {
+      display: inline-block;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 11px;
+      margin-right: 6px;
+      color: var(--accent-2);
+    }
+    .caret { margin-left: 6px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .b-good { background: rgba(116, 224, 146, 0.16); color: var(--accent-2); }
+    .b-warn { background: rgba(255, 210, 125, 0.16); color: var(--warn); }
+    .b-bad { background: rgba(255, 138, 128, 0.16); color: var(--bad); }
+    .ok { color: var(--accent-2); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    .dropdown-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .dropdown-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dropdown-grid, .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .pvm-box, .ing-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .pvm-box h4 { margin: 0 0 8px; font-size: 14px; }
+    .strategy-list { margin: 0; padding-left: 18px; }
+    .strategy-list li { margin-bottom: 4px; }
+    .drop-table tr { cursor: pointer; }
+    .drop-table tr.active-drop { background: rgba(116, 224, 146, 0.12); }
+    .spark-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .spark-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .gear-list { display: grid; grid-template-columns: 1fr; gap: 5px; font-size: 12px; }
+    .gear-item { display: flex; gap: 8px; }
+    .gear-slot { min-width: 84px; color: var(--muted); font-weight: 600; }
+    .banner {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .link { color: var(--accent-2); text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>OSRS Profit &amp; Strategy Tracker</h1>
+        <p class="sub">Raids, Fortis Colosseum, Bosses &amp; Skilling · Press <code>/</code> to search</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button id="domain-pvm" type="button" role="tab" data-domain="pvm" aria-selected="true">PvM &amp; Raids</button>
+        <button id="domain-skilling" type="button" role="tab" data-domain="skilling" aria-selected="false">Skilling</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Top Profit / Hour</div>
+        <div id="best" class="kpi-val">—</div>
+        <div id="best-sub" class="kpi-sub">Calculating…</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top Method</div>
+        <div id="method" class="kpi-val">—</div>
+        <div id="method-sub" class="kpi-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div id="kpi3-label" class="kpi-label">Fastest Kill Pace</div>
+        <div id="bestxp" class="kpi-val">—</div>
+        <div id="bestxp-sub" class="kpi-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Quote Status</div>
+        <div id="fresh" class="kpi-val">Fallback GE</div>
+        <div id="fresh-sub" class="kpi-sub">Offline / demo pricing</div>
+      </div>
+    </div>
+
+    <div id="pvm-selector-box" class="controls">
+      <div class="ctrl-grid">
+        <label>
+          Tier / Category
+          <select id="pvm-tier-select">
+            <option value="All">All Encounters (Raids, Colosseum &amp; Bosses)</option>
+            <option value="Raids">Raids &amp; Fortis Colosseum</option>
+            <option value="Endgame">Endgame Bosses</option>
+            <option value="Mid-Game">Mid-Game Bosses</option>
+            <option value="Beginner">Beginner / Slayer</option>
+          </select>
+        </label>
+        <label>
+          Search Boss, Gear, or Mechanic
+          <input id="pvm-search" type="search" placeholder="e.g. Colosseum, CoX, Scythe, Bowfa" />
+        </label>
+      </div>
+    </div>
+
+    <div id="pvm-controls" class="controls">
+      <div class="ctrl-grid">
+        <label>
+          Kill Pace Multiplier (%)
+          <input id="pvm-kph-mult" type="number" min="25" max="200" value="100" />
+        </label>
+        <label>
+          Custom Kills / Hr (0 = auto)
+          <input id="pvm-custom-kph" type="number" min="0" max="500" value="0" />
+        </label>
+        <label>
+          Supply Cost Multiplier (%)
+          <input id="pvm-supply-mult" type="number" min="0" max="300" value="100" />
+        </label>
+        <label>
+          Max Unique Share (%)
+          <input id="pvm-max-unique" type="number" min="0" max="100" value="100" />
+        </label>
+      </div>
+      <div class="checks">
+        <label><input id="pvm-include-uniques" type="checkbox" checked /> Include Unique / Rare EV</label>
+        <label><input id="pvm-favonly" type="checkbox" /> Favorites Only</label>
+      </div>
+      <div class="toolbar-actions">
+        <button id="pvm-refresh" type="button">Refresh prices now</button>
+        <button id="pvm-copy-top" type="button">Copy Top 3</button>
+        <button id="pvm-clear-filters" type="button">Reset PvM Filters</button>
+      </div>
+    </div>
+
+    <div id="pvm-board" class="panel">
+      <div class="panel-head">
+        <h2 id="pvm-heading">PvM &amp; Bossing profit leaderboard</h2>
+        <span id="pvm-row-count" class="minor">0 encounters</span>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="sortable-pvm" data-pvmsort="netGph">Encounter</th>
+              <th class="sortable-pvm" data-pvmsort="netGph">Net GP / Hr ▾</th>
+              <th class="sortable-pvm" data-pvmsort="kph">Kills / Hr</th>
+              <th class="sortable-pvm" data-pvmsort="grossKill">Gross / Kill</th>
+              <th class="sortable-pvm" data-pvmsort="supplyKill">Supplies</th>
+              <th class="sortable-pvm" data-pvmsort="netKill">Net / Kill</th>
+              <th class="sortable-pvm" data-pvmsort="uniqueSharePct">Unique %</th>
+              <th>Requirement</th>
+            </tr>
+          </thead>
+          <tbody id="pvm-results"></tbody>
+        </table>
+      </div>
+      <div id="pvm-status" class="status">Ready.</div>
+    </div>
+
+    <!-- Skilling Section -->
+    <div id="skill-selector-box" class="controls" hidden>
+      <div class="ctrl-grid">
+        <label>
+          Skill
+          <select id="skill-select">
+            <option value="All">All Skills</option>
+            <option value="Smithing">Smithing</option>
+            <option value="Herblore">Herblore</option>
+            <option value="Crafting">Crafting</option>
+            <option value="Fletching">Fletching</option>
+            <option value="Cooking">Cooking</option>
+          </select>
+        </label>
+        <label>
+          Search Method or Ingredient
+          <input id="search" type="search" placeholder="e.g. Cannonball, Dart, Brew" />
+        </label>
+      </div>
+      <div class="presets">
+        <button type="button" data-preset="all">All Methods</button>
+        <button type="button" data-preset="flip">Patient Flipping</button>
+        <button type="button" data-preset="afk">AFK Pace</button>
+        <button type="button" data-preset="maxgp">High GP / Vol</button>
+      </div>
+    </div>
+
+    <div id="skilling-controls" class="controls" hidden>
+      <div class="ctrl-grid">
+        <label>Current Level <input id="level" type="number" min="1" max="99" value="99" /></label>
+        <label>Target Level <input id="targetlevel" type="number" min="1" max="99" value="99" /></label>
+        <label>Current XP (0 = lvl) <input id="currentxp" type="number" min="0" max="13034431" value="0" /></label>
+        <label>Bank Ticks <input id="bank" type="number" min="0" max="300" value="9" /></label>
+        <label>Actions / Hr <input id="actionrate" type="number" min="1" max="4000" value="2200" /></label>
+        <label>Min 24h Volume <input id="minvol" type="number" min="0" value="0" /></label>
+        <label>Min GP / Hr <input id="mingph" type="number" value="0" /></label>
+        <label>Max Cost / Action <input id="budget" type="number" min="0" value="0" /></label>
+        <label>Cash Stack <input id="cashstack" type="number" min="0" value="0" /></label>
+        <label>BF Coffer / Hr <input id="cofferfee" type="number" min="0" value="0" /></label>
+        <label>
+          Trade Mode
+          <select id="mode">
+            <option value="instant">Instant GE</option>
+            <option value="patient">Patient Offers</option>
+          </select>
+        </label>
+        <label>
+          Amulet of Chemistry
+          <select id="chem">
+            <option value="0">0% (Off)</option>
+            <option value="0.05">5% Bonus</option>
+          </select>
+        </label>
+        <label>
+          Potion Value Mode
+          <select id="dosemode">
+            <option value="as_is">As-Is Flask/Potion</option>
+            <option value="per_dose">Per-Dose Equivalent</option>
+          </select>
+        </label>
+      </div>
+      <div class="checks">
+        <label><input id="doublemould" type="checkbox" /> Double Cannonball Mould</label>
+        <label><input id="coalbag" type="checkbox" /> Coal Bag Speed (+15%)</label>
+        <label><input id="gauntlets" type="checkbox" /> Cooking Gauntlets</label>
+        <label><input id="profitable" type="checkbox" /> Profitable Only</label>
+        <label><input id="nearbreakeven" type="checkbox" /> Allow Minor Loss (-250 gp)</label>
+        <label><input id="favonly" type="checkbox" /> Favorites Only</label>
+      </div>
+      <div class="toolbar-actions">
+        <button id="refresh" type="button">Refresh prices now</button>
+        <button id="copy-summary" type="button">Copy Top 3</button>
+        <button id="export-csv" type="button">Export CSV</button>
+        <button id="reset-filters" type="button">Clear filters</button>
+      </div>
+    </div>
+
+    <div id="inspector" class="panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 id="insp-title">Method Inspector</h2>
+          <div id="insp-meta" class="minor">—</div>
+        </div>
+        <div class="insp-btns">
+          <button id="pin-compare" type="button">Pin to Compare</button>
+          <button id="copy-buylist" type="button">Copy Buy List</button>
+        </div>
+      </div>
+      <div id="compare-banner" class="banner" hidden></div>
+      <div id="goal-banner" class="banner"></div>
+      <div id="insp-grid" class="inspector-grid"></div>
+      <div class="spark-box" style="margin-top:10px;">
+        <div class="spark-label">
+          <span>24h Output Price</span>
+          <span id="spark-range">—</span>
+        </div>
+        <svg id="spark-svg" viewBox="0 0 240 46" width="100%" height="46"></svg>
+      </div>
+    </div>
+
+    <div id="skilling-board" class="panel" hidden>
+      <div class="panel-head">
+        <h2 id="heading">Smithing profit leaderboard</h2>
+        <span id="row-count" class="minor">0 methods</span>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="sortable" data-sort="gph">Method</th>
+              <th class="sortable" data-sort="gph">GP / Hr ▾</th>
+              <th class="sortable" data-sort="xph">XP / Hr</th>
+              <th class="sortable" data-sort="cost">Cost</th>
+              <th class="sortable" data-sort="profit">Profit / Act</th>
+              <th class="sortable" data-sort="gpXp">GP / XP</th>
+              <th class="sortable" data-sort="alchNet">Alch Net</th>
+              <th class="sortable" data-sort="stock4h">4h Batch</th>
+              <th class="sortable" data-sort="outVol24h">24h Vol</th>
+              <th>Stack</th>
+              <th class="sortable" data-sort="limitHours">Limit Time</th>
+              <th>Spread · Age</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <div id="status" class="status">Ready.</div>
+    </div>
+  </div>
+
+  <script>
   (() => {
     'use strict';
-    const $ = (id) => document.getElementById(id);
-    const money = (n) => Math.round(n).toLocaleString('en-US');
+    const byId = (id) => document.getElementById(id);
+    const setText = (id, txt) => {
+      const el = byId(id);
+      if (el) el.textContent = txt;
+    };
+    const setHidden = (id, hidden) => {
+      const el = byId(id);
+      if (el) el.hidden = hidden;
+    };
+    const money = (n) => Math.round(n || 0).toLocaleString('en-US');
     const compactNum = (n) => {
-      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
-      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
-      return String(Math.round(n));
+      const v = Number(n) || 0;
+      if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+      return String(Math.round(v));
     };
-    const signedMoney = (n) => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('en-US');
-    const int = (id, min, max, def) => {
-      const el = $(id);
+    const signedMoney = (n) => {
+      const v = Math.round(n || 0);
+      return (v > 0 ? '+' : '') + v.toLocaleString('en-US');
+    };
+    const numVal = (id, min, max, def) => {
+      const el = byId(id);
       if (!el) return def;
-      const v = el.value;
-      const n = Number(v);
-      return v.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
+      const n = Number(el.value);
+      return String(el.value).trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
     };
-    const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - obs) / 60000));
+    const boolVal = (id, def = false) => {
+      const el = byId(id);
+      return el ? Boolean(el.checked) : def;
+    };
+    const strVal = (id, def = '') => {
+      const el = byId(id);
+      return el ? String(el.value) : def;
+    };
+    const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - (obs || Date.now())) / 60000));
     const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
     const FALLBACK_PVM_METHODS = [
@@ -91,7 +569,7 @@
         uniqueSharePct: 74,
         wikiSlug: 'Money_making_guide/Tombs_of_Amascut',
         gear: {
-          weapon: 'Tumeken\'s shadow / Bowfa / Fang + Keris partisan',
+          weapon: "Tumeken's shadow / Bowfa / Fang + Keris partisan",
           shield: 'Elidinis ward / Buckler / Dragon defender',
           helm: 'Ancestral / Masori / Bandos',
           body: 'Ancestral / Masori / Bandos',
@@ -100,10 +578,10 @@
           boots: 'Eternal / Pegasian / Primordial',
           special: 'BGS / DWH + Adrenaline / Sun Keris'
         },
-        notes: 'Tumeken\'s shadow, Masori, Lightbearer, and Fang carry EV; scales with raid invocation level.',
+        notes: "Tumeken's shadow, Masori, Lightbearer, and Fang carry EV; scales with raid invocation level.",
         strategyGuide: {
           gearPlan: 'Bring a strong 3-style setup (Magic for Akkha/Warden, Ranged for Zebak/Baba/Warden, Melee/Fang/Keris for Kephri/Baba) plus BGS/DWH and Lightbearer/ultor.',
-          fightFlow: 'Adapt invocations to your comfort level, handle room mechanics cleanly (Zebak waves/jugs, Kephri swarms/solitaire, Akkha memory/quadrants, Baba boulders/monkeys, Wardens)',
+          fightFlow: 'Adapt invocations to your comfort level, handle room mechanics cleanly (Zebak waves/jugs, Kephri swarms/solitaire, Akkha memory/quadrants, Baba boulders/monkeys, Wardens).',
           tripSetup: 'Pack ambrosia/honey locusts or brews, super restores, ranging/combat/magic boosts, anti-poison/sanfew if needed, and Menaphos/ToA teleports.'
         },
         loot: [
@@ -135,7 +613,7 @@
         notes: 'Sunfire fanatic armor, echo crystals, and splinters/coins carry profit; modifiers shape wave difficulty.',
         strategyGuide: {
           gearPlan: 'Bring a multi-style setup capable of handling melee, ranged, and magic enemies plus a defense-drain or burst spec weapon for tough waves and Sol Heredit.',
-          fightFlow: 'Use pillars to break line-of-sight and stack/isolate enemies one by one, pick modifiers carefully (avoiding brutal combos when possible), and follow Sol Heredit\'s grapple/laser/slam cues.',
+          fightFlow: "Use pillars to break line-of-sight and stack/isolate enemies one by one, pick modifiers carefully (avoiding brutal combos when possible), and follow Sol Heredit's grapple/laser/slam cues.",
           tripSetup: 'Pack Saradomin brews, super restores, combat/ranging/magic boosts, and Varlamore/Colosseum teleports.'
         },
         loot: [
@@ -163,10 +641,10 @@
           boots: 'Primordial boots',
           special: 'BGS / DWH spec swap + Crumble Undead'
         },
-        notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
+        notes: "Steady non-unique loot (Superior dragon bones + blue d'hide + rune alchs); low variance.",
         strategyGuide: {
           gearPlan: 'Equip Salve amulet (ei) over Amulet of torture for undead damage/accuracy stacking, pair DHL with Dragon defender/Avernic, and bring a BGS or DWH spec swap if you want faster kills.',
-          fightFlow: 'Camp Protect from Magic + Piety. Walk (don\'t run) during acid phase to avoid skipping tiles, Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.',
+          fightFlow: "Camp Protect from Magic + Piety. Walk (don't run) during acid phase to avoid skipping tiles, Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.",
           tripSetup: 'Bring extended super antifire, super combat potion, prayer/restore potions, high-healing food + combo eat, and Lunar Isle/POH bank teleports for quick multi-kill trips.'
         },
         loot: [
@@ -417,7 +895,7 @@
         },
         notes: 'Torva pieces & Zaryte vambraces dominate EV; high team/duo/trio variance.',
         strategyGuide: {
-          gearPlan: 'Wear an Ancient item so Ancient spiritual creatures don\'t aggro; bring Ranged (ZCB/Bowfa + Ruby bolts) and Melee switches.',
+          gearPlan: "Wear an Ancient item so Ancient spiritual creatures don't aggro; bring Ranged (ZCB/Bowfa + Ruby bolts) and Melee switches.",
           fightFlow: 'Follow phase mechanics (Smoke, Shadow, Blood, Ice, Zaros), clear minions quickly, and watch cough/sacrifice/ice prison callouts.',
           tripSetup: 'Bring Saradomin brews, super restores, ranging/combat boosts, ruby/diamond bolts, and emergency teleport.'
         },
@@ -446,7 +924,7 @@
           boots: 'Pegasian / Eternal',
           special: 'Ring of suffering (ri) + Recoils'
         },
-        notes: 'Guaranteed Zulrah\'s scales every kill; steady mid-game GP.',
+        notes: "Guaranteed Zulrah's scales every kill; steady mid-game GP.",
         strategyGuide: {
           gearPlan: 'Bowfa + Crystal armor reduces gear-switch clutter while keeping strong ranged DPS; Ring of suffering (i) with recoils handles snakelings cleanly.',
           fightFlow: 'Mage Green phase, Range Blue phase, step out of melee range and pray Melee on Red phase. Use a rotation helper while learning phases.',
@@ -543,7 +1021,7 @@
         },
         notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit.',
         strategyGuide: {
-          gearPlan: 'Wear Zamorak + Saradomin protection so minions don\'t aggro during KC; Bowfa kite or melee + BGS/DWH works well.',
+          gearPlan: "Wear Zamorak + Saradomin protection so minions don't aggro during KC; Bowfa kite or melee + BGS/DWH works well.",
           fightFlow: 'Pray Protect from Melee against Graardor; stay in kite cycle if ranging, and kill the mage minion first once Graardor falls.',
           tripSetup: 'Pack ranging/combat boosts, prayer/restore potions, food, blood barrage/B2P for sustain, and GWD teleports.'
         },
@@ -576,7 +1054,7 @@
         notes: 'Saradomin hilt & Armadyl crossbow carry unique EV.',
         strategyGuide: {
           gearPlan: 'Prioritize ranged accuracy, movement speed, and prayer bonus; wear a Saradomin item outside the room.',
-          fightFlow: 'Kite around the room perimeter so Zilyana\'s melee doesn\'t connect, pray Protect from Magic, and clear minions after each kill.',
+          fightFlow: "Kite around the room perimeter so Zilyana's melee doesn't connect, pray Protect from Magic, and clear minions after each kill.",
           tripSetup: 'Bring stamina potions if needed, ranging potions, prayer/restore potions, food, and GWD items.'
         },
         loot: [
@@ -589,7 +1067,7 @@
         supplies: [[2444, 0.14], [3024, 0.4], [391, 1.4]]
       },
       {
-        name: 'Kree\'arra (Armadyl GWD)',
+        name: "Kree'arra (Armadyl GWD)",
         tier: 'Endgame',
         combatReq: '95+ Combat · GWD',
         defaultKph: 15,
@@ -621,7 +1099,7 @@
         supplies: [[2444, 0.16], [3024, 0.5], [391, 1.7]]
       },
       {
-        name: 'K\'ril Tsutsaroth (Zamorak GWD)',
+        name: "K'ril Tsutsaroth (Zamorak GWD)",
         tier: 'Mid-Game',
         combatReq: '90+ Combat · GWD',
         defaultKph: 19,
@@ -640,7 +1118,7 @@
         notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit.',
         strategyGuide: {
           gearPlan: 'Emberlight or Arclight shines on demon tasks; wear Zamorak protection for KC.',
-          fightFlow: 'Pray Protect from Melee and keep HP healthy against K\'ril\'s prayer-draining slam.',
+          fightFlow: "Pray Protect from Melee and keep HP healthy against K'ril's prayer-draining slam.",
           tripSetup: 'Pack combat/ranging potions, prayer potions, food, and an escape teleport.'
         },
         loot: [
@@ -764,7 +1242,7 @@
           boots: 'Dragon / Primordial boots',
           special: 'BGS / DWH + Protect Melee/Ranged'
         },
-        notes: 'Beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
+        notes: "Beginner boss for red spiders' eggs, rune items, and Sarachnis cudgel.",
         strategyGuide: {
           gearPlan: 'Crush or solid melee gear + Dragon defender; BGS/DWH speeds up kills.',
           fightFlow: 'Pray Protect from Melee when she melees and Protect from Ranged on ranged attacks.',
@@ -826,7 +1304,7 @@
           boots: 'Primordial boots',
           special: 'Super antifire + Anti-dragon shield'
         },
-        notes: 'Dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
+        notes: "Dragon bones, black d'hide, and Dragon pickaxe/visage chance.",
         strategyGuide: {
           gearPlan: 'Anti-dragonfire shield (or ward) + super antifire potion; keep Wilderness risk reasonable.',
           fightFlow: 'Pray Protect from Melee in melee distance (or Magic if ranging) and watch the entrance.',
@@ -852,8 +1330,8 @@
           weapon: 'DHCB / Bowfa / Twisted bow',
           shield: 'Anti-dragonfire shield / Buckler',
           helm: 'Slayer helmet (i) / Masori',
-          body: 'Blessed d\'hide / Masori top',
-          legs: 'Blessed d\'hide / Masori chaps',
+          body: "Blessed d'hide / Masori top",
+          legs: "Blessed d'hide / Masori chaps",
           neck: 'Necklace of anguish',
           boots: 'Pegasian / Dragon boots',
           special: 'Protect from Magic + Super antifire'
@@ -937,14 +1415,14 @@
         supplies: [[2434, 0.15], [379, 1.5]]
       },
       {
-        name: 'Gargoyles (75 Slayer · AFK)',
+        name: "Gargoyles (75 Slayer · AFK)",
         tier: 'Beginner',
-        combatReq: '75 Slayer · Guthan\'s/SGS',
+        combatReq: "75 Slayer · Guthan's/SGS",
         defaultKph: 95,
         uniqueSharePct: 2,
         wikiSlug: 'Money_making_guide/Killing_gargoyles',
         gear: {
-          weapon: 'Abyssal whip / Guthan\'s warspear',
+          weapon: "Abyssal whip / Guthan's warspear",
           shield: 'Dragon defender',
           helm: 'Slayer helmet (i) / Guthan helm',
           body: 'Bandos / Guthan platebody',
@@ -970,48 +1448,84 @@
       }
     ];
 
+    const FALLBACK_RECIPES = [
+      { skill: 'Smithing', name: 'Cannonballs (Steel bar)', lvl: 35, out: 2, outQty: 4, isCannonball: true, xp: 25.6, buyLimit: 10000, ingredients: [[2353, 1]] },
+      { skill: 'Smithing', name: 'Rune platebody', lvl: 99, out: 1127, outQty: 1, xp: 375, cycle: 2.4, invActions: 5, buyLimit: 40, ingredients: [[2363, 5]] },
+      { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, out: 139, outQty: 1, doses: 3, chemistryEligible: true, xp: 87.5, buyLimit: 2000, ingredients: [[99, 1], [231, 1]] },
+      { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, out: 12695, outQty: 1, doses: 4, chemistryEligible: false, xp: 150, buyLimit: 2000, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
+      { skill: 'Crafting', name: 'Diamond bracelet', lvl: 56, out: 11092, outQty: 1, xp: 140, buyLimit: 10000, ingredients: [[2357, 1], [1601, 1]] },
+      { skill: 'Fletching', name: 'Yew longbow (u)', lvl: 70, out: 66, outQty: 1, xp: 75, buyLimit: 11000, ingredients: [[1515, 1]] },
+      { skill: 'Cooking', name: 'Manta ray', lvl: 91, out: 391, outQty: 1, isCookable: true, baseBurnLvl: 99, gauntletsStopLvl: 94, xp: 216.3, buyLimit: 13000, ingredients: [] }
+    ];
+
+    const FALLBACK_ITEMS = {
+      2: { bid: 185, ask: 192, vol24h: 1850000, observedAt: Date.now() - 120000 },
+      139: { bid: 7450, ask: 7650, vol24h: 240000, observedAt: Date.now() - 180000 },
+      223: { bid: 1750, ask: 1850, vol24h: 95000, observedAt: Date.now() - 240000 },
+      231: { bid: 220, ask: 245, vol24h: 310000, observedAt: Date.now() - 180000 },
+      269: { bid: 5800, ask: 6100, vol24h: 88000, observedAt: Date.now() - 240000 },
+      379: { bid: 210, ask: 235, vol24h: 420000, observedAt: Date.now() - 180000 },
+      385: { bid: 790, ask: 830, vol24h: 610000, observedAt: Date.now() - 180000 },
+      391: { bid: 1240, ask: 1295, vol24h: 540000, observedAt: Date.now() - 180000 },
+      449: { bid: 1180, ask: 1240, vol24h: 210000, observedAt: Date.now() - 300000 },
+      451: { bid: 10900, ask: 11250, vol24h: 145000, observedAt: Date.now() - 300000 },
+      532: { bid: 310, ask: 340, vol24h: 290000, observedAt: Date.now() - 240000 },
+      536: { bid: 2450, ask: 2560, vol24h: 720000, observedAt: Date.now() - 180000 },
+      560: { bid: 192, ask: 204, vol24h: 1950000, observedAt: Date.now() - 120000 },
+      561: { bid: 105, ask: 114, vol24h: 1500000, observedAt: Date.now() - 120000 },
+      562: { bid: 88, ask: 96, vol24h: 1600000, observedAt: Date.now() - 120000 },
+      563: { bid: 148, ask: 158, vol24h: 980000, observedAt: Date.now() - 180000 },
+      565: { bid: 298, ask: 312, vol24h: 2400000, observedAt: Date.now() - 120000 },
+      566: { bid: 142, ask: 151, vol24h: 1700000, observedAt: Date.now() - 180000 },
+      1127: { bid: 38200, ask: 38700, vol24h: 82000, observedAt: Date.now() - 240000 },
+      1149: { bid: 59500, ask: 62000, vol24h: 24000, observedAt: Date.now() - 300000 },
+      1515: { bid: 1120, ask: 1180, vol24h: 850000, observedAt: Date.now() - 180000 },
+      1601: { bid: 2320, ask: 2450, vol24h: 190000, observedAt: Date.now() - 240000 },
+      1615: { bid: 10400, ask: 10850, vol24h: 135000, observedAt: Date.now() - 240000 },
+      1747: { bid: 7900, ask: 8250, vol24h: 165000, observedAt: Date.now() - 240000 },
+      1751: { bid: 2150, ask: 2290, vol24h: 215000, observedAt: Date.now() - 240000 },
+      2353: { bid: 545, ask: 575, vol24h: 920000, observedAt: Date.now() - 180000 },
+      2357: { bid: 145, ask: 160, vol24h: 760000, observedAt: Date.now() - 240000 },
+      2363: { bid: 11600, ask: 12050, vol24h: 125000, observedAt: Date.now() - 240000 },
+      2434: { bid: 8200, ask: 8500, vol24h: 340000, observedAt: Date.now() - 180000 },
+      2436: { bid: 2450, ask: 2620, vol24h: 120000, observedAt: Date.now() - 240000 },
+      2440: { bid: 7950, ask: 8300, vol24h: 140000, observedAt: Date.now() - 240000 },
+      2442: { bid: 1650, ask: 1800, vol24h: 95000, observedAt: Date.now() - 240000 },
+      2444: { bid: 4950, ask: 5200, vol24h: 210000, observedAt: Date.now() - 180000 },
+      3018: { bid: 2250, ask: 2450, vol24h: 65000, observedAt: Date.now() - 300000 },
+      3024: { bid: 11400, ask: 11850, vol24h: 290000, observedAt: Date.now() - 180000 },
+      4740: { bid: 95, ask: 110, vol24h: 410000, observedAt: Date.now() - 240000 },
+      6687: { bid: 6850, ask: 7150, vol24h: 270000, observedAt: Date.now() - 180000 },
+      7416: { bid: 3900, ask: 4150, vol24h: 85000, observedAt: Date.now() - 240000 },
+      7418: { bid: 1650, ask: 1820, vol24h: 110000, observedAt: Date.now() - 240000 },
+      11092: { bid: 3150, ask: 3350, vol24h: 75000, observedAt: Date.now() - 240000 },
+      11951: { bid: 3450, ask: 3700, vol24h: 90000, observedAt: Date.now() - 240000 },
+      12695: { bid: 16800, ask: 17400, vol24h: 180000, observedAt: Date.now() - 180000 },
+      12913: { bid: 14200, ask: 14900, vol24h: 55000, observedAt: Date.now() - 300000 },
+      12934: { bid: 168, ask: 178, vol24h: 2600000, observedAt: Date.now() - 120000 },
+      12938: { bid: 6400, ask: 6800, vol24h: 85000, observedAt: Date.now() - 240000 },
+      21944: { bid: 540, ask: 580, vol24h: 490000, observedAt: Date.now() - 180000 },
+      21946: { bid: 510, ask: 550, vol24h: 460000, observedAt: Date.now() - 180000 },
+      22124: { bid: 4850, ask: 5050, vol24h: 390000, observedAt: Date.now() - 180000 },
+      22786: { bid: 5200, ask: 5500, vol24h: 120000, observedAt: Date.now() - 240000 },
+      27616: { bid: 92, ask: 102, vol24h: 1400000, observedAt: Date.now() - 180000 }
+    };
+
     const ITEM_NAMES = {
-      2: 'Cannonball', 56: 'Oak longbow (u)', 64: 'Maple longbow (u)', 66: 'Yew longbow (u)',
-      70: 'Magic longbow (u)', 91: 'Guam potion (unf)', 95: 'Tarromin potion (unf)', 97: 'Harralander potion (unf)',
-      99: 'Ranarr potion (unf)', 101: 'Irit potion (unf)', 103: 'Avantoe potion (unf)', 105: 'Kwuarm potion (unf)',
-      107: 'Cadantine potion (unf)', 109: 'Dwarf weed potion (unf)', 111: 'Torstol potion (unf)',
-      115: 'Strength potion (3)', 121: 'Attack potion (3)', 127: 'Restore potion (3)', 139: 'Prayer potion (3)',
-      145: 'Super attack (3)', 157: 'Super strength (3)', 163: 'Super defence (3)', 169: 'Ranging potion (3)',
-      221: 'Eye of newt', 223: 'Red spiders\' eggs', 225: 'Limpwurt root', 227: 'Vial of water',
-      231: 'Snape grass', 239: 'White berries', 241: 'Dragon scale dust', 245: 'Wine of zamorak',
-      257: 'Ranarr weed', 259: 'Irit leaf', 261: 'Avantoe', 263: 'Kwuarm', 265: 'Cadantine',
-      267: 'Dwarf weed', 269: 'Torstol', 314: 'Feather', 372: 'Raw swordfish', 373: 'Swordfish',
-      377: 'Raw lobster', 379: 'Lobster', 383: 'Raw shark', 385: 'Shark', 391: 'Manta ray',
-      440: 'Iron ore', 444: 'Gold ore', 447: 'Mithril ore', 449: 'Adamantite ore', 451: 'Runite ore', 453: 'Coal',
-      532: 'Big bones', 536: 'Dragon bones', 560: 'Death rune', 561: 'Nature rune', 562: 'Chaos rune',
-      563: 'Law rune', 565: 'Blood rune', 566: 'Soul rune', 569: 'Fire orb', 571: 'Water orb',
-      573: 'Air orb', 575: 'Earth orb', 819: 'Bronze dart tip', 820: 'Iron dart tip', 821: 'Steel dart tip',
-      822: 'Mithril dart tip', 823: 'Adamant dart tip', 824: 'Rune dart tip', 851: 'Maple longbow',
-      855: 'Yew longbow', 859: 'Magic longbow', 1121: 'Mithril platebody', 1123: 'Adamant platebody',
-      1127: 'Rune platebody', 1149: 'Dragon med helm', 1205: 'Bronze dagger', 1209: 'Mithril dagger',
-      1211: 'Adamant dagger', 1213: 'Rune dagger', 1351: 'Bronze axe', 1391: 'Battlestaff',
-      1393: 'Fire battlestaff', 1395: 'Water battlestaff', 1397: 'Air battlestaff', 1399: 'Earth battlestaff',
-      1513: 'Magic logs', 1515: 'Yew logs', 1517: 'Maple logs', 1521: 'Oak logs', 1601: 'Diamond',
-      1603: 'Ruby', 1605: 'Emerald', 1607: 'Sapphire', 1615: 'Dragonstone', 1617: 'Uncut diamond',
-      1619: 'Uncut ruby', 1621: 'Uncut emerald', 1623: 'Uncut sapphire', 1637: 'Sapphire ring',
-      1654: 'Gold amulet (u)', 1734: 'Thread', 1747: 'Black dragonhide', 1749: 'Red dragonhide',
-      1751: 'Blue dragonhide', 1775: 'Molten glass', 1777: 'Bow string', 1783: 'Bucket of sand',
-      2349: 'Bronze bar', 2351: 'Iron bar', 2353: 'Steel bar', 2357: 'Gold bar', 2359: 'Mithril bar',
-      2361: 'Adamantite bar', 2363: 'Runite bar', 2434: 'Prayer potion (4)', 2436: 'Super attack (4)',
-      2440: 'Super strength (4)', 2442: 'Super defence (4)', 2444: 'Ranging potion (4)',
-      2454: 'Antifire potion (3)', 2481: 'Lantadyme', 2483: 'Lantadyme potion (unf)',
-      2499: 'Blue d\'hide body', 2501: 'Red d\'hide body', 2503: 'Black d\'hide body',
-      2970: 'Mort myre fungus', 2998: 'Toadflax', 3000: 'Snapdragon', 3002: 'Toadflax potion (unf)',
-      3004: 'Snapdragon potion (unf)', 3018: 'Super energy (3)', 3024: 'Super restore (4)',
-      3026: 'Super restore (3)', 3042: 'Magic potion (3)', 3138: 'Potato cactus',
-      3142: 'Raw karambwan', 3144: 'Cooked karambwan', 4740: 'Bolt rack', 6687: 'Saradomin brew (3)',
-      6693: 'Crushed nest', 7416: 'Mole claw', 7418: 'Mole skin', 9075: 'Astral rune',
-      9143: 'Adamant bolts', 9144: 'Rune bolts', 9379: 'Adamant bolts (unf)', 9380: 'Runite bolts (unf)',
-      11092: 'Diamond bracelet', 11875: 'Broad bolts', 11876: 'Broad arrowheads',
+      2: 'Cannonball', 66: 'Yew longbow (u)', 99: 'Ranarr potion (unf)', 139: 'Prayer potion (3)',
+      223: "Red spiders' eggs", 231: 'Snape grass', 269: 'Torstol', 379: 'Lobster', 385: 'Shark',
+      391: 'Manta ray', 449: 'Adamantite ore', 451: 'Runite ore', 532: 'Big bones', 536: 'Dragon bones',
+      560: 'Death rune', 561: 'Nature rune', 562: 'Chaos rune', 563: 'Law rune', 565: 'Blood rune',
+      566: 'Soul rune', 1127: 'Rune platebody', 1149: 'Dragon med helm', 1515: 'Yew logs',
+      1601: 'Diamond', 1615: 'Dragonstone', 1747: 'Black dragonhide', 1751: 'Blue dragonhide',
+      2353: 'Steel bar', 2357: 'Gold bar', 2363: 'Runite bar', 2434: 'Prayer potion (4)',
+      2436: 'Super attack (4)', 2440: 'Super strength (4)', 2442: 'Super defence (4)',
+      2444: 'Ranging potion (4)', 3018: 'Super energy (3)', 3024: 'Super restore (4)', 4740: 'Bolt rack',
+      6687: 'Saradomin brew (3)', 7416: 'Mole claw', 7418: 'Mole skin', 11092: 'Diamond bracelet',
       11951: 'Extended super antifire (4)', 12695: 'Super combat potion (4)', 12913: 'Anti-venom+ (4)',
-      12934: 'Zulrah\'s scales', 12938: 'Zul-andra teleport', 13439: 'Raw anglerfish',
-      13441: 'Anglerfish', 21944: 'Ruby dragon bolts (e)', 21946: 'Diamond dragon bolts (e)',
-      22124: 'Superior dragon bones', 22786: 'Hydra bones', 27616: 'Ancient essence'
+      12934: "Zulrah's scales", 12938: 'Zul-andra teleport', 21944: 'Ruby dragon bolts (e)',
+      21946: 'Diamond dragon bolts (e)', 22124: 'Superior dragon bones', 22786: 'Hydra bones',
+      27616: 'Ancient essence'
     };
     const itemName = (id) => ITEM_NAMES[id] || `Item #${id}`;
 
@@ -1030,9 +1544,9 @@
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
     const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
     const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-    const SESSION_KEY = 'osrs_gp_session_v38';
+    const SESSION_KEY = 'osrs_gp_session_v40';
 
-    let domain = 'skilling';
+    let domain = 'pvm';
     let skill = 'Smithing';
     let pvmTier = 'All';
     let sortKey = 'gph';
@@ -1040,7 +1554,7 @@
     let pvmSortKey = 'netGph';
     let pvmSortAsc = false;
     let selectedKey = null;
-    let expandedPvmName = null;
+    let expandedPvmName = 'Fortis Colosseum (Wave Clears / Sol Heredit)';
     let selectedDropId = null;
     let comparedKey = null;
     let favorites = new Set();
@@ -1048,40 +1562,49 @@
     let lastComputedRows = [];
     let lastComputedPvm = [];
     let currentInspectedRow = null;
-    let currentInspectedPvm = null;
     let historyRequestId = 0;
     let pvmHistoryRequestId = 0;
-    let state = null;
+    let state = {
+      items: FALLBACK_ITEMS,
+      recipes: FALLBACK_RECIPES,
+      pvmMethods: FALLBACK_PVM_METHODS,
+      natureRuneId: 561,
+      lastSuccess: null,
+      refreshing: false
+    };
 
     function resetFilterValuesOnly() {
-      $('level').value = '99';
-      $('targetlevel').value = '99';
-      $('currentxp').value = '0';
-      $('bank').value = '9';
-      $('actionrate').value = '2200';
-      $('minvol').value = '0';
-      $('mingph').value = '0';
-      $('budget').value = '0';
-      $('cashstack').value = '0';
-      $('cofferfee').value = '0';
-      $('mode').value = 'instant';
-      $('chem').value = '0';
-      $('dosemode').value = 'as_is';
-      $('search').value = '';
-      $('doublemould').checked = false;
-      $('coalbag').checked = false;
-      $('gauntlets').checked = false;
-      $('profitable').checked = false;
-      $('nearbreakeven').checked = false;
-      $('favonly').checked = false;
+      const setVal = (id, v) => { if (byId(id)) byId(id).value = v; };
+      const setChk = (id, c) => { if (byId(id)) byId(id).checked = c; };
 
-      $('pvm-kph-mult').value = '100';
-      $('pvm-custom-kph').value = '0';
-      $('pvm-supply-mult').value = '100';
-      $('pvm-max-unique').value = '100';
-      $('pvm-search').value = '';
-      $('pvm-include-uniques').checked = false;
-      $('pvm-favonly').checked = false;
+      setVal('level', '99');
+      setVal('targetlevel', '99');
+      setVal('currentxp', '0');
+      setVal('bank', '9');
+      setVal('actionrate', '2200');
+      setVal('minvol', '0');
+      setVal('mingph', '0');
+      setVal('budget', '0');
+      setVal('cashstack', '0');
+      setVal('cofferfee', '0');
+      setVal('mode', 'instant');
+      setVal('chem', '0');
+      setVal('dosemode', 'as_is');
+      setVal('search', '');
+      setChk('doublemould', false);
+      setChk('coalbag', false);
+      setChk('gauntlets', false);
+      setChk('profitable', false);
+      setChk('nearbreakeven', false);
+      setChk('favonly', false);
+
+      setVal('pvm-kph-mult', '100');
+      setVal('pvm-custom-kph', '0');
+      setVal('pvm-supply-mult', '100');
+      setVal('pvm-max-unique', '100');
+      setVal('pvm-search', '');
+      setChk('pvm-include-uniques', true);
+      setChk('pvm-favonly', false);
     }
 
     function loadSessionTabState() {
@@ -1097,7 +1620,7 @@
         if (typeof p.sortAsc === 'boolean') sortAsc = p.sortAsc;
         if (typeof p.pvmSortKey === 'string') pvmSortKey = p.pvmSortKey;
         if (typeof p.pvmSortAsc === 'boolean') pvmSortAsc = p.pvmSortAsc;
-        if (typeof p.expandedPvmName === 'string') expandedPvmName = p.expandedPvmName;
+        if (typeof p.expandedPvmName === 'string' || p.expandedPvmName === null) expandedPvmName = p.expandedPvmName;
         if (Array.isArray(p.favorites)) favorites = new Set(p.favorites);
         if (Array.isArray(p.pvmFavorites)) pvmFavorites = new Set(p.pvmFavorites);
       } catch (_) {}
@@ -1106,31 +1629,24 @@
     function saveSessionTabState() {
       try {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          domain,
-          skill,
-          pvmTier,
-          sortKey,
-          sortAsc,
-          pvmSortKey,
-          pvmSortAsc,
-          expandedPvmName,
-          favorites: [...favorites],
-          pvmFavorites: [...pvmFavorites]
+          domain, skill, pvmTier, sortKey, sortAsc, pvmSortKey, pvmSortAsc,
+          expandedPvmName, favorites: [...favorites], pvmFavorites: [...pvmFavorites]
         }));
       } catch (_) {}
     }
 
     function setDomain(nextDomain) {
-      domain = nextDomain === 'pvm' ? 'pvm' : 'skilling';
+      domain = nextDomain === 'skilling' ? 'skilling' : 'pvm';
       const isPvm = domain === 'pvm';
-      $('domain-skilling').setAttribute('aria-selected', String(!isPvm));
-      $('domain-pvm').setAttribute('aria-selected', String(isPvm));
-      $('skill-selector-box').hidden = isPvm;
-      $('pvm-selector-box').hidden = !isPvm;
-      $('skilling-controls').hidden = isPvm;
-      $('skilling-board').hidden = isPvm;
-      $('pvm-controls').hidden = !isPvm;
-      $('pvm-board').hidden = !isPvm;
+      if (byId('domain-skilling')) byId('domain-skilling').setAttribute('aria-selected', String(!isPvm));
+      if (byId('domain-pvm')) byId('domain-pvm').setAttribute('aria-selected', String(isPvm));
+      setHidden('skill-selector-box', isPvm);
+      setHidden('pvm-selector-box', !isPvm);
+      setHidden('skilling-controls', isPvm);
+      setHidden('skilling-board', isPvm);
+      setHidden('pvm-controls', !isPvm);
+      setHidden('pvm-board', !isPvm);
+      if (isPvm) setHidden('inspector', true);
       saveSessionTabState();
       render();
     }
@@ -1138,12 +1654,8 @@
     function setActiveSkill(nextSkill) {
       skill = ALLOWED_SKILLS.includes(nextSkill) ? nextSkill : 'Smithing';
       selectedKey = null;
-      if ($('skill-select')) $('skill-select').value = skill;
-      if ($('heading')) {
-        $('heading').textContent = skill === 'All'
-          ? 'All skills profit leaderboard'
-          : (skill + ' profit leaderboard');
-      }
+      if (byId('skill-select')) byId('skill-select').value = skill;
+      setText('heading', skill === 'All' ? 'All skills profit leaderboard' : (skill + ' profit leaderboard'));
       saveSessionTabState();
     }
 
@@ -1164,35 +1676,30 @@
     function applyPreset(name) {
       setDomain('skilling');
       if (name === 'flip') {
-        $('mode').value = 'patient';
-        $('profitable').checked = true;
-        $('nearbreakeven').checked = true;
-        $('mingph').value = '0';
-        $('minvol').value = '1000';
+        byId('mode').value = 'patient';
+        byId('profitable').checked = true;
+        byId('nearbreakeven').checked = true;
+        byId('mingph').value = '0';
+        byId('minvol').value = '1000';
       } else if (name === 'afk') {
-        $('bank').value = '14';
-        $('actionrate').value = '1600';
-        $('profitable').checked = false;
-        $('nearbreakeven').checked = true;
-        $('mingph').value = '0';
+        byId('bank').value = '14';
+        byId('actionrate').value = '1600';
+        byId('profitable').checked = false;
+        byId('nearbreakeven').checked = true;
+        byId('mingph').value = '0';
       } else if (name === 'maxgp') {
-        $('mode').value = 'instant';
-        $('bank').value = '7';
-        $('actionrate').value = '2500';
-        $('profitable').checked = true;
-        $('nearbreakeven').checked = false;
-        $('mingph').value = '100000';
-        $('minvol').value = '5000';
+        byId('mode').value = 'instant';
+        byId('bank').value = '7';
+        byId('actionrate').value = '2500';
+        byId('profitable').checked = true;
+        byId('nearbreakeven').checked = false;
+        byId('mingph').value = '100000';
+        byId('minvol').value = '5000';
       } else if (name === 'all') {
         resetFilterValuesOnly();
       }
       render();
     }
-
-    loadSessionTabState();
-    setActiveSkill(skill);
-    if ($('pvm-tier-select')) $('pvm-tier-select').value = pvmTier;
-    setDomain(domain);
 
     function burnRateFor(r, lvl, hasGauntlets) {
       if (!r.isCookable || lvl >= 99) return 0;
@@ -1216,6 +1723,7 @@
 
       try {
         const res = await fetch('/api/history/' + itemId);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (reqId !== reqCounterFn(true)) return;
         const vals = (Array.isArray(data?.points) ? data.points : [])
@@ -1223,7 +1731,7 @@
           .filter((v) => typeof v === 'number');
 
         if (vals.length < 2) {
-          svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">No 24h series returned</text>';
+          svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Demo / no live 24h history</text>';
           return;
         }
         const minV = Math.min(...vals);
@@ -1240,13 +1748,20 @@
         rangeEl.textContent = `${itemName(itemId)}: ${money(minV)}–${money(maxV)} gp`;
       } catch (_) {
         if (reqId !== reqCounterFn(true)) return;
-        svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">History unavailable</text>';
+        const q = state?.items?.[itemId];
+        if (q && typeof q.bid === 'number') {
+          svg.innerHTML = `<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Current GE bid: ${money(q.bid)} gp</text>`;
+          rangeEl.textContent = `${itemName(itemId)}: ${money(q.bid)} gp`;
+        } else {
+          svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">History unavailable offline</text>';
+        }
       }
     }
 
     function renderInspector(row, allComputed) {
-      const box = $('inspector');
-      if (!row || !row.completeQuotes) {
+      const box = byId('inspector');
+      if (!box) return;
+      if (domain !== 'skilling' || !row || !row.completeQuotes) {
         currentInspectedRow = null;
         box.hidden = true;
         return;
@@ -1254,75 +1769,80 @@
       currentInspectedRow = row;
       box.hidden = false;
 
-      const pinBtn = $('pin-compare');
-      pinBtn.textContent = comparedKey === row.rowKey ? 'Unpin Compare' : 'Pin to Compare';
+      if (byId('pin-compare')) {
+        byId('pin-compare').textContent = comparedKey === row.rowKey ? 'Unpin Compare' : 'Pin to Compare';
+      }
 
       const limitSummary = Number.isFinite(row.maxActionsFromLimits)
         ? `4h limit actions: ${row.maxActionsFromLimits.toLocaleString('en-US')}`
         : '4h limit: Uncapped';
-      $('insp-title').textContent = `${row.name} (${row.skill} · Lv ${row.lvl})`;
-      $('insp-meta').textContent = `Pace: ${Math.round(row.perHour).toLocaleString('en-US')}/hr · Output (${itemName(row.out)}): ${money(row.unitSell)} gp (tax ${money(row.unitTax)} gp) · 24h vol: ${compactNum(row.outVol24h)} · ${limitSummary}`;
+      setText('insp-title', `${row.name} (${row.skill} · Lv ${row.lvl})`);
+      setText('insp-meta', `Pace: ${Math.round(row.perHour).toLocaleString('en-US')}/hr · Output (${itemName(row.out)}): ${money(row.unitSell)} gp (tax ${money(row.unitTax)} gp) · 24h vol: ${compactNum(row.outVol24h)} · ${limitSummary}`);
 
-      const cmpEl = $('compare-banner');
+      const cmpEl = byId('compare-banner');
       const other = comparedKey && comparedKey !== row.rowKey
         ? allComputed.find((x) => x.rowKey === comparedKey && x.completeQuotes)
         : null;
-      if (other) {
-        const diffGph = row.gph - other.gph;
-        const diffXph = row.xph - other.xph;
-        cmpEl.hidden = false;
-        cmpEl.innerHTML = `<strong>Compare vs. ${other.name}:</strong> `
-          + `GP/hr <span class="${diffGph >= 0 ? 'ok' : 'bad'}">${signedMoney(diffGph)}</span> · `
-          + `XP/hr <span class="${diffXph >= 0 ? 'ok' : 'bad'}">${signedMoney(diffXph)}</span> · `
-          + `Cost/action ${signedMoney(row.cost - other.cost)} gp`;
-      } else {
-        cmpEl.hidden = true;
+      if (cmpEl) {
+        if (other) {
+          const diffGph = row.gph - other.gph;
+          const diffXph = row.xph - other.xph;
+          cmpEl.hidden = false;
+          cmpEl.innerHTML = `<strong>Compare vs. ${other.name}:</strong> `
+            + `GP/hr <span class="${diffGph >= 0 ? 'ok' : 'bad'}">${signedMoney(diffGph)}</span> · `
+            + `XP/hr <span class="${diffXph >= 0 ? 'ok' : 'bad'}">${signedMoney(diffXph)}</span> · `
+            + `Cost/action ${signedMoney(row.cost - other.cost)} gp`;
+        } else {
+          cmpEl.hidden = true;
+        }
       }
 
-      const goalEl = $('goal-banner');
-      if (row.xpNeeded > 0 && row.xpPerAction > 0) {
-        const actionsNeeded = Math.ceil(row.xpNeeded / row.xpPerAction);
-        const hoursNeeded = row.perHour > 0 ? (actionsNeeded / row.perHour) : 0;
-        const goalGp = actionsNeeded * row.profit;
-        const limitCycles4h = Number.isFinite(row.maxActionsFromLimits) && row.maxActionsFromLimits > 0
-          ? (actionsNeeded / row.maxActionsFromLimits).toFixed(1) + ' (4h batches)'
-          : 'Uncapped';
-        goalEl.innerHTML = `<strong>Goal Lv ${row.targetLvl}:</strong> ${money(row.xpNeeded)} XP remaining · `
-          + `<strong>${money(actionsNeeded)}</strong> actions · `
-          + `<strong>${hoursNeeded.toFixed(1)}h</strong> at current pace · `
-          + `Net goal GP: <span class="${goalGp >= 0 ? 'ok' : 'bad'}">${signedMoney(goalGp)} gp</span> · `
-          + `GE limit cycles: <strong>${limitCycles4h}</strong>`;
-      } else {
-        goalEl.innerHTML = `<strong>Goal Planner:</strong> Set a Target level above Current level (or enter Current XP) to calculate actions, hours, and net GP to your goal.`;
+      const goalEl = byId('goal-banner');
+      if (goalEl) {
+        if (row.xpNeeded > 0 && row.xpPerAction > 0) {
+          const actionsNeeded = Math.ceil(row.xpNeeded / row.xpPerAction);
+          const hoursNeeded = row.perHour > 0 ? (actionsNeeded / row.perHour) : 0;
+          const goalGp = actionsNeeded * row.profit;
+          const limitCycles4h = Number.isFinite(row.maxActionsFromLimits) && row.maxActionsFromLimits > 0
+            ? (actionsNeeded / row.maxActionsFromLimits).toFixed(1) + ' (4h batches)'
+            : 'Uncapped';
+          goalEl.innerHTML = `<strong>Goal Lv ${row.targetLvl}:</strong> ${money(row.xpNeeded)} XP remaining · `
+            + `<strong>${money(actionsNeeded)}</strong> actions · `
+            + `<strong>${hoursNeeded.toFixed(1)}h</strong> at current pace · `
+            + `Net goal GP: <span class="${goalGp >= 0 ? 'ok' : 'bad'}">${signedMoney(goalGp)} gp</span> · `
+            + `GE limit cycles: <strong>${limitCycles4h}</strong>`;
+        } else {
+          goalEl.innerHTML = '<strong>Goal Planner:</strong> Set a Target level above Current level (or enter Current XP) to calculate actions, hours, and net GP to your goal.';
+        }
       }
 
-      const grid = $('insp-grid');
-      grid.replaceChildren();
+      const grid = byId('insp-grid');
+      if (grid) {
+        grid.replaceChildren();
+        for (const ing of row.ingDetails) {
+          const batchQty = Number.isFinite(row.maxActionsFromLimits)
+            ? Math.round(ing.qty * row.maxActionsFromLimits).toLocaleString('en-US')
+            : '—';
+          const card = document.createElement('div');
+          card.className = 'ing-card';
+          card.innerHTML = `<strong>${itemName(ing.id)} × ${ing.qty}</strong>`
+            + `Unit: ${money(ing.unitPrice)} gp (${ing.source})<br>`
+            + `Subtotal: ${money(ing.subtotal)} gp · 4h qty: ${batchQty}`;
+          grid.append(card);
+        }
 
-      for (const ing of row.ingDetails) {
-        const batchQty = Number.isFinite(row.maxActionsFromLimits)
-          ? Math.round(ing.qty * row.maxActionsFromLimits).toLocaleString('en-US')
-          : '—';
-        const card = document.createElement('div');
-        card.className = 'ing-card';
-        card.innerHTML = `<strong>${itemName(ing.id)} × ${ing.qty}</strong>`
-          + `Unit: ${money(ing.unitPrice)} gp (${ing.source})<br>`
-          + `Subtotal: ${money(ing.subtotal)} gp · 4h qty: ${batchQty}`;
-        grid.append(card);
+        const outCard = document.createElement('div');
+        outCard.className = 'ing-card';
+        outCard.innerHTML = `<strong>${itemName(row.out)} (eff. ${row.effectiveOut.toFixed(2)})</strong>`
+          + `Net proceeds: ${money(row.netProceeds)} gp<br>`
+          + `Net profit/action: <span class="${row.profit >= 0 ? 'ok' : 'bad'}">${signedMoney(row.profit)} gp</span>`;
+        grid.append(outCard);
       }
 
-      const outCard = document.createElement('div');
-      outCard.className = 'ing-card';
-      outCard.innerHTML = `<strong>${itemName(row.out)} (eff. ${row.effectiveOut.toFixed(2)})</strong>`
-        + `Net proceeds: ${money(row.netProceeds)} gp<br>`
-        + `Net profit/action: <span class="${row.profit >= 0 ? 'ok' : 'bad'}">${signedMoney(row.profit)} gp</span>`;
-      grid.append(outCard);
-
-      drawSparkline(row.out, $('spark-svg'), $('spark-range'), (readOnly) => (readOnly ? historyRequestId : ++historyRequestId));
+      drawSparkline(row.out, byId('spark-svg'), byId('spark-range'), (readOnly) => (readOnly ? historyRequestId : ++historyRequestId));
     }
 
     function buildPvmDropdownRow(row) {
-      currentInspectedPvm = row;
       const tr = document.createElement('tr');
       tr.className = 'dropdown-row';
 
@@ -1340,7 +1860,6 @@
 
       const actionsWrap = document.createElement('div');
       actionsWrap.className = 'insp-btns';
-      actionsWrap.style.marginTop = '0';
 
       const supBtn = document.createElement('button');
       supBtn.type = 'button';
@@ -1353,9 +1872,9 @@
         const text = `${row.name} — 1-Hour Supplies (${row.kph.toFixed(1)} kills/hr)\n` + lines.join('\n');
         try {
           await navigator.clipboard.writeText(text);
-          $('pvm-status').textContent = `Copied 1-hour supply list for ${row.name}.`;
+          setText('pvm-status', `Copied 1-hour supply list for ${row.name}.`);
         } catch (_) {
-          $('pvm-status').textContent = text;
+          setText('pvm-status', text);
         }
       });
 
@@ -1388,11 +1907,11 @@
       guideBox.className = 'pvm-box';
       guideBox.style.marginBottom = '10px';
       guideBox.innerHTML = '<h4>Strategy &amp; Gearing Guide</h4>'
-        + `<ul class="strategy-list">`
+        + '<ul class="strategy-list">'
         + `<li><strong>Gearing priority:</strong> ${guide.gearPlan || row.notes}</li>`
         + `<li><strong>Fight &amp; mechanics:</strong> ${guide.fightFlow || 'Follow standard OSRS Wiki boss mechanics and overhead prayers.'}</li>`
         + `<li><strong>Trip &amp; inventory prep:</strong> ${guide.tripSetup || 'Bring appropriate combat boosts, prayer/restore potions, food, and escape/bank teleports.'}</li>`
-        + `</ul>`;
+        + '</ul>';
       panel.append(guideBox);
 
       const grid = document.createElement('div');
@@ -1500,7 +2019,7 @@
       td.append(panel);
       tr.append(td);
 
-      const activeDropId = (row.lootDetails.some((d) => d.id === selectedDropId) ? selectedDropId : row.lootDetails[0]?.id);
+      const activeDropId = row.lootDetails.some((d) => d.id === selectedDropId) ? selectedDropId : row.lootDetails[0]?.id;
       if (activeDropId) {
         drawSparkline(activeDropId, svg, spanRight, (readOnly) => (readOnly ? pvmHistoryRequestId : ++pvmHistoryRequestId));
       }
@@ -1509,18 +2028,18 @@
     }
 
     function renderPvm() {
-      const itemsMap = state?.items || {};
+      const itemsMap = state?.items || FALLBACK_ITEMS;
       const list = (Array.isArray(state?.pvmMethods) && state.pvmMethods.length)
         ? state.pvmMethods
         : FALLBACK_PVM_METHODS;
-      const tierFilter = $('pvm-tier-select')?.value || pvmTier;
-      const kphMult = int('pvm-kph-mult', 25, 200, 100) / 100;
-      const customKph = int('pvm-custom-kph', 0, 500, 0);
-      const supplyMult = int('pvm-supply-mult', 0, 300, 100) / 100;
-      const maxUniquePct = int('pvm-max-unique', 0, 100, 100);
-      const includeUniques = $('pvm-include-uniques').checked;
-      const favOnly = $('pvm-favonly').checked;
-      const query = ($('pvm-search').value || '').trim().toLowerCase();
+      const tierFilter = strVal('pvm-tier-select', pvmTier);
+      const kphMult = numVal('pvm-kph-mult', 25, 200, 100) / 100;
+      const customKph = numVal('pvm-custom-kph', 0, 500, 0);
+      const supplyMult = numVal('pvm-supply-mult', 0, 300, 100) / 100;
+      const maxUniquePct = numVal('pvm-max-unique', 0, 100, 100);
+      const includeUniques = boolVal('pvm-include-uniques', true);
+      const favOnly = boolVal('pvm-favonly', false);
+      const query = strVal('pvm-search', '').trim().toLowerCase();
 
       const computed = list.map((p) => {
         const kph = customKph > 0 ? customKph : (p.defaultKph * kphMult);
@@ -1598,12 +2117,11 @@
         });
 
       lastComputedPvm = rows;
-      $('pvm-heading').textContent = tierFilter === 'All'
-        ? 'PvM & Bossing profit leaderboard'
-        : `${tierFilter} PvM profit leaderboard`;
-      $('pvm-row-count').textContent = `${rows.length} of ${computed.length} encounters shown`;
+      setText('pvm-heading', tierFilter === 'All' ? 'PvM & Bossing profit leaderboard' : `${tierFilter} PvM profit leaderboard`);
+      setText('pvm-row-count', `${rows.length} of ${computed.length} encounters shown`);
 
-      const tbody = $('pvm-results');
+      const tbody = byId('pvm-results');
+      if (!tbody) return;
       tbody.replaceChildren();
 
       for (const [i, r] of rows.entries()) {
@@ -1684,61 +2202,60 @@
       }
 
       const bestKph = [...rows].sort((a, b) => b.kph - a.kph)[0];
-      $('kpi3-label').textContent = 'Fastest Kill Pace';
-      $('best').textContent = rows[0] ? money(rows[0].netGph) + ' gp' : '—';
-      $('best-sub').textContent = rows[0] ? `${rows[0].kph.toFixed(1)} kills/hr · ${includeUniques ? 'With uniques' : 'Steady loot'}` : 'Adjust filters';
-      $('method').textContent = rows[0]?.name || 'Not available';
-      $('method-sub').textContent = rows[0] ? `${signedMoney(rows[0].netKill)} gp/kill net` : 'No matching boss';
-      $('bestxp').textContent = bestKph ? `${bestKph.kph.toFixed(1)} kills/hr` : '—';
-      $('bestxp-sub').textContent = bestKph ? bestKph.name : 'No pace data';
-      $('pvm-status').textContent = `Showing ${rows.length} of ${computed.length} PvM encounters · Click any row to expand strategy, drops & gear.`;
+      setText('kpi3-label', 'Fastest Kill Pace');
+      setText('best', rows[0] ? money(rows[0].netGph) + ' gp' : '—');
+      setText('best-sub', rows[0] ? `${rows[0].kph.toFixed(1)} kills/hr · ${includeUniques ? 'With uniques' : 'Steady loot'}` : 'Adjust filters');
+      setText('method', rows[0]?.name || 'Not available');
+      setText('method-sub', rows[0] ? `${signedMoney(rows[0].netKill)} gp/kill net` : 'No matching boss');
+      setText('bestxp', bestKph ? `${bestKph.kph.toFixed(1)} kills/hr` : '—');
+      setText('bestxp-sub', bestKph ? bestKph.name : 'No pace data');
+      setText('pvm-status', `Showing ${rows.length} of ${computed.length} PvM encounters · Click any row to expand strategy, drops & gear.`);
     }
 
     function render() {
-      const itemsMap = state?.items || {};
+      const itemsMap = state?.items || FALLBACK_ITEMS;
       const freshList = Object.values(itemsMap).filter(isFreshQuote);
       const maxAge = freshList.length ? Math.max(...freshList.map((v) => quoteAgeMinutes(v.observedAt))) : 0;
-      $('fresh').textContent = state?.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'No live data';
-      $('fresh-sub').textContent = freshList.length ? `${freshList.length} items cached · oldest ${maxAge}m` : 'Waiting for quotes';
+      setText('fresh', state?.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'Fallback GE');
+      setText('fresh-sub', freshList.length ? `${freshList.length} items ready · oldest ${maxAge}m` : 'No quotes');
 
       if (domain === 'pvm') {
         renderPvm();
         return;
       }
 
-      if (!state || !Array.isArray(state.recipes)) return;
+      const recipes = Array.isArray(state?.recipes) && state.recipes.length ? state.recipes : FALLBACK_RECIPES;
+      setText('kpi3-label', 'Best XP / Hour');
 
-      $('kpi3-label').textContent = 'Best XP / Hour';
-      const min = int('level', 1, 99, 99);
-      const targetLvl = Math.max(min, int('targetlevel', 1, 99, min));
-      const customXp = int('currentxp', 0, 13034431, 0);
+      const min = numVal('level', 1, 99, 99);
+      const targetLvl = Math.max(min, numVal('targetlevel', 1, 99, min));
+      const customXp = numVal('currentxp', 0, 13034431, 0);
       const startXp = customXp > 0 ? Math.min(customXp, XP_FOR_LEVEL[targetLvl]) : XP_FOR_LEVEL[min];
       const xpNeeded = Math.max(0, XP_FOR_LEVEL[targetLvl] - startXp);
 
-      const bank = int('bank', 0, 300, 9);
-      const actionRate = int('actionrate', 1, 4000, 2200);
-      const minVol = int('minvol', 0, 1e9, 0);
-      const minGph = int('mingph', -1e7, 1e8, 0);
-      const budget = int('budget', 0, 1e11, 0);
-      const cashStack = int('cashstack', 0, 1e12, 0);
-      const cofferFee = int('cofferfee', 0, 500000, 0);
-      const patient = $('mode').value === 'patient';
-      const chemRate = Number($('chem').value) || 0;
-      const perDoseMode = $('dosemode').value === 'per_dose';
-      const doubleMould = $('doublemould').checked;
-      const coalBag = $('coalbag').checked;
-      const gauntlets = $('gauntlets').checked;
-      const onlyProfitable = $('profitable').checked;
-      const allowMinorLoss = $('nearbreakeven').checked;
-      const favOnly = $('favonly').checked;
-      const query = ($('search').value || '').trim().toLowerCase();
+      const bank = numVal('bank', 0, 300, 9);
+      const actionRate = numVal('actionrate', 1, 4000, 2200);
+      const minVol = numVal('minvol', 0, 1e9, 0);
+      const minGph = numVal('mingph', -1e7, 1e8, 0);
+      const budget = numVal('budget', 0, 1e11, 0);
+      const cashStack = numVal('cashstack', 0, 1e12, 0);
+      const cofferFee = numVal('cofferfee', 0, 500000, 0);
+      const patient = strVal('mode', 'instant') === 'patient';
+      const chemRate = Number(strVal('chem', '0')) || 0;
+      const perDoseMode = strVal('dosemode', 'as_is') === 'per_dose';
+      const doubleMould = boolVal('doublemould', false);
+      const coalBag = boolVal('coalbag', false);
+      const gauntlets = boolVal('gauntlets', false);
+      const onlyProfitable = boolVal('profitable', false);
+      const allowMinorLoss = boolVal('nearbreakeven', false);
+      const favOnly = boolVal('favonly', false);
+      const query = strVal('search', '').trim().toLowerCase();
 
       const natQuote = isFreshQuote(itemsMap[state.natureRuneId || 561]) ? itemsMap[state.natureRuneId || 561] : null;
       const natPrice = natQuote ? (patient ? natQuote.bid : natQuote.ask) : null;
 
       let missingRecipeQuotes = 0;
-
-      const scopedRecipes = state.recipes.filter((x) => (skill === 'All' || x.skill === skill) && x.lvl <= min);
+      const scopedRecipes = recipes.filter((x) => (skill === 'All' || x.skill === skill) && x.lvl <= min);
 
       const availableForSkill = scopedRecipes.map((r) => {
         const rawOut = itemsMap[r.out];
@@ -1865,198 +2382,183 @@
         });
 
       lastComputedRows = rows;
-      $('row-count').textContent = `${rows.length} of ${availableForSkill.length} methods shown`;
+      setText('row-count', `${rows.length} of ${availableForSkill.length} methods shown`);
 
-      const tbody = $('results');
-      tbody.replaceChildren();
-      for (const [i, r] of rows.entries()) {
-        const tr = document.createElement('tr');
-        tr.className = 'data-row' + (r.rowKey === selectedKey ? ' selected-row' : '');
-        tr.addEventListener('click', () => {
-          selectedKey = selectedKey === r.rowKey ? null : r.rowKey;
-          render();
-        });
+      const tbody = byId('results');
+      if (tbody) {
+        tbody.replaceChildren();
+        for (const [i, r] of rows.entries()) {
+          const tr = document.createElement('tr');
+          tr.className = 'data-row' + (r.rowKey === selectedKey ? ' selected-row' : '');
+          tr.addEventListener('click', () => {
+            selectedKey = selectedKey === r.rowKey ? null : r.rowKey;
+            render();
+          });
 
-        const tdRank = document.createElement('td');
-        tdRank.textContent = String(i + 1);
-        tr.append(tdRank);
+          const tdRank = document.createElement('td');
+          tdRank.textContent = String(i + 1);
+          tr.append(tdRank);
 
-        const tdMethod = document.createElement('td');
-        const starBtn = document.createElement('button');
-        starBtn.type = 'button';
-        starBtn.className = 'star-btn' + (r.isFav ? ' is-fav' : '');
-        starBtn.textContent = r.isFav ? '★' : '☆';
-        starBtn.title = r.isFav ? 'Remove from favorites' : 'Pin to favorites';
-        starBtn.setAttribute('aria-label', (r.isFav ? 'Unfavorite ' : 'Favorite ') + r.name);
-        starBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleFavorite(r.rowKey);
-        });
-        tdMethod.append(starBtn);
+          const tdMethod = document.createElement('td');
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button';
+          starBtn.className = 'star-btn' + (r.isFav ? ' is-fav' : '');
+          starBtn.textContent = r.isFav ? '★' : '☆';
+          starBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFavorite(r.rowKey);
+          });
+          tdMethod.append(starBtn);
 
-        if (skill === 'All') {
-          const tag = document.createElement('span');
-          tag.className = 'skill-tag';
-          tag.textContent = r.skill;
-          tdMethod.append(tag);
+          if (skill === 'All') {
+            const tag = document.createElement('span');
+            tag.className = 'skill-tag';
+            tag.textContent = r.skill;
+            tdMethod.append(tag);
+          }
+          tdMethod.append(document.createTextNode(`${r.name} · Lv ${r.lvl}`));
+          tr.append(tdMethod);
+
+          const restCells = [
+            r.completeQuotes ? money(r.gph) : '—',
+            money(r.xph),
+            r.completeQuotes ? money(r.cost) : '—',
+            r.completeQuotes ? signedMoney(r.profit) : '—',
+            r.gpXpText,
+            r.alchNetText,
+            r.stock4hText,
+            r.vol24hText,
+            r.fitsStack === null ? '—' : (r.fitsStack ? 'Fits' : 'Over'),
+            r.limitText,
+            r.spreadAgeText
+          ];
+
+          restCells.forEach((s, idx) => {
+            const td = document.createElement('td');
+            if (idx === 3 && r.completeQuotes) {
+              const span = document.createElement('span');
+              span.textContent = s;
+              span.className = 'badge ' + (r.profit > 0 ? 'b-good' : (r.profit >= -250 ? 'b-warn' : 'b-bad'));
+              td.append(span);
+            } else {
+              td.textContent = s;
+            }
+            if (idx === 7) {
+              if (r.outVol24h >= 25000) td.className = 'ok';
+              else if (r.outVol24h > 0 && r.outVol24h < 2500) td.className = 'warn';
+            } else if (idx === 8 && r.fitsStack !== null) {
+              td.className = r.fitsStack ? 'ok' : 'bad';
+            } else if (idx === 9 && r.limitHours !== null) {
+              if (r.limitHours < 0.5) td.className = 'bad';
+              else if (r.limitHours < 1.0) td.className = 'warn';
+            } else if (idx === 10) {
+              if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 240) td.className = 'bad';
+              else if (r.maxSpread >= 15 || r.oldestAge > 60) td.className = 'warn';
+            }
+            tr.append(td);
+          });
+          tbody.append(tr);
         }
-        tdMethod.append(document.createTextNode(`${r.name} · Lv ${r.lvl}`));
-        tr.append(tdMethod);
 
-        const restCells = [
-          r.completeQuotes ? money(r.gph) : '—',
-          money(r.xph),
-          r.completeQuotes ? money(r.cost) : '—',
-          r.completeQuotes ? signedMoney(r.profit) : '—',
-          r.gpXpText,
-          r.alchNetText,
-          r.stock4hText,
-          r.vol24hText,
-          r.fitsStack === null ? '—' : (r.fitsStack ? 'Fits' : 'Over'),
-          r.limitText,
-          r.spreadAgeText
-        ];
-
-        restCells.forEach((s, idx) => {
+        if (!rows.length) {
+          const tr = document.createElement('tr');
           const td = document.createElement('td');
-          if (idx === 3 && r.completeQuotes) {
-            const span = document.createElement('span');
-            span.textContent = s;
-            span.className = 'badge ' + (r.profit > 0 ? 'b-good' : (r.profit >= -250 ? 'b-warn' : 'b-bad'));
-            td.append(span);
-          } else {
-            td.textContent = s;
-          }
-          if (idx === 7) {
-            if (r.outVol24h >= 25000) td.className = 'ok';
-            else if (r.outVol24h > 0 && r.outVol24h < 2500) td.className = 'warn';
-          } else if (idx === 8 && r.fitsStack !== null) {
-            td.className = r.fitsStack ? 'ok' : 'bad';
-          } else if (idx === 9 && r.limitHours !== null) {
-            if (r.limitHours < 0.5) td.className = 'bad';
-            else if (r.limitHours < 1.0) td.className = 'warn';
-          } else if (idx === 10) {
-            if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 240) td.className = 'bad';
-            else if (r.maxSpread >= 15 || r.oldestAge > 60) td.className = 'warn';
-          }
+          td.colSpan = 13;
+          td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable).`;
           tr.append(td);
-        });
-        tbody.append(tr);
-      }
-
-      if (!rows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 13;
-        td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable). Try "Show All" or click "Clear filters".`;
-        tr.append(td);
-        tbody.append(tr);
+          tbody.append(tr);
+        }
       }
 
       const activeRow = rows.find((r) => r.rowKey === selectedKey) || rows[0] || null;
       renderInspector(activeRow, availableForSkill);
 
       const topXpRow = [...rows].sort((a, b) => b.xph - a.xph)[0];
-      $('method').textContent = rows[0]?.name || 'Not available';
-      $('method-sub').textContent = rows[0] ? `${rows[0].skill} · ${signedMoney(rows[0].profit)} gp/action` : 'No matching method';
-      $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
-      $('best-sub').textContent = rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters';
-      $('bestxp').textContent = topXpRow ? money(topXpRow.xph) + ' xp' : '—';
-      $('bestxp-sub').textContent = topXpRow ? topXpRow.name : 'No XP data';
+      setText('method', rows[0]?.name || 'Not available');
+      setText('method-sub', rows[0] ? `${rows[0].skill} · ${signedMoney(rows[0].profit)} gp/action` : 'No matching method');
+      setText('best', rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—');
+      setText('best-sub', rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters');
+      setText('bestxp', topXpRow ? money(topXpRow.xph) + ' xp' : '—');
+      setText('bestxp-sub', topXpRow ? topXpRow.name : 'No XP data');
 
-      const prog = (state.refreshing && state.totalItems)
-        ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
-        : (state.refreshing ? 'Refreshing prices now.' : '');
-      const parts = [
-        prog,
-        state.lastError || '',
-        state.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No quote fetch yet.',
+      setText('status', [
+        state?.lastError || '',
+        state?.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'Using built-in GE fallback prices.',
         `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
-        favorites.size ? `Favorites: ${favorites.size}` : '',
-        comparedKey ? `Comparing: ${comparedKey.split(':')[1] || comparedKey}` : '',
-        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : ''
-      ].filter(Boolean);
-      $('status').textContent = parts.join(' · ');
+        missingRecipeQuotes ? `Missing quotes in ${skill}: ${missingRecipeQuotes}` : ''
+      ].filter(Boolean).join(' · '));
     }
 
     async function poll() {
       try {
         const res = await fetch('/api/state', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Server HTTP ' + res.status);
-        state = await res.json();
-        render();
-      } catch (e) {
-        $('status').textContent = 'Cannot connect to price server: ' + e.message;
-        render();
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const live = await res.json();
+        state = {
+          ...state,
+          ...live,
+          items: { ...FALLBACK_ITEMS, ...(live?.items || {}) },
+          recipes: (Array.isArray(live?.recipes) && live.recipes.length) ? live.recipes : FALLBACK_RECIPES,
+          pvmMethods: (Array.isArray(live?.pvmMethods) && live.pvmMethods.length) ? live.pvmMethods : FALLBACK_PVM_METHODS
+        };
+      } catch (_) {
+        state = {
+          ...state,
+          items: state?.items || FALLBACK_ITEMS,
+          recipes: state?.recipes || FALLBACK_RECIPES,
+          pvmMethods: state?.pvmMethods || FALLBACK_PVM_METHODS
+        };
       }
-      const isBusy = !!state?.refreshing;
-      $('refresh').disabled = isBusy;
-      if ($('pvm-refresh')) $('pvm-refresh').disabled = isBusy;
-      if (!isBusy) {
-        $('refresh').textContent = 'Refresh prices now';
-        if ($('pvm-refresh')) $('pvm-refresh').textContent = 'Refresh prices now';
-      }
+      render();
     }
 
     async function triggerRefresh() {
-      $('refresh').disabled = true;
-      $('refresh').textContent = 'Refreshing…';
-      if ($('pvm-refresh')) {
-        $('pvm-refresh').disabled = true;
-        $('pvm-refresh').textContent = 'Refreshing…';
-      }
-      $('status').textContent = 'Refreshing prices…';
-      if ($('pvm-status')) $('pvm-status').textContent = 'Refreshing prices…';
+      setText('pvm-status', 'Checking /api/refresh…');
       try {
-        const res = await fetch('/api/refresh', { method: 'POST' });
-        if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
-      } catch (e) {
-        $('status').textContent = 'Refresh error: ' + e.message;
-      } finally {
-        $('refresh').textContent = 'Refresh prices now';
-        $('refresh').disabled = false;
-        if ($('pvm-refresh')) {
-          $('pvm-refresh').textContent = 'Refresh prices now';
-          $('pvm-refresh').disabled = false;
-        }
-        await poll();
-      }
+        await fetch('/api/refresh', { method: 'POST' });
+      } catch (_) {}
+      await poll();
     }
 
-    $('refresh').addEventListener('click', triggerRefresh);
-    $('pvm-refresh').addEventListener('click', triggerRefresh);
+    loadSessionTabState();
+    setActiveSkill(skill);
+    if (byId('pvm-tier-select')) byId('pvm-tier-select').value = pvmTier;
+    setDomain(domain);
+
+    byId('refresh')?.addEventListener('click', triggerRefresh);
+    byId('pvm-refresh')?.addEventListener('click', triggerRefresh);
 
     document.querySelectorAll('[data-domain]').forEach((btn) => {
       btn.addEventListener('click', () => setDomain(btn.getAttribute('data-domain')));
     });
 
-    $('skill-select').addEventListener('change', (e) => {
+    byId('skill-select')?.addEventListener('change', (e) => {
       setActiveSkill(e.target.value);
       render();
     });
 
-    $('pvm-tier-select').addEventListener('change', (e) => {
+    byId('pvm-tier-select')?.addEventListener('change', (e) => {
       pvmTier = e.target.value;
       expandedPvmName = null;
       saveSessionTabState();
       render();
     });
 
-    $('pin-compare').addEventListener('click', () => {
+    byId('pin-compare')?.addEventListener('click', () => {
       if (!currentInspectedRow) return;
       comparedKey = comparedKey === currentInspectedRow.rowKey ? null : currentInspectedRow.rowKey;
       render();
     });
 
-    $('reset-filters').addEventListener('click', () => {
+    byId('reset-filters')?.addEventListener('click', () => {
       resetFilterValuesOnly();
       comparedKey = null;
       render();
     });
 
-    $('pvm-clear-filters').addEventListener('click', () => {
+    byId('pvm-clear-filters')?.addEventListener('click', () => {
       resetFilterValuesOnly();
-      if ($('pvm-tier-select')) $('pvm-tier-select').value = 'All';
+      if (byId('pvm-tier-select')) byId('pvm-tier-select').value = 'All';
       pvmTier = 'All';
       saveSessionTabState();
       render();
@@ -2066,43 +2568,30 @@
       const tag = document.activeElement?.tagName;
       if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
-        (domain === 'pvm' ? $('pvm-search') : $('search'))?.focus();
+        (domain === 'pvm' ? byId('pvm-search') : byId('search'))?.focus();
       }
     });
 
-    $('copy-buylist').addEventListener('click', async () => {
+    byId('copy-buylist')?.addEventListener('click', async () => {
       const r = currentInspectedRow;
       if (!r || !r.completeQuotes) return;
       const mult = Number.isFinite(r.maxActionsFromLimits) && r.maxActionsFromLimits > 0 ? r.maxActionsFromLimits : 1000;
-      const label = Number.isFinite(r.maxActionsFromLimits) ? `4h GE limit (${mult.toLocaleString('en-US')} actions)` : `1,000-action batch`;
       const lines = r.ingDetails.map((ing) => `- ${itemName(ing.id)}: ${Math.round(ing.qty * mult).toLocaleString('en-US')} @ ~${money(ing.unitPrice)} gp/ea`);
-      const text = `${r.name} — ${label}\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('status').textContent = `Copied GE buy list for ${r.name}.`;
-      } catch (_) {
-        $('status').textContent = text;
-      }
+      const text = `${r.name}\n` + lines.join('\n');
+      try { await navigator.clipboard.writeText(text); setText('status', `Copied GE buy list for ${r.name}.`); }
+      catch (_) { setText('status', text); }
     });
 
-    $('export-csv').addEventListener('click', () => {
+    byId('export-csv')?.addEventListener('click', () => {
       if (!lastComputedRows.length) return;
       const headers = ['Rank', 'Skill', 'Method', 'Level', 'GP/hr', 'XP/hr', 'Cost/action', 'Profit/action', 'GP/XP', '4h Stock', '24h Volume'];
       const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
       const lines = [
         headers.map(esc).join(','),
         ...lastComputedRows.map((r, i) => [
-          i + 1,
-          r.skill,
-          r.name,
-          r.lvl,
-          Math.round(r.gph),
-          Math.round(r.xph),
-          Math.round(r.cost),
-          Math.round(r.profit),
-          r.gpXp !== null ? r.gpXp.toFixed(2) : '',
-          r.stock4h !== null ? Math.round(r.stock4h) : '',
-          r.outVol24h
+          i + 1, r.skill, r.name, r.lvl, Math.round(r.gph), Math.round(r.xph),
+          Math.round(r.cost), Math.round(r.profit), r.gpXp !== null ? r.gpXp.toFixed(2) : '',
+          r.stock4h !== null ? Math.round(r.stock4h) : '', r.outVol24h
         ].map(esc).join(','))
       ];
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2114,30 +2603,20 @@
       URL.revokeObjectURL(url);
     });
 
-    $('copy-summary').addEventListener('click', async () => {
+    byId('copy-summary')?.addEventListener('click', async () => {
       const top = lastComputedRows.slice(0, 3);
       if (!top.length) return;
-      const lines = top.map((r, i) => `#${i + 1} [${r.skill}] ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`);
-      const text = `${skill} Top Methods:\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('status').textContent = `Copied top ${top.length} ${skill} methods to clipboard.`;
-      } catch (_) {
-        $('status').textContent = text;
-      }
+      const text = top.map((r, i) => `#${i + 1} [${r.skill}] ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`).join('\n');
+      try { await navigator.clipboard.writeText(text); setText('status', `Copied top ${top.length} ${skill} methods.`); }
+      catch (_) { setText('status', text); }
     });
 
-    $('pvm-copy-top').addEventListener('click', async () => {
+    byId('pvm-copy-top')?.addEventListener('click', async () => {
       const top = lastComputedPvm.slice(0, 3);
       if (!top.length) return;
-      const lines = top.map((r, i) => `#${i + 1} ${r.name}: ${money(r.netGph)} gp/hr (${r.kph.toFixed(1)} kills/hr, ${signedMoney(r.netKill)}/kill)`);
-      const text = `Top PvM Money Makers:\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('pvm-status').textContent = `Copied top ${top.length} PvM encounters to clipboard.`;
-      } catch (_) {
-        $('pvm-status').textContent = text;
-      }
+      const text = top.map((r, i) => `#${i + 1} ${r.name}: ${money(r.netGph)} gp/hr (${r.kph.toFixed(1)} kills/hr, ${signedMoney(r.netKill)}/kill)`).join('\n');
+      try { await navigator.clipboard.writeText(text); setText('pvm-status', `Copied top ${top.length} PvM encounters.`); }
+      catch (_) { setText('pvm-status', text); }
     });
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -2147,12 +2626,8 @@
     document.querySelectorAll('th.sortable[data-sort]').forEach((th) => {
       th.addEventListener('click', () => {
         const key = th.getAttribute('data-sort');
-        if (sortKey === key) {
-          sortAsc = !sortAsc;
-        } else {
-          sortKey = key;
-          sortAsc = false;
-        }
+        sortAsc = (sortKey === key) ? !sortAsc : false;
+        sortKey = key;
         saveSessionTabState();
         render();
       });
@@ -2161,27 +2636,19 @@
     document.querySelectorAll('th.sortable-pvm[data-pvmsort]').forEach((th) => {
       th.addEventListener('click', () => {
         const key = th.getAttribute('data-pvmsort');
-        if (pvmSortKey === key) {
-          pvmSortAsc = !pvmSortAsc;
-        } else {
-          pvmSortKey = key;
-          pvmSortAsc = false;
-        }
+        pvmSortAsc = (pvmSortKey === key) ? !pvmSortAsc : false;
+        pvmSortKey = key;
         saveSessionTabState();
         render();
       });
     });
 
     [...INPUT_KEYS, ...CHECK_KEYS, 'search'].forEach((k) => {
-      const el = $(k);
-      if (!el) return;
-      el.addEventListener('input', () => render());
+      byId(k)?.addEventListener('input', () => render());
     });
 
     [...PVM_INPUT_KEYS, ...PVM_CHECK_KEYS, 'pvm-search'].forEach((k) => {
-      const el = $(k);
-      if (!el) return;
-      el.addEventListener('input', () => {
+      byId(k)?.addEventListener('input', () => {
         if (k === 'pvm-tier-select') saveSessionTabState();
         render();
       });
@@ -2191,3 +2658,5 @@
     setInterval(poll, 30000);
   })();
   </script>
+</body>
+</html>
