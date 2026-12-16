@@ -7,7 +7,9 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT) || 8765;
 const INTERVAL = 15 * 60 * 1000;
 const NATURE_RUNE_ID = 561;
+const ASTRAL_RUNE_ID = 9075;
 const items = new Map();
+const historyCache = new Map();
 
 // Verified OSRS item IDs, 4-hour GE buy limits, High Alch values, XP, output quantities, and cycle times.
 const recipes = [
@@ -57,4 +59,24 @@ const recipes = [
   { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[105, 1], [225, 1]] },
   { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3004, 1], [223, 1]] },
   { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[107, 1], [239, 1]] },
-  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5,
+  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [241, 1]] },
+  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[109, 1], [245, 1]] },
+  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [3138, 1]] },
+  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
+  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, doses: 4, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
+
+  // Crafting: Battlestaves, Dragonhide bodies, Gem cutting & Superglass Make
+  { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
+  { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
+  { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
+  { skill: 'Crafting', name: 'Air battlestaff', lvl: 66, xp: 137.5, out: 1397, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [573, 1]] },
+  { skill: 'Crafting', name: "Blue d'hide body", lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[1751, 3], [1734, 1]] },
+  { skill: 'Crafting', name: "Red d'hide body", lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[1749, 3], [1734, 1]] },
+  { skill: 'Crafting', name: "Black d'hide body", lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[1747, 3], [1734, 1]] },
+  { skill: 'Crafting', name: 'Cut sapphire', lvl: 20, xp: 50, out: 1607, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[1623, 1]] },
+  { skill: 'Crafting', name: 'Cut emerald', lvl: 27, xp: 67.5, out: 1605, outQty: 1, highAlch: 300, buyLimit: 10000, ingredients: [[1621, 1]] },
+  { skill: 'Crafting', name: 'Cut ruby', lvl: 34, xp: 85, out: 1603, outQty: 1, highAlch: 600, buyLimit: 10000, ingredients: [[1619, 1]] },
+  { skill: 'Crafting', name: 'Cut diamond', lvl: 43, xp: 107.5, out: 1601, outQty: 1, highAlch: 1200, buyLimit: 10000, ingredients: [[1617, 1]] },
+  { skill: 'Crafting', name: 'Superglass Make (per bucket)', lvl: 77, xp: 10, out: 1775, outQty: 1.3, highAlch: 3, buyLimit: 13000, ingredients: [[1783, 1], [ASTRAL_RUNE_ID, 0.111]] },
+
+  // Fletching
