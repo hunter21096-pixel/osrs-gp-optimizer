@@ -8,7 +8,6 @@ const PORT = Number(process.env.PORT) || 8765;
 const INTERVAL = 15 * 60 * 1000;
 const items = new Map();
 
-// Verified OSRS item IDs, 4-hour GE buy limits, High Alch values, XP, output quantities, and cycle times.
 const recipes = [
   // Smithing: Anvil items (5-tick / 3.0s per action; 27 inventory slots available with hammer)
   { skill: 'Smithing', name: 'Bronze dagger', lvl: 1, xp: 12.5, out: 1205, outQty: 1, highAlch: 10, buyLimit: 125, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
@@ -64,7 +63,7 @@ const recipes = [
 ];
 
 const ids = [...new Set(recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]))];
-let lastAttempt = null, lastSuccess = null, lastError = '', refreshing = false;
+let lastAttempt = null, lastSuccess = null, lastError = '', refreshing = false, completedCount = 0;
 
 const price = (v) =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0
@@ -109,24 +108,29 @@ async function one(id) {
 async function update() {
   if (refreshing) return;
   refreshing = true;
+  completedCount = 0;
   lastAttempt = Date.now();
   let success = 0;
   const errors = [];
-  for (const id of ids) {
-    try {
-      items.set(id, await one(id));
-      success++;
-    } catch (e) {
-      errors.push(id + ': ' + e.message);
+  try {
+    for (const id of ids) {
+      try {
+        items.set(id, await one(id));
+        success++;
+      } catch (e) {
+        errors.push(id + ': ' + e.message);
+      }
+      completedCount++;
+      await new Promise((resolve) => setTimeout(resolve, 150));
     }
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (success) lastSuccess = Date.now();
+    lastError = errors.length
+      ? `${errors.length} item quotes unavailable. Example: ${errors.slice(0, 3).join('; ')}`
+      : '';
+    console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
+  } finally {
+    refreshing = false;
   }
-  if (success) lastSuccess = Date.now();
-  lastError = errors.length
-    ? `${errors.length} item quotes unavailable. Example: ${errors.slice(0, 3).join('; ')}`
-    : '';
-  console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
-  refreshing = false;
 }
 
 function respond(res, code, body, type = 'application/json; charset=utf-8') {
@@ -138,7 +142,7 @@ function respond(res, code, body, type = 'application/json; charset=utf-8') {
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/api/state') {
     return respond(res, 200, {
@@ -147,14 +151,24 @@ const server = http.createServer((req, res) => {
       lastSuccess,
       lastError,
       refreshing,
+      completedCount,
+      totalItems: ids.length,
       intervalSeconds: 900,
       items: Object.fromEntries(items),
       recipes
     });
   }
   if (url.pathname === '/api/refresh' && req.method === 'POST') {
-    update();
-    return respond(res, 202, { message: 'An immediate refresh was requested.' });
+    if (refreshing) {
+      return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
+    }
+    await update();
+    return respond(res, 200, {
+      message: 'Refresh completed.',
+      refreshing: false,
+      lastSuccess,
+      lastError
+    });
   }
   if (url.pathname === '/' || url.pathname === '/index.html') {
     return respond(
@@ -166,7 +180,3 @@ const server = http.createServer((req, res) => {
   }
   return respond(res, 404, { error: 'Not found' });
 });
-
-server.listen(PORT, '0.0.0.0', () => console.log(`Dashboard: http://localhost:${PORT}`));
-update();
-setInterval(update, INTERVAL);
