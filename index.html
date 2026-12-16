@@ -175,7 +175,7 @@
     const ALLOWED_SKILLS = ['Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
     const INPUT_KEYS = ['level', 'bank', 'actionrate', 'budget', 'cashstack', 'cofferfee', 'mode', 'chem', 'dosemode'];
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven'];
-    const STORAGE_KEY = 'osrs_gp_optimizer_v2';
+    const STORAGE_KEY = 'osrs_gp_optimizer_v3';
 
     let skill = 'Smithing';
     let sortKey = 'gph';
@@ -231,6 +231,10 @@
       return Math.min(0.45, (remaining / span) * 0.25);
     }
 
+    function isFreshQuote(q) {
+      return !!(q && typeof q.bid === 'number' && typeof q.ask === 'number' && Date.now() - q.observedAt <= 60 * 60 * 1000);
+    }
+
     loadPrefs();
     setActiveTab(skill);
 
@@ -252,23 +256,28 @@
       const allowMinorLoss = $('nearbreakeven').checked;
       const query = ($('search').value || '').trim().toLowerCase();
 
-      const natQuote = state.items[state.natureRuneId || 561];
+      const natQuote = isFreshQuote(state.items[state.natureRuneId || 561]) ? state.items[state.natureRuneId || 561] : null;
       const natPrice = natQuote ? (patient ? natQuote.bid : natQuote.ask) : null;
+
+      let missingRecipeQuotes = 0;
 
       const availableForSkill = state.recipes
         .filter((x) => x.skill === skill && x.lvl <= min)
         .map((r) => {
-          const result = state.items[r.out];
-          if (!result || Date.now() - result.observedAt > 30 * 60 * 1000) return null;
-
+          const rawOut = state.items[r.out];
+          const hasOut = isFreshQuote(rawOut);
+          let hasAllIngs = true;
           let cost = 0;
           let maxActionsFromLimits = Infinity;
-          let maxSpread = spreadPct(result);
-          let oldestAge = quoteAgeMinutes(result.observedAt);
+          let maxSpread = hasOut ? spreadPct(rawOut) : 0;
+          let oldestAge = hasOut ? quoteAgeMinutes(rawOut.observedAt) : 0;
 
           for (const [id, qty] of r.ingredients) {
             const v = state.items[id];
-            if (!v || Date.now() - v.observedAt > 30 * 60 * 1000) return null;
+            if (!isFreshQuote(v)) {
+              hasAllIngs = false;
+              continue;
+            }
             maxSpread = Math.max(maxSpread, spreadPct(v));
             oldestAge = Math.max(oldestAge, quoteAgeMinutes(v.observedAt));
             cost += (patient ? v.bid : v.ask) * qty;
@@ -277,18 +286,21 @@
             }
           }
 
+          const completeQuotes = hasOut && hasAllIngs;
+          if (!completeQuotes) missingRecipeQuotes++;
+
           const burnRate = burnRateFor(r, min, gauntlets);
           const goodRate = 1 - burnRate;
 
-          let outQty = r.isCannonball && doubleMould ? 8 : (r.outQty || 1);
+          const outQty = r.isCannonball && doubleMould ? 8 : (r.outQty || 1);
           const bonusMult = skill === 'Herblore' && r.chemistryEligible ? (1 + chemRate) : 1;
           const doseMult = (skill === 'Herblore' && perDoseMode && r.doses) ? r.doses : 1;
           const effectiveOut = outQty * bonusMult * doseMult * goodRate;
 
-          const unitSell = patient ? result.ask : result.bid;
+          const unitSell = hasOut ? (patient ? rawOut.ask : rawOut.bid) : 0;
           const unitTax = unitSell < 50 ? 0 : Math.min(5000000, Math.floor(unitSell * 0.02));
           const netProceeds = (unitSell - unitTax) * effectiveOut;
-          const profit = netProceeds - cost;
+          const profit = completeQuotes ? (netProceeds - cost) : 0;
 
           const isAnvil = skill === 'Smithing' && Number.isFinite(r.cycle);
           const bfSpeedMult = (r.isBlastFurnace && coalBag) ? 1.15 : 1;
@@ -297,16 +309,17 @@
           const basePerHour = isAnvil ? (3600 / (r.cycle + bank / batch)) * bfSpeedMult : actionRate;
 
           const feeDeductionHr = r.isBlastFurnace ? cofferFee : 0;
-          const gph = (profit * basePerHour) - feeDeductionHr;
+          const gph = completeQuotes ? ((profit * basePerHour) - feeDeductionHr) : 0;
           const xph = r.xp * goodRate * basePerHour;
-          const gpPerXp = (r.xp * goodRate) > 0 ? (profit / (r.xp * goodRate)) : null;
+          const gpPerXp = (completeQuotes && r.xp * goodRate > 0) ? (profit / (r.xp * goodRate)) : null;
           const alchNet = (r.highAlch && natPrice !== null) ? ((r.highAlch * outQty * goodRate) - natPrice) : null;
-          const stock4h = Number.isFinite(maxActionsFromLimits) ? (maxActionsFromLimits * cost) : null;
+          const stock4h = (completeQuotes && Number.isFinite(maxActionsFromLimits)) ? (maxActionsFromLimits * cost) : null;
           const limitHours = Number.isFinite(maxActionsFromLimits) && basePerHour > 0 ? (maxActionsFromLimits / basePerHour) : null;
           const fitsStack = stock4h === null || cashStack <= 0 ? null : (stock4h <= cashStack);
 
           return {
             ...r,
+            completeQuotes,
             cost,
             profit,
             gph,
@@ -322,18 +335,18 @@
             alchNetText: alchNet !== null ? signedMoney(alchNet) : '—',
             stock4hText: stock4h !== null ? money(stock4h) : '—',
             limitText: limitHours !== null ? limitHours.toFixed(1) + 'h' : '—',
-            spreadAgeText: `${maxSpread.toFixed(1)}% · ${oldestAge}m`
+            spreadAgeText: completeQuotes ? `${maxSpread.toFixed(1)}% · ${oldestAge}m` : 'Missing quote'
           };
-        })
-        .filter(Boolean);
+        });
 
-      const profitableCount = availableForSkill.filter((r) => r.profit > 0).length;
+      const profitableCount = availableForSkill.filter((r) => r.completeQuotes && r.profit > 0).length;
 
       const rows = availableForSkill
         .filter((r) => {
           if (query && !r.name.toLowerCase().includes(query)) return false;
-          if (budget > 0 && r.cost > budget) return false;
+          if (budget > 0 && r.completeQuotes && r.cost > budget) return false;
           if (!onlyProfitable) return true;
+          if (!r.completeQuotes) return false;
           if (r.profit > 0) return true;
           if (allowMinorLoss && r.profit >= -250) return true;
           return false;
@@ -353,10 +366,10 @@
         const cells = [
           String(i + 1),
           r.name + ' · Lv ' + r.lvl,
-          money(r.gph),
+          r.completeQuotes ? money(r.gph) : '—',
           money(r.xph),
-          money(r.cost),
-          signedMoney(r.profit),
+          r.completeQuotes ? money(r.cost) : '—',
+          r.completeQuotes ? signedMoney(r.profit) : '—',
           r.gpXpText,
           r.alchNetText,
           r.stock4hText,
@@ -370,7 +383,7 @@
           if (idx === 9 && r.fitsStack !== null) {
             td.className = r.fitsStack ? 'ok' : 'bad';
           } else if (idx === 11) {
-            if (r.maxSpread >= 30 || r.oldestAge > 20) td.className = 'bad';
+            if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 20) td.className = 'bad';
             else if (r.maxSpread >= 15 || r.oldestAge > 12) td.className = 'warn';
           }
           tr.append(td);
@@ -387,10 +400,10 @@
       }
 
       $('method').textContent = rows[0]?.name || 'Not available';
-      $('best').textContent = rows.length ? money(rows[0].gph) + ' gp' : '—';
+      $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
       $('fresh').textContent = state.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'No live data';
 
-      const freshList = Object.values(state.items).filter((v) => Date.now() - v.observedAt < 30 * 60 * 1000);
+      const freshList = Object.values(state.items).filter(isFreshQuote);
       const maxAge = freshList.length ? Math.max(...freshList.map((v) => quoteAgeMinutes(v.observedAt))) : 0;
       const prog = (state.refreshing && state.totalItems)
         ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
@@ -400,6 +413,7 @@
         state.lastError || '',
         state.lastSuccess ? 'Last successful batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No successful item quote fetch yet.',
         `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
+        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : '',
         'Verified quotes: ' + freshList.length,
         freshList.length ? 'Oldest quote age: ' + maxAge + 'm' : ''
       ].filter(Boolean);
