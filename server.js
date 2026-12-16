@@ -180,3 +180,7 @@ const server = http.createServer(async (req, res) => {
   }
   return respond(res, 404, { error: 'Not found' });
 });
+
+server.listen(PORT, '0.0.0.0', () => console.log(`Dashboard: http://localhost:${PORT}`));
+update();
+setInterval(update, INTERVAL);
