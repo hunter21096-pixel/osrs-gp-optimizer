@@ -63,138 +63,16 @@ const recipes = [
   { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
   { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
 
-  // Crafting: Battlestaves & Dragonhide bodies
+  // Crafting: Battlestaves & Dragonhide bodies (verified raw dragonhide IDs: 1751 Blue, 1749 Red, 1747 Black; Thread ID: 1734)
   { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
   { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
   { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
   { skill: 'Crafting', name: 'Air battlestaff', lvl: 66, xp: 137.5, out: 1397, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [573, 1]] },
-  { skill: 'Crafting', name: 'Blue d\'hide body', lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[2501, 3], [1753, 1]] },
-  { skill: 'Crafting', name: 'Red d\'hide body', lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[2503, 3], [1753, 1]] },
-  { skill: 'Crafting', name: 'Black d\'hide body', lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[2505, 3], [1753, 1]] },
+  { skill: 'Crafting', name: "Blue d'hide body", lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[1751, 3], [1734, 1]] },
+  { skill: 'Crafting', name: "Red d'hide body", lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[1749, 3], [1734, 1]] },
+  { skill: 'Crafting', name: "Black d'hide body", lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[1747, 3], [1734, 1]] },
 
   // Fletching: Stringing longbows
   { skill: 'Fletching', name: 'Maple longbow (strung)', lvl: 50, xp: 58.2, out: 851, outQty: 1, highAlch: 384, buyLimit: 18000, ingredients: [[64, 1], [1777, 1]] },
   { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1777, 1]] },
-
-  // Cooking: Raw -> Cooked (assumes no burn; use rate input for personal pace)
-  { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]] },
-  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]] },
-  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[371, 1]] }
-];
-
-const ids = [...new Set([
-  NATURE_RUNE_ID,
-  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
-])];
-let lastAttempt = null, lastSuccess = null, lastError = '', refreshing = false, completedCount = 0;
-
-const price = (v) =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0
-    ? v
-    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
-    ? Number(v)
-    : null;
-
-function unwrap(json) {
-  return json?.data?.item ?? json?.data ?? json?.item ?? json;
-}
-
-function parseItem(body, id) {
-  const x = unwrap(body);
-  const v = x?.latest ?? x;
-  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice);
-  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice);
-  if (bid === null || ask === null) {
-    throw Error('No validated buying/selling quotes returned for item ' + id);
-  }
-  return { id, bid, ask, source: 'GE Tracker', observedAt: Date.now() };
-}
-
-async function one(id) {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 11000);
-  try {
-    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
-      headers: {
-        Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0'
-      },
-      signal: controller.signal
-    });
-    if (!res.ok) throw Error('HTTP ' + res.status);
-    return parseItem(await res.json(), id);
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function update() {
-  if (refreshing) return;
-  refreshing = true;
-  completedCount = 0;
-  lastAttempt = Date.now();
-  let success = 0;
-  const errors = [];
-  try {
-    for (const id of ids) {
-      try {
-        items.set(id, await one(id));
-        success++;
-      } catch (e) {
-        errors.push(id + ': ' + e.message);
-      }
-      completedCount++;
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    }
-    if (success) lastSuccess = Date.now();
-    lastError = errors.length
-      ? `${errors.length} item quotes unavailable. Example: ${errors.slice(0, 3).join('; ')}`
-      : '';
-    console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
-  } finally {
-    refreshing = false;
-  }
-}
-
-function respond(res, code, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(code, {
-    'Content-Type': type,
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
-}
-
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/ping') {
-    return respond(res, 200, {
-      ok: true,
-      service: 'OSRS Skill Profit Monitor',
-      now: Date.now(),
-      refreshing,
-      lastSuccess
-    });
-  }
-  if (url.pathname === '/api/state') {
-    return respond(res, 200, {
-      provider: 'GE Tracker',
-      lastAttempt,
-      lastSuccess,
-      lastError,
-      refreshing,
-      completedCount,
-      totalItems: ids.length,
-      natureRuneId: NATURE_RUNE_ID,
-      intervalSeconds: 900,
-      items: Object.fromEntries(items),
-      recipes
-    });
-  }
-  if (url.pathname === '/api/refresh' && req.method === 'POST') {
-    if (refreshing) {
-      return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
-    }
-    await update();
-    return respond(res
+  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1
