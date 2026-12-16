@@ -38,6 +38,14 @@
   const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - (obs || Date.now())) / 60000));
   const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
+  const matchesTier = (methodTier, selectedTier) => {
+    if (!selectedTier || selectedTier === 'All') return true;
+    if (selectedTier === 'Raids & Fortis Colosseum' || selectedTier === 'Raids') {
+      return methodTier === 'Raids';
+    }
+    return methodTier === selectedTier;
+  };
+
   const FALLBACK_PVM_METHODS = [
     {
       name: 'Chambers of Xeric (CoX · Solo/Trio)',
@@ -1085,7 +1093,7 @@
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
   const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v41';
+  const SESSION_KEY = 'osrs_gp_session_v42';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1639,7 +1647,7 @@
 
     const rows = computed
       .filter((r) => {
-        if (tierFilter !== 'All' && r.tier !== tierFilter) return false;
+        if (!matchesTier(r.tier, tierFilter)) return false;
         if (favOnly && !r.isFav) return false;
         if ((r.uniqueSharePct || 0) > maxUniquePct) return false;
         if (query) {
