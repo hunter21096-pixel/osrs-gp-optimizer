@@ -116,6 +116,37 @@
         supplies: [[6687, 2.8], [3024, 1.8], [12695, 0.2], [2444, 0.2]]
       },
       {
+        name: 'Fortis Colosseum (Wave Clears / Sol Heredit)',
+        tier: 'Raids',
+        combatReq: '115+ Combat · Varlamore',
+        defaultKph: 2.2,
+        uniqueSharePct: 62,
+        wikiSlug: 'Money_making_guide/Fortis_Colosseum',
+        gear: {
+          weapon: 'Scythe / Emberlight / Fang + Bowfa/Tbow + Shadow/Sang',
+          shield: 'Avernic / Buckler / Ward',
+          helm: 'Masori / Bandos / Torva / Ancestral',
+          body: 'Masori / Bandos / Torva / Ancestral',
+          legs: 'Masori / Bandos / Torva / Ancestral',
+          neck: 'Anguish / Torture / Occult',
+          boots: 'Pegasian / Primordial / Eternal',
+          special: 'DWH / BGS + Pillar line-of-sight & Sol Heredit'
+        },
+        notes: 'Sunfire fanatic armor, echo crystals, and splinters/coins carry profit; modifiers shape wave difficulty.',
+        strategyGuide: {
+          gearPlan: 'Bring a multi-style setup capable of handling melee, ranged, and magic enemies plus a defense-drain or burst spec weapon for tough waves and Sol Heredit.',
+          fightFlow: 'Use pillars to break line-of-sight and stack/isolate enemies one by one, pick modifiers carefully (avoiding brutal combos when possible), and follow Sol Heredit\'s grapple/laser/slam cues.',
+          tripSetup: 'Pack Saradomin brews, super restores, combat/ranging/magic boosts, and Varlamore/Colosseum teleports.'
+        },
+        loot: [
+          { id: 565, qty: 180, rate: '~1/2', category: 'Regular' },
+          { id: 1615, qty: 0.9, rate: '~1/3', category: 'Regular' },
+          { id: 1127, qty: 0.65, rate: '~1/4', category: 'Alch' }
+        ],
+        flatGpPerKill: 980000,
+        supplies: [[6687, 2.5], [3024, 1.6], [12695, 0.2], [2444, 0.2]]
+      },
+      {
         name: 'Vorkath (Dragon Hunter Lance)',
         tier: 'Endgame',
         combatReq: '115+ Combat · DS2',
@@ -999,7 +1030,7 @@
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
     const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
     const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-    const SESSION_KEY = 'osrs_gp_session_v36';
+    const SESSION_KEY = 'osrs_gp_session_v37';
 
     try { localStorage.removeItem('osrs_gp_optimizer_v32_pvm'); localStorage.removeItem('osrs_gp_optimizer_v33_pvm'); } catch (_) {}
 
