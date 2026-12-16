@@ -801,3 +801,341 @@ const pvmMethods = [
       tripSetup: 'Bring super combat potions, light prayer/food, and Falador teleports.'
     },
     loot: [
+      { id: 7416, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 7418, qty: 2.2, rate: '100%', category: 'Regular' },
+      { id: 532, qty: 1, rate: '100%', category: 'Regular' }
+    ],
+    flatGpPerKill: 9500,
+    supplies: [[12695, 0.08], [2434, 0.22]]
+  },
+  {
+    name: 'Barrows (Morytania Hard Diary)',
+    tier: 'Beginner',
+    combatReq: '75+ Combat · Mory Hard',
+    defaultKph: 14,
+    uniqueSharePct: 55,
+    wikiSlug: 'Money_making_guide/Barrows',
+    gear: {
+      weapon: 'Trident / Blowpipe / Arclight',
+      shield: 'Book of darkness / Defender',
+      helm: 'Neitiznot / Slayer helm',
+      body: 'Ahrim / Karil / Bandos',
+      legs: 'Ahrim / Karil / Bandos',
+      neck: 'Occult / Torture',
+      boots: 'Boots of lightness / Primordial',
+      special: 'Barrows teleport + 86% reward potential'
+    },
+    notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
+    strategyGuide: {
+      gearPlan: 'Mage/ranged/melee swaps for brothers; Morytania Hard diary boosts rune output.',
+      fightFlow: 'Pray Protect from Melee against Dharok and handle brothers safely before looting chest.',
+      tripSetup: 'Bring Barrows teleports, spade, light prayer/food.'
+    },
+    loot: [
+      { id: 562, qty: 160, rate: '~1/3', category: 'Regular' },
+      { id: 560, qty: 95, rate: '~1/4', category: 'Regular' },
+      { id: 565, qty: 55, rate: '~1/5', category: 'Regular' },
+      { id: 4740, qty: 22, rate: '~1/4', category: 'Regular' }
+    ],
+    flatGpPerKill: 48000,
+    supplies: [[2434, 0.15], [379, 1.5]]
+  },
+  {
+    name: 'Gargoyles (75 Slayer · AFK)',
+    tier: 'Beginner',
+    combatReq: '75 Slayer · Guthan\'s/SGS',
+    defaultKph: 95,
+    uniqueSharePct: 2,
+    wikiSlug: 'Money_making_guide/Killing_gargoyles',
+    gear: {
+      weapon: 'Abyssal whip / Guthan\'s warspear',
+      shield: 'Dragon defender',
+      helm: 'Slayer helmet (i) / Guthan helm',
+      body: 'Bandos / Guthan platebody',
+      legs: 'Bandos / Guthan chainskirt',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Rock hammer / Granite hammer passive'
+    },
+    notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) + melee gear + rock hammer / granite hammer passive.',
+      fightFlow: 'Auto-retaliate with Protect from Melee (or Guthan/SGS sustain) and smash at low HP.',
+      tripSetup: 'Bring super combat potions, alch runes, and bank teleport.'
+    },
+    loot: [
+      { id: 451, qty: 0.08, rate: '~1/12', category: 'Regular' },
+      { id: 449, qty: 0.35, rate: '~1/3', category: 'Regular' },
+      { id: 560, qty: 12, rate: '~1/8', category: 'Regular' },
+      { id: 562, qty: 15, rate: '~1/8', category: 'Regular' }
+    ],
+    flatGpPerKill: 7200,
+    supplies: [[12695, 0.04]]
+  }
+];
+
+const ids = [...new Set([
+  NATURE_RUNE_ID,
+  ASTRAL_RUNE_ID,
+  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]),
+  ...pvmMethods.flatMap((p) => [...p.loot.map((x) => x.id), ...p.supplies.map((x) => x[0])])
+])];
+
+let lastAttempt = null;
+let lastSuccess = null;
+let lastError = '';
+let refreshing = false;
+let completedCount = 0;
+let lastFailedIds = [];
+
+const price = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0
+    ? v
+    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
+    ? Number(v)
+    : null;
+
+function toMillis(ts) {
+  const n = price(ts);
+  if (n === null || n <= 0) return Date.now();
+  return n < 1e12 ? n * 1000 : n;
+}
+
+function unwrap(json) {
+  return json?.data?.item ?? json?.data ?? json?.item ?? json;
+}
+
+function parseGeTrackerItem(body, id) {
+  const x = unwrap(body);
+  const v = x?.latest ?? x;
+  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice ?? v?.low);
+  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice ?? v?.high);
+  if (bid === null || ask === null) {
+    throw Error('No validated buying/selling quotes returned for item ' + id);
+  }
+  const ts = v?.updated_at ?? v?.last_trade_at ?? v?.observedAt ?? Date.now();
+  return { id, bid, ask, vol24h: price(v?.volume) ?? 0, source: 'GE Tracker', observedAt: toMillis(ts) };
+}
+
+async function fetchGeTrackerOne(id) {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
+      headers: {
+        Accept: 'application/x.getracker.v2.1+json',
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.6'
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    return parseGeTrackerItem(await res.json(), id);
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchWikiLatestAnd24h(targetIds) {
+  const headers = {
+    Accept: 'application/json',
+    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.6 (osrs-profit-dashboard)'
+  };
+  const c1 = new AbortController();
+  const c2 = new AbortController();
+  const t1 = setTimeout(() => c1.abort(), 12000);
+  const t2 = setTimeout(() => c2.abort(), 12000);
+  let filled = 0;
+
+  try {
+    const [latestRes, dayRes] = await Promise.allSettled([
+      fetch('https://prices.runescape.wiki/api/v1/osrs/latest', { headers, signal: c1.signal }),
+      fetch('https://prices.runescape.wiki/api/v1/osrs/24h', { headers, signal: c2.signal })
+    ]);
+
+    if (latestRes.status !== 'fulfilled' || !latestRes.value.ok) {
+      throw Error('Wiki latest HTTP ' + (latestRes.status === 'fulfilled' ? latestRes.value.status : latestRes.reason?.message));
+    }
+    const latestJson = await latestRes.value.json();
+    const latestMap = latestJson?.data || {};
+
+    let dayMap = {};
+    if (dayRes.status === 'fulfilled' && dayRes.value.ok) {
+      const dayJson = await dayRes.value.json();
+      dayMap = dayJson?.data || {};
+    }
+
+    for (const id of targetIds) {
+      const entry = latestMap[String(id)];
+      const dayEntry = dayMap[String(id)];
+      const rawBid = price(entry?.low);
+      const rawAsk = price(entry?.high);
+      const bid = rawBid ?? rawAsk;
+      const ask = rawAsk ?? rawBid;
+      if (bid !== null && ask !== null) {
+        const ts = Math.max(price(entry?.lowTime) || 0, price(entry?.highTime) || 0) || Date.now();
+        const vol24h = (price(dayEntry?.highPriceVolume) || 0) + (price(dayEntry?.lowPriceVolume) || 0);
+        items.set(id, { id, bid, ask, vol24h, source: 'OSRS Wiki', observedAt: toMillis(ts) });
+        filled++;
+      }
+    }
+    return filled;
+  } finally {
+    clearTimeout(t1);
+    clearTimeout(t2);
+  }
+}
+
+async function getItemHistory(id) {
+  const cached = historyCache.get(id);
+  if (cached && Date.now() - cached.fetchedAt < 10 * 60 * 1000) {
+    return cached.points;
+  }
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 9000);
+  try {
+    const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.6 (osrs-profit-dashboard)'
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('Wiki timeseries HTTP ' + res.status);
+    const json = await res.json();
+    const rawList = Array.isArray(json?.data) ? json.data.slice(-24) : [];
+    const points = rawList
+      .map((pt) => ({
+        t: toMillis(pt?.timestamp),
+        avgHigh: price(pt?.avgHighPrice),
+        avgLow: price(pt?.avgLowPrice)
+      }))
+      .filter((p) => p.avgHigh !== null || p.avgLow !== null);
+    historyCache.set(id, { fetchedAt: Date.now(), points });
+    return points;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function update() {
+  if (refreshing) return;
+  refreshing = true;
+  completedCount = 0;
+  lastAttempt = Date.now();
+  let success = 0;
+  let wikiErr = '';
+  const stillMissing = [];
+
+  try {
+    try {
+      success += await fetchWikiLatestAnd24h(ids);
+    } catch (e) {
+      wikiErr = e.message;
+    }
+    completedCount = ids.length;
+
+    const missingAfterWiki = ids.filter((id) => !items.has(id));
+    for (const id of missingAfterWiki) {
+      try {
+        items.set(id, await fetchGeTrackerOne(id));
+        success++;
+      } catch (_) {
+        stillMissing.push(id);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+
+    lastFailedIds = stillMissing;
+    if (success > 0 || items.size > 0) lastSuccess = Date.now();
+    lastError = wikiErr && items.size === 0
+      ? wikiErr
+      : lastFailedIds.length
+      ? `${lastFailedIds.length} item IDs missing: ${lastFailedIds.slice(0, 6).join(', ')}`
+      : '';
+    console.log(new Date().toISOString(), 'Price update', `${items.size}/${ids.length} cached`, lastError);
+  } catch (err) {
+    lastError = 'Update error: ' + err.message;
+    console.error(new Date().toISOString(), lastError);
+  } finally {
+    refreshing = false;
+  }
+}
+
+function respond(res, code, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(code, {
+    'Content-Type': type,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/ping') {
+      return respond(res, 200, {
+        ok: true,
+        service: 'OSRS Skill & PvM Profit Monitor',
+        now: Date.now(),
+        refreshing,
+        lastSuccess
+      });
+    }
+    if (url.pathname === '/api/state') {
+      return respond(res, 200, {
+        provider: 'OSRS Wiki Latest+24h + GE Tracker Fallback',
+        lastAttempt,
+        lastSuccess,
+        lastError,
+        refreshing,
+        completedCount,
+        totalItems: ids.length,
+        failedIds: lastFailedIds,
+        natureRuneId: NATURE_RUNE_ID,
+        intervalSeconds: 900,
+        items: Object.fromEntries(items),
+        recipes,
+        pvmMethods
+      });
+    }
+    const histMatch = url.pathname.match(/^\/api\/history\/(\d+)$/);
+    if (histMatch) {
+      const id = Number(histMatch[1]);
+      try {
+        const points = await getItemHistory(id);
+        return respond(res, 200, { id, points });
+      } catch (e) {
+        return respond(res, 502, { error: e.message, points: [] });
+      }
+    }
+    if (url.pathname === '/api/refresh' && req.method === 'POST') {
+      if (refreshing) {
+        return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
+      }
+      await update();
+      return respond(res, 200, {
+        message: 'Refresh completed.',
+        refreshing: false,
+        lastSuccess,
+        lastError
+      });
+    }
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const htmlPath = path.join(__dirname, 'index.html');
+      if (!fs.existsSync(htmlPath)) {
+        return respond(res, 500, { error: 'index.html not found next to server.js' });
+      }
+      return respond(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8');
+    }
+    return respond(res, 404, { error: 'Not found' });
+  } catch (err) {
+    return respond(res, 500, { error: err.message });
+  }
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Dashboard: http://localhost:${PORT}`);
+  void update();
+  setInterval(() => { void update(); }, INTERVAL);
+});
