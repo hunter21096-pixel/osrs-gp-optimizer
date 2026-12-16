@@ -33,17 +33,37 @@
   };
   const strVal = (id, def = '') => {
     const el = byId(id);
-    return el ? String(el.value) : def;
+    if (!el || el.value === undefined || el.value === null) return def;
+    return String(el.value);
   };
   const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - (obs || Date.now())) / 60000));
   const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
   const normalizeText = (s) => String(s || '').trim().toLowerCase().replace(/colloseum/g, 'colosseum');
+
+  const ALLOWED_PVM_TIERS = [
+    'All',
+    'Raids & Fortis Colosseum',
+    'Endgame',
+    'Mid-Game',
+    'Beginner'
+  ];
+
+  const normalizeTierChoice = (raw) => {
+    const norm = normalizeText(raw);
+    if (!norm || norm === 'all') return 'All';
+    if (norm.includes('raid') || norm.includes('colosseum')) return 'Raids & Fortis Colosseum';
+    if (norm === 'endgame') return 'Endgame';
+    if (norm === 'mid-game' || norm === 'midgame') return 'Mid-Game';
+    if (norm === 'beginner') return 'Beginner';
+    return 'All';
+  };
+
   const matchesTier = (methodTier, selectedTier) => {
-    const sel = normalizeText(selectedTier);
+    const sel = normalizeTierChoice(selectedTier);
+    if (sel === 'All') return true;
     const cur = normalizeText(methodTier);
-    if (!sel || sel === 'all') return true;
-    if (sel === 'raids & fortis colosseum' || sel === 'raids') {
+    if (sel === 'Raids & Fortis Colosseum') {
       return (
         cur === 'raids' ||
         cur === 'raid' ||
@@ -53,7 +73,7 @@
         cur.startsWith('raids')
       );
     }
-    return cur === sel;
+    return cur === normalizeText(sel);
   };
 
   const FALLBACK_PVM_METHODS = [
@@ -1103,7 +1123,7 @@
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
   const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v45';
+  const SESSION_KEY = 'osrs_gp_session_v46';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1113,7 +1133,7 @@
   let pvmSortKey = 'netGph';
   let pvmSortAsc = false;
   let selectedKey = null;
-  let expandedPvmName = 'Fortis Colosseum (Wave Clears / Sol Heredit)';
+  let expandedPvmName = null;
   let selectedDropId = null;
   let comparedKey = null;
   let favorites = new Set();
@@ -1179,7 +1199,7 @@
       const p = JSON.parse(raw);
       if (p.domain === 'pvm' || p.domain === 'skilling') domain = p.domain;
       if (ALLOWED_SKILLS.includes(p.skill)) skill = p.skill;
-      if (typeof p.pvmTier === 'string') pvmTier = p.pvmTier;
+      if (typeof p.pvmTier === 'string') pvmTier = normalizeTierChoice(p.pvmTier);
       if (typeof p.sortKey === 'string') sortKey = p.sortKey;
       if (typeof p.sortAsc === 'boolean') sortAsc = p.sortAsc;
       if (typeof p.pvmSortKey === 'string') pvmSortKey = p.pvmSortKey;
@@ -1596,7 +1616,8 @@
     const list = (Array.isArray(state?.pvmMethods) && state.pvmMethods.length)
       ? state.pvmMethods
       : FALLBACK_PVM_METHODS;
-    const tierFilter = strVal('pvm-tier-select', pvmTier);
+    const tierFilter = normalizeTierChoice(strVal('pvm-tier-select', pvmTier));
+    pvmTier = tierFilter;
     const kphMult = numVal('pvm-kph-mult', 25, 200, 100) / 100;
     const customKph = numVal('pvm-custom-kph', 0, 500, 0);
     const supplyMult = numVal('pvm-supply-mult', 0, 300, 100) / 100;
@@ -2099,12 +2120,15 @@
       render();
     });
 
-    byId('pvm-tier-select')?.addEventListener('change', (e) => {
-      pvmTier = e.target.value;
+    const handleTierChange = (e) => {
+      pvmTier = normalizeTierChoice(e.target.value);
+      if (byId('pvm-tier-select')) byId('pvm-tier-select').value = pvmTier;
       expandedPvmName = null;
       saveSessionTabState();
       render();
-    });
+    };
+    byId('pvm-tier-select')?.addEventListener('change', handleTierChange);
+    byId('pvm-tier-select')?.addEventListener('input', handleTierChange);
 
     byId('pin-compare')?.addEventListener('click', () => {
       if (!currentInspectedRow) return;
