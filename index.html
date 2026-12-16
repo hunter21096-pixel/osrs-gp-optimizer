@@ -10,8 +10,8 @@
       font:15px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
       --bg:#0b110e;
       --bg-grad:radial-gradient(circle at 15% 0%,rgba(56,112,82,.22),transparent 45%),radial-gradient(circle at 85% 10%,rgba(168,132,52,.16),transparent 42%),#0b110e;
-      --panel:rgba(24,37,31,.9);
-      --panel-2:rgba(15,25,20,.92);
+      --panel:rgba(24,37,31,.82);
+      --panel-2:rgba(15,25,20,.88);
       --line:#365243;
       --line-hi:#648b75;
       --txt:#f2f6ec;
@@ -24,8 +24,21 @@
       --accent-hi:#3e8563
     }
     *{box-sizing:border-box}
-    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh}
-    main{max-width:1300px;margin:auto}
+    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh;position:relative;overflow-x:hidden}
+    main{max-width:1300px;margin:auto;position:relative;z-index:1}
+
+    /* Walking RuneScape-style background characters */
+    #rs-walkers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .walker{position:absolute;will-change:transform;opacity:.52;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+    .walker-inner{display:flex;flex-direction:column;align-items:center;animation:rsBob var(--bob,0.65s) ease-in-out infinite}
+    .walker.flip .walker-sprite{transform:scaleX(-1)}
+    .walker-bubble{font-size:10px;font-weight:700;color:var(--sun);background:rgba(12,20,16,.86);border:1px solid rgba(255,226,154,.35);padding:1px 6px;border-radius:999px;margin-bottom:2px;white-space:nowrap;letter-spacing:.02em}
+    .walker-leg-l{transform-origin:11px 28px;animation:rsLegA var(--bob,0.65s) ease-in-out infinite}
+    .walker-leg-r{transform-origin:17px 28px;animation:rsLegB var(--bob,0.65s) ease-in-out infinite}
+    @keyframes rsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+    @keyframes rsLegA{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+    @keyframes rsLegB{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+    @media(prefers-reduced-motion:reduce){#rs-walkers{display:none}}
 
     .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
     .title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
@@ -47,7 +60,7 @@
     button:disabled{opacity:.6;cursor:wait}
 
     .panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-    .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-bottom:14px;min-width:0;backdrop-filter:blur(6px)}
+    .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-bottom:14px;min-width:0;backdrop-filter:blur(5px)}
     .kpi .minor{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
     .kpi .value{font-size:clamp(17px,2.4vw,26px);color:var(--good);font-weight:800;overflow-wrap:anywhere}
     .kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -64,7 +77,7 @@
 
     .table-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
     .table{overflow-x:auto;border-radius:10px;border:1px solid rgba(72,98,82,.55)}
-    table{border-collapse:collapse;width:100%;background:rgba(11,19,15,.65)}
+    table{border-collapse:collapse;width:100%;background:rgba(11,19,15,.68)}
     td,th{padding:10px 9px;border-bottom:1px solid rgba(71,96,77,.45);text-align:left;white-space:nowrap}
     th{color:#eed99f;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:rgba(20,33,27,.95)}
     th.sortable{cursor:pointer;user-select:none}
@@ -82,4 +95,86 @@
 
     .inspector{border:1px solid var(--line-hi);border-radius:12px;background:var(--panel-2);padding:14px;margin-top:12px}
     .inspector-top{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:center;margin-bottom:12px}
-    .spark-box{border
+    .spark-box{border:1px solid rgba(72,98,82,.65);border-radius:10px;padding:10px;background:rgba(12,20,16,.85)}
+    .spark-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+    .inspector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+    .ing-card{border:1px solid rgba(72,98,82,.6);border-radius:9px;padding:10px;background:rgba(22,35,29,.8);font-size:13px}
+    .ing-card strong{color:var(--sun);display:block;margin-bottom:3px}
+
+    .warn{color:var(--warn);font-weight:700}
+    .bad{color:var(--bad);font-weight:700}
+    .ok{color:var(--good);font-weight:700}
+    .link{color:var(--sun)}
+    .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
+    li{margin-bottom:5px}
+
+    @media(max-width:920px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-top{grid-template-columns:1fr}}
+    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){body{padding:10px}.panels{gap:8px}.panel{padding:12px}td,th{font-size:12px;padding:8px 6px}.kpi .value{font-size:18px}}
+  </style>
+</head>
+<body>
+  <div id="rs-walkers" aria-hidden="true"></div>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="title-wrap">
+          <h1>⚒ OSRS Skill Profit Monitor</h1>
+          <span class="title-byline">created by 24hr</span>
+        </div>
+        <p>Live GE rankings across all 5 skills. Click any row to inspect ingredients, 4-hour limits, and 24-hour output price history.</p>
+      </div>
+      <div class="presets" aria-label="Quick presets">
+        <span class="presets-label">Presets:</span>
+        <button class="preset-btn" type="button" data-preset="flip">Slow Flip</button>
+        <button class="preset-btn" type="button" data-preset="afk">AFK / Low Effort</button>
+        <button class="preset-btn" type="button" data-preset="maxgp">Max GP / Hr</button>
+        <button class="preset-btn" type="button" data-preset="all">Show All</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="false" id="tab-All" data-skill="All" type="button">🏆 All Skills</button>
+      <button role="tab" aria-selected="true" id="tab-Smithing" data-skill="Smithing" type="button">⚒ Smithing</button>
+      <button role="tab" aria-selected="false" id="tab-Herblore" data-skill="Herblore" type="button">🧪 Herblore</button>
+      <button role="tab" aria-selected="false" id="tab-Crafting" data-skill="Crafting" type="button">💎 Crafting</button>
+      <button role="tab" aria-selected="false" id="tab-Fletching" data-skill="Fletching" type="button">🏹 Fletching</button>
+      <button role="tab" aria-selected="false" id="tab-Cooking" data-skill="Cooking" type="button">🍳 Cooking</button>
+    </div>
+
+    <div class="panels">
+      <article class="panel kpi">
+        <div class="minor">Best GP / Hour</div>
+        <div class="value" id="best">—</div>
+        <div class="sub" id="best-sub">Filtered leaderboard leader</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best Method</div>
+        <div class="value" id="method">—</div>
+        <div class="sub" id="method-sub">Click a row for breakdown</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best XP / Hour</div>
+        <div class="value" id="bestxp">—</div>
+        <div class="sub" id="bestxp-sub">At current pace &amp; level</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Price Feed</div>
+        <div class="value" id="fresh">Checking…</div>
+        <div class="sub" id="fresh-sub">Auto-refreshes every 15m</div>
+      </article>
+    </div>
+
+    <section class="panel">
+      <h2>Profit Model &amp; Filters</h2>
+      <div class="row">
+        <label>Skill level<input id="level" type="number" min="1" max="99" value="99"></label>
+        <label>Banking time / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
+        <label>Actions / hr (non-anvil)<input id="actionrate" type="number" min="1" max="4000" value="2200"></label>
+        <label>Max action cost (gp)<input id="budget" type="number" min="0" max="100000000000" value="0"></label>
+        <label>Cash stack (gp, 0 = ignore)<input id="cashstack" type="number" min="0" max="1000000000000" value="0"></label>
+        <label>GE execution
+          <select id="mode">
+            <option value="instant" selected>Instant buy / Instant sell</option>
