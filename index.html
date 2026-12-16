@@ -102,6 +102,16 @@
     .ing-card{border:1px solid rgba(72,98,82,.6);border-radius:9px;padding:10px;background:rgba(22,35,29,.8);font-size:13px}
     .ing-card strong{color:var(--sun);display:block;margin-bottom:3px}
 
+    .pvm-subgrid{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:10px}
+    .pvm-box{border:1px solid rgba(72,98,82,.65);border-radius:10px;padding:12px;background:rgba(18,29,24,.85)}
+    .pvm-box h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+    .gear-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:13px}
+    .gear-item{background:rgba(12,20,16,.7);border:1px solid rgba(72,98,82,.4);border-radius:7px;padding:6px 8px}
+    .gear-slot{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .drop-table{width:100%;border-collapse:collapse;font-size:13px}
+    .drop-table th,.drop-table td{padding:7px 8px;border-bottom:1px solid rgba(71,96,77,.35);white-space:nowrap}
+    .drop-table th{background:rgba(24,39,32,.95);font-size:11px}
+
     .warn{color:var(--warn);font-weight:700}
     .bad{color:var(--bad);font-weight:700}
     .ok{color:var(--good);font-weight:700}
@@ -110,8 +120,9 @@
     ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
     li{margin-bottom:5px}
 
+    @media(max-width:960px){.pvm-subgrid{grid-template-columns:1fr}}
     @media(max-width:920px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-top{grid-template-columns:1fr}}
-    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}.gear-list{grid-template-columns:1fr}}
     @media(max-width:600px){body{padding:10px}.panels{gap:8px}.panel{padding:12px}td,th{font-size:12px;padding:8px 6px}.kpi .value{font-size:18px}}
   </style>
 </head>
@@ -123,7 +134,7 @@
           <h1>⚒ OSRS Skill &amp; PvM Profit Monitor</h1>
           <span class="title-byline">created by 24hr</span>
         </div>
-        <p>Live GE profit rankings for Skilling and OSRS Wiki PvM bosses—complete with supply/loot breakdowns, XP goal planning, and 24h price history.</p>
+        <p>Live GE profit rankings for Skilling and OSRS Wiki PvM bosses—complete with gear setups, drop tables, XP goal planning, and 24h price history.</p>
       </div>
       <div class="presets" aria-label="Quick presets">
         <span class="presets-label">Presets:</span>
@@ -247,7 +258,7 @@
         <label>Custom Kills / hr (0 = Wiki pace)<input id="pvm-custom-kph" type="number" min="0" max="500" step="1" value="0"></label>
         <label>Supply cost multiplier (%)<input id="pvm-supply-mult" type="number" min="0" max="300" step="5" value="100"></label>
         <label>Max unique EV share (%)<input id="pvm-max-unique" type="number" min="0" max="100" step="5" value="100"></label>
-        <label>Search boss / monster<input id="pvm-search" type="search" placeholder="Filter Vorkath, Hydra, Slayer…"></label>
+        <label>Search boss / gear / monster<input id="pvm-search" type="search" placeholder="Filter Vorkath, Hydra, Lance, Bowfa…"></label>
       </div>
       <div class="row">
         <label class="check-pill"><input type="checkbox" id="pvm-include-uniques" checked> Include rare unique EV</label>
@@ -369,7 +380,32 @@
           </div>
         </div>
         <div class="goal-banner" id="pvm-notes-banner"></div>
-        <div class="inspector-grid" id="pvm-insp-grid"></div>
+
+        <div class="pvm-subgrid">
+          <div class="pvm-box">
+            <h4>Recommended Gear Setup</h4>
+            <div class="gear-list" id="pvm-gear-list"></div>
+          </div>
+          <div class="pvm-box">
+            <h4>Notable &amp; Tracked Drops (Click a drop for 24h chart)</h4>
+            <div class="table">
+              <table class="drop-table">
+                <thead>
+                  <tr>
+                    <th>Drop</th>
+                    <th>Type</th>
+                    <th>Rate</th>
+                    <th>Avg / Kill</th>
+                    <th>Est. / Hr</th>
+                  </tr>
+                </thead>
+                <tbody id="pvm-drops-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-grid" id="pvm-insp-grid" style="margin-top:12px"></div>
       </div>
     </section>
 
@@ -426,8 +462,23 @@
         defaultKph: 32,
         uniqueSharePct: 6,
         wikiSlug: 'Money_making_guide/Killing_Vorkath',
+        gear: {
+          weapon: 'Dragon hunter lance',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Helm of neitiznot / Serpentine',
+          body: 'Bandos chestplate / Torva',
+          legs: 'Bandos tassets / Torva',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Salve amulet (ei) + Void/Melee swap'
+        },
         notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
-        loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+        loot: [
+          { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+          { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+        ],
         flatGpPerKill: 26000,
         supplies: [[12695, 0.15], [3024, 0.25], [391, 1.5], [11951, 0.08]]
       },
@@ -438,8 +489,24 @@
         defaultKph: 28,
         uniqueSharePct: 6,
         wikiSlug: 'Money_making_guide/Killing_Vorkath',
+        gear: {
+          weapon: 'Dragon hunter crossbow',
+          shield: 'Anti-dragonfire shield / Ward',
+          helm: 'Elite void ranger helm',
+          body: 'Elite void top / Karil',
+          legs: 'Elite void robe / Karil',
+          neck: 'Salve amulet (ei)',
+          boots: 'Pegasian boots',
+          special: 'Ruby & Diamond dragon bolts (e)'
+        },
         notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
-        loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+        loot: [
+          { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 21944, qty: 3.5, rate: '~1/18', category: 'Regular' },
+          { id: 21946, qty: 3.5, rate: '~1/18', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+          { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+        ],
         flatGpPerKill: 26000,
         supplies: [[2444, 0.15], [3024, 0.3], [391, 1.8], [21944, 3], [21946, 3], [11951, 0.08]]
       },
@@ -450,8 +517,23 @@
         defaultKph: 27,
         uniqueSharePct: 38,
         wikiSlug: 'Money_making_guide/Killing_the_Alchemical_Hydra',
+        gear: {
+          weapon: 'Dragon hunter crossbow / Bowfa',
+          shield: 'Buckler / Dragonfire ward',
+          helm: 'Slayer helmet (i)',
+          body: 'Karil / Armadyl / Masori',
+          legs: 'Karil / Armadyl / Masori',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'Blowpipe / Dragon claws spec'
+        },
         notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
-        loot: [[22786, 2], [536, 1.2], [1127, 0.45], [565, 65]],
+        loot: [
+          { id: 22786, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 536, qty: 1.2, rate: '~1/15', category: 'Regular' },
+          { id: 565, qty: 65, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.45, rate: '~1/24', category: 'Alch' }
+        ],
         flatGpPerKill: 68000,
         supplies: [[2444, 0.12], [2434, 0.45], [385, 1.0]]
       },
@@ -462,8 +544,22 @@
         defaultKph: 23,
         uniqueSharePct: 48,
         wikiSlug: 'Money_making_guide/Killing_the_Phantom_Muspah',
+        gear: {
+          weapon: 'Bow of faerdhinen / Tbow',
+          shield: 'Crystal / Book of dead',
+          helm: 'Crystal helm / Masori',
+          body: 'Crystal body / Masori',
+          legs: 'Crystal legs / Masori',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'Ancient sceptre / Shadow swap'
+        },
         notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
-        loot: [[27616, 1050], [1127, 0.35], [566, 95]],
+        loot: [
+          { id: 27616, qty: 1050, rate: '100%', category: 'Regular' },
+          { id: 566, qty: 95, rate: '~1/14', category: 'Regular' },
+          { id: 1127, qty: 0.35, rate: '~1/30', category: 'Alch' }
+        ],
         flatGpPerKill: 95000,
         supplies: [[2444, 0.16], [3024, 0.4], [391, 1.6]]
       },
@@ -474,8 +570,23 @@
         defaultKph: 30,
         uniqueSharePct: 24,
         wikiSlug: 'Money_making_guide/Killing_Zulrah',
+        gear: {
+          weapon: 'Twisted bow / Trident / Shadow',
+          shield: 'Spirit shield / Elidinis ward',
+          helm: 'Serpentine helm / Ancestral',
+          body: 'Masori / Ancestral top',
+          legs: 'Masori / Ancestral robe',
+          neck: 'Anguish / Occult necklace',
+          boots: 'Pegasian / Eternal boots',
+          special: 'Ring of suffering (ri)'
+        },
         notes: 'Guaranteed Zulrah\'s scales every kill; high supply burn if using Zul-andra teleports.',
-        loot: [[12934, 210], [1747, 1.2], [562, 60], [560, 45]],
+        loot: [
+          { id: 12934, qty: 210, rate: '100%', category: 'Regular' },
+          { id: 562, qty: 60, rate: '~1/16', category: 'Regular' },
+          { id: 560, qty: 45, rate: '~1/16', category: 'Regular' },
+          { id: 1747, qty: 1.2, rate: '~1/18', category: 'Regular' }
+        ],
         flatGpPerKill: 42000,
         supplies: [[12938, 0.35], [12913, 0.15], [391, 1.8], [2434, 0.25], [2444, 0.15]]
       },
@@ -486,8 +597,23 @@
         defaultKph: 6,
         uniqueSharePct: 52,
         wikiSlug: 'Money_making_guide/Corrupted_Gauntlet',
+        gear: {
+          weapon: 'Corrupted halberd & bow/staff',
+          shield: 'None (Crystal items)',
+          helm: 'Corrupted helm (T1/T2)',
+          body: 'Corrupted body (T1/T2)',
+          legs: 'Corrupted legs (T1/T2)',
+          neck: 'None required',
+          boots: 'None required',
+          special: 'Rigour + Piety + Mystic Might'
+        },
         notes: 'Zero supply cost; ~2.0M/hr in regular rune/gem drops plus Enhanced crystal weapon seed EV.',
-        loot: [[1127, 1.4], [1615, 0.8], [565, 180], [560, 140]],
+        loot: [
+          { id: 1127, qty: 1.4, rate: '~1/8', category: 'Alch' },
+          { id: 1615, qty: 0.8, rate: '~1/12', category: 'Regular' },
+          { id: 565, qty: 180, rate: '~1/6', category: 'Regular' },
+          { id: 560, qty: 140, rate: '~1/6', category: 'Regular' }
+        ],
         flatGpPerKill: 410000,
         supplies: []
       },
@@ -498,10 +624,291 @@
         defaultKph: 55,
         uniqueSharePct: 68,
         wikiSlug: 'Money_making_guide/Killing_demonic_gorillas',
+        gear: {
+          weapon: 'Arclight / Fang + Blowpipe/Bowfa',
+          shield: 'Dragon defender / Buckler',
+          helm: 'Slayer helmet (i)',
+          body: 'Bandos + Masori/Karil switch',
+          legs: 'Bandos + Masori/Karil switch',
+          neck: 'Torture + Anguish switch',
+          boots: 'Primordial / Pegasian',
+          special: '3-style prayer & gear swaps'
+        },
         notes: 'High variance: Zenyte shards (1/300) make up ~68% of long-term profit.',
-        loot: [[532, 1], [1127, 0.18], [563, 18]],
+        loot: [
+          { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 563, qty: 18, rate: '~1/15', category: 'Regular' },
+          { id: 1127, qty: 0.18, rate: '~1/50', category: 'Alch' }
+        ],
         flatGpPerKill: 66000,
         supplies: [[12695, 0.08], [2444, 0.08], [2434, 0.25], [385, 1.1]]
+      },
+      {
+        name: 'General Graardor (Bandos GWD)',
+        tier: 'Mid-Game',
+        combatReq: '90+ Combat · GWD',
+        defaultKph: 18,
+        uniqueSharePct: 64,
+        wikiSlug: 'Money_making_guide/Killing_General_Graardor',
+        gear: {
+          weapon: 'Bow of faerdhinen / Fang',
+          shield: 'Crystal shield / Defender',
+          helm: 'Crystal helm / Torva',
+          body: 'Crystal body / Bandos',
+          legs: 'Crystal legs / Bandos',
+          neck: 'Necklace of anguish / Torture',
+          boots: 'Pegasian / Primordial',
+          special: '6:0 or 7:0 altar-door / Blood barrage'
+        },
+        notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit; minion drops add steady coins.',
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 565, qty: 55, rate: '~1/16', category: 'Regular' },
+          { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' },
+          { id: 1615, qty: 0.12, rate: '~1/80', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 74000,
+        supplies: [[2444, 0.15], [3024, 0.45], [391, 1.5], [12913, 0.1]]
+      },
+      {
+        name: 'Commander Zilyana (Saradomin GWD)',
+        tier: 'Mid-Game',
+        combatReq: '90+ Combat · GWD',
+        defaultKph: 20,
+        uniqueSharePct: 62,
+        wikiSlug: 'Money_making_guide/Killing_Commander_Zilyana',
+        gear: {
+          weapon: 'Bow of faerdhinen / Twisted bow',
+          shield: 'Crystal shield / Buckler',
+          helm: 'Crystal helm / Masori',
+          body: 'Crystal body / Masori',
+          legs: 'Crystal legs / Masori',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'Stamina kite-run around room'
+        },
+        notes: 'Saradomin hilt & Armadyl crossbow carry unique EV; rune/potion drops keep trips sustained.',
+        loot: [
+          { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 560, qty: 50, rate: '~1/16', category: 'Regular' },
+          { id: 563, qty: 65, rate: '~1/16', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+        ],
+        flatGpPerKill: 69000,
+        supplies: [[2444, 0.14], [3024, 0.4], [391, 1.4]]
+      },
+      {
+        name: 'Kree\'arra (Armadyl GWD)',
+        tier: 'Endgame',
+        combatReq: '95+ Combat · GWD',
+        defaultKph: 15,
+        uniqueSharePct: 66,
+        wikiSlug: 'Money_making_guide/Killing_Kree%27arra',
+        gear: {
+          weapon: 'Bow of faerdhinen / Twisted bow',
+          shield: 'Twisted buckler / Crystal shield',
+          helm: 'Crystal helm / Masori mask',
+          body: 'Crystal body / Masori top',
+          legs: 'Crystal legs / Masori chaps',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'Chinchompas on minions + Blood barrage'
+        },
+        notes: 'Armadyl helmet, chestplate, chainskirt, and hilt make up the bulk of long-term value.',
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 565, qty: 60, rate: '~1/16', category: 'Regular' },
+          { id: 1127, qty: 0.35, rate: '~1/28', category: 'Alch' },
+          { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 92000,
+        supplies: [[2444, 0.16], [3024, 0.5], [391, 1.7]]
+      },
+      {
+        name: 'K\'ril Tsutsaroth (Zamorak GWD)',
+        tier: 'Mid-Game',
+        combatReq: '90+ Combat · GWD',
+        defaultKph: 19,
+        uniqueSharePct: 58,
+        wikiSlug: 'Money_making_guide/Killing_K%27ril_Tsutsaroth',
+        gear: {
+          weapon: 'Arclight / Emberlight / Bowfa',
+          shield: 'Dragon defender / Crystal shield',
+          helm: 'Slayer helmet (i) / Crystal helm',
+          body: 'Bandos / Crystal body',
+          legs: 'Bandos / Crystal legs',
+          neck: 'Amulet of torture / Anguish',
+          boots: 'Primordial / Pegasian',
+          special: 'Greater demon task + Zamorakian spear/staff'
+        },
+        notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit; strong rune/brew drops.',
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 565, qty: 50, rate: '~1/16', category: 'Regular' },
+          { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' },
+          { id: 6687, qty: 1.5, rate: '~1/15', category: 'Regular' }
+        ],
+        flatGpPerKill: 64000,
+        supplies: [[12695, 0.12], [3024, 0.4], [391, 1.5]]
+      },
+      {
+        name: 'Cerberus (91 Slayer)',
+        tier: 'Mid-Game',
+        combatReq: '91 Slayer · Hellhounds Task',
+        defaultKph: 42,
+        uniqueSharePct: 65,
+        wikiSlug: 'Money_making_guide/Killing_Cerberus',
+        gear: {
+          weapon: 'Arclight / Osmumten\'s fang',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Slayer helmet (i)',
+          body: 'Bandos chestplate',
+          legs: 'Bandos tassets',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Spectral spirit shield / Ghost prayer cycle'
+        },
+        notes: 'Primordial, Pegasian, and Eternal crystals (1/512 each) dominate EV; prayer-heavy boss.',
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 565, qty: 55, rate: '~1/18', category: 'Regular' },
+          { id: 1127, qty: 0.2, rate: '~1/45', category: 'Alch' },
+          { id: 1615, qty: 0.1, rate: '~1/90', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 58000,
+        supplies: [[12695, 0.1], [3024, 0.55], [391, 1.3]]
+      },
+      {
+        name: 'Abyssal Sire (85 Slayer)',
+        tier: 'Mid-Game',
+        combatReq: '85 Slayer · Abyssal Demons',
+        defaultKph: 28,
+        uniqueSharePct: 60,
+        wikiSlug: 'Money_making_guide/Killing_the_Abyssal_Sire',
+        gear: {
+          weapon: 'Arclight / Osmumten\'s fang',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Slayer helmet (i)',
+          body: 'Bandos chestplate',
+          legs: 'Bandos tassets',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Shadow barrage on vents + PoH pool'
+        },
+        notes: 'Unsired drops (Abyssal bludgeon, dagger) carry high EV alongside solid rune & herb drops.',
+        loot: [
+          { id: 565, qty: 75, rate: '~1/14', category: 'Regular' },
+          { id: 560, qty: 90, rate: '~1/14', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/36', category: 'Alch' }
+        ],
+        flatGpPerKill: 62000,
+        supplies: [[12695, 0.1], [2434, 0.3], [385, 1.1]]
+      },
+      {
+        name: 'Kalphite Queen',
+        tier: 'Beginner',
+        combatReq: '85+ Combat · Desert Hard',
+        defaultKph: 22,
+        uniqueSharePct: 30,
+        wikiSlug: 'Money_making_guide/Killing_the_Kalphite_Queen',
+        gear: {
+          weapon: 'Osmumten\'s fang / Blowpipe',
+          shield: 'Dragon defender / Buckler',
+          helm: 'Verac / Serpentine / Masori',
+          body: 'Bandos / Masori top',
+          legs: 'Bandos / Masori chaps',
+          neck: 'Torture / Anguish',
+          boots: 'Primordial / Pegasian',
+          special: 'Two phases (Melee / Ranged-Magic)'
+        },
+        notes: 'Steady rune/potion/grape drops; Kalphite princess & Dragon chainbody add occasional spikes.',
+        loot: [
+          { id: 565, qty: 45, rate: '~1/16', category: 'Regular' },
+          { id: 1127, qty: 0.28, rate: '~1/35', category: 'Alch' },
+          { id: 1149, qty: 0.04, rate: '~1/128', category: 'Unique / Rare' },
+          { id: 1615, qty: 0.12, rate: '~1/80', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 24000,
+        supplies: [[12695, 0.1], [2444, 0.1], [2434, 0.3], [385, 1.6]]
+      },
+      {
+        name: 'Sarachnis',
+        tier: 'Beginner',
+        combatReq: '75+ Combat · Mid-Level',
+        defaultKph: 48,
+        uniqueSharePct: 26,
+        wikiSlug: 'Money_making_guide/Killing_Sarachnis',
+        gear: {
+          weapon: 'Abyssal whip / Cudgel / Fang',
+          shield: 'Dragon defender',
+          helm: 'Helm of neitiznot',
+          body: 'Fighter torso / Bandos',
+          legs: 'Dragon / Bandos tassets',
+          neck: 'Amulet of fury / Torture',
+          boots: 'Dragon / Primordial boots',
+          special: 'Sarachnis cudgel + red spider eggs'
+        },
+        notes: 'Great beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
+        loot: [
+          { id: 223, qty: 35, rate: '~1/10', category: 'Regular' },
+          { id: 562, qty: 45, rate: '~1/14', category: 'Regular' },
+          { id: 1127, qty: 0.12, rate: '~1/64', category: 'Alch' }
+        ],
+        flatGpPerKill: 16500,
+        supplies: [[12695, 0.06], [2434, 0.2], [379, 1.2]]
+      },
+      {
+        name: 'Dagannoth Rex (Safe-Spot)',
+        tier: 'Beginner',
+        combatReq: '70+ Combat · Fremennik Isles',
+        defaultKph: 45,
+        uniqueSharePct: 54,
+        wikiSlug: 'Money_making_guide/Killing_Dagannoth_Rex',
+        gear: {
+          weapon: 'Trident of the seas / Sanguinesti',
+          shield: 'Tome of fire / Book of darkness',
+          helm: 'Farseer / Ahrim hood',
+          body: 'Ahrim robetop / Mystic',
+          legs: 'Ahrim robeskirt / Mystic',
+          neck: 'Occult necklace',
+          boots: 'Infinity / Eternal boots',
+          special: 'Safe-spot spinolyp & Rex on ladder'
+        },
+        notes: 'Berserker ring & Warrior ring carry high EV; low supply usage when safe-spotting.',
+        loot: [
+          { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 560, qty: 25, rate: '~1/16', category: 'Regular' },
+          { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 14000,
+        supplies: [[2434, 0.15], [379, 0.6]]
+      },
+      {
+        name: 'King Black Dragon',
+        tier: 'Beginner',
+        combatReq: '75+ Combat · Wilderness Cave',
+        defaultKph: 40,
+        uniqueSharePct: 32,
+        wikiSlug: 'Money_making_guide/Killing_the_King_Black_Dragon',
+        gear: {
+          weapon: 'Dragon hunter lance / Zamorakian hasta',
+          shield: 'Anti-dragonfire shield / Ward',
+          helm: 'Helm of neitiznot / Serpentine',
+          body: 'Bandos / Karil top',
+          legs: 'Bandos / Karil skirt',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Burning amulet tele + Super antifire'
+        },
+        notes: 'Classic dragon boss with dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 1747, qty: 2, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.14, rate: '~1/50', category: 'Alch' },
+          { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 11500,
+        supplies: [[12695, 0.08], [2434, 0.25], [385, 1.0], [11951, 0.06]]
       },
       {
         name: 'Brutal Black Dragons (77 Slayer)',
@@ -510,8 +917,23 @@
         defaultKph: 38,
         uniqueSharePct: 4,
         wikiSlug: 'Money_making_guide/Killing_brutal_black_dragons',
+        gear: {
+          weapon: 'Dragon hunter crossbow / Twisted bow',
+          shield: 'Anti-dragonfire shield / Buckler',
+          helm: 'Slayer helmet (i) / Masori',
+          body: 'Blessed d\'hide / Masori top',
+          legs: 'Blessed d\'hide / Masori chaps',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian / Dragon boots',
+          special: 'Protect from Magic + Ranged prayer'
+        },
         notes: 'Low-effort Catacombs Slayer/alt staple; Dragon bones + black d\'hide + rune alchs.',
-        loot: [[536, 1], [1747, 2], [1127, 0.14], [1149, 0.03]],
+        loot: [
+          { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 1747, qty: 2, rate: '~1/10', category: 'Regular' },
+          { id: 1127, qty: 0.14, rate: '~1/50', category: 'Alch' },
+          { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+        ],
         flatGpPerKill: 8500,
         supplies: [[2444, 0.12], [2434, 0.3], [11951, 0.05]]
       },
@@ -522,8 +944,22 @@
         defaultKph: 52,
         uniqueSharePct: 0,
         wikiSlug: 'Money_making_guide/Killing_the_Giant_Mole',
+        gear: {
+          weapon: 'Osmumten\'s fang / Dragon hunter lance',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Helm of neitiznot',
+          body: 'Bandos chestplate',
+          legs: 'Bandos tassets',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Falador shield 3 (Mole locator)'
+        },
         notes: 'Mole claws & skins trade to Wyson for bird nests; ultra-steady zero-RNG GP.',
-        loot: [[7416, 1], [7418, 2.2], [532, 1]],
+        loot: [
+          { id: 7416, qty: 1, rate: '100%', category: 'Regular' },
+          { id: 7418, qty: 2.2, rate: '100%', category: 'Regular' },
+          { id: 532, qty: 1, rate: '100%', category: 'Regular' }
+        ],
         flatGpPerKill: 9500,
         supplies: [[12695, 0.08], [2434, 0.22]]
       },
@@ -534,8 +970,23 @@
         defaultKph: 14,
         uniqueSharePct: 55,
         wikiSlug: 'Money_making_guide/Barrows',
+        gear: {
+          weapon: 'Trident / Blowpipe / Arclight',
+          shield: 'Book of darkness / Defender',
+          helm: 'Neitiznot / Slayer helm',
+          body: 'Ahrim / Karil / Bandos',
+          legs: 'Ahrim / Karil / Bandos',
+          neck: 'Occult / Torture',
+          boots: 'Boots of lightness / Primordial',
+          special: 'Barrows teleport + 86% reward potential'
+        },
         notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
-        loot: [[562, 160], [560, 95], [565, 55], [4740, 22]],
+        loot: [
+          { id: 562, qty: 160, rate: '~1/3', category: 'Regular' },
+          { id: 560, qty: 95, rate: '~1/4', category: 'Regular' },
+          { id: 565, qty: 55, rate: '~1/5', category: 'Regular' },
+          { id: 4740, qty: 22, rate: '~1/4', category: 'Regular' }
+        ],
         flatGpPerKill: 48000,
         supplies: [[2434, 0.15], [379, 1.5]]
       },
@@ -546,8 +997,23 @@
         defaultKph: 95,
         uniqueSharePct: 2,
         wikiSlug: 'Money_making_guide/Killing_gargoyles',
+        gear: {
+          weapon: 'Abyssal whip / Guthan\'s warspear',
+          shield: 'Dragon defender',
+          helm: 'Slayer helmet (i) / Guthan helm',
+          body: 'Bandos / Guthan platebody',
+          legs: 'Bandos / Guthan chainskirt',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'Rock hammer / Granite hammer passive'
+        },
         notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
-        loot: [[451, 0.08], [449, 0.35], [560, 12], [562, 15]],
+        loot: [
+          { id: 451, qty: 0.08, rate: '~1/12', category: 'Regular' },
+          { id: 449, qty: 0.35, rate: '~1/3', category: 'Regular' },
+          { id: 560, qty: 12, rate: '~1/8', category: 'Regular' },
+          { id: 562, qty: 15, rate: '~1/8', category: 'Regular' }
+        ],
         flatGpPerKill: 7200,
         supplies: [[12695, 0.04]]
       }
@@ -613,7 +1079,7 @@
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
     const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
     const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-    const STORAGE_KEY = 'osrs_gp_optimizer_v32_pvm';
+    const STORAGE_KEY = 'osrs_gp_optimizer_v33_pvm';
 
     let domain = 'skilling';
     let skill = 'Smithing';
@@ -624,6 +1090,7 @@
     let pvmSortAsc = false;
     let selectedKey = null;
     let selectedPvmName = null;
+    let selectedDropId = null;
     let comparedKey = null;
     let favorites = new Set();
     let pvmFavorites = new Set();
@@ -854,7 +1321,7 @@
         const trendingUp = vals[vals.length - 1] >= vals[0];
         const stroke = trendingUp ? '#8ef0a7' : '#ffd27d';
         svg.innerHTML = `<polyline fill="none" stroke="${stroke}" stroke-width="2" points="${coords.join(' ')}" />`;
-        rangeEl.textContent = `${money(minV)} – ${money(maxV)} gp`;
+        rangeEl.textContent = `${itemName(itemId)}: ${money(minV)}–${money(maxV)} gp`;
       } catch (_) {
         if (reqId !== (isPvm ? pvmHistoryRequestId : historyRequestId)) return;
         svg.innerHTML = '<text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">History unavailable</text>';
@@ -948,41 +1415,72 @@
       currentInspectedPvm = row;
       box.hidden = false;
       $('pvm-insp-title').textContent = `${row.name} (${row.tier})`;
-      $('pvm-insp-meta').textContent = `${row.combatReq} · ${row.kph.toFixed(1)} kills/hr · Net/kill: ${signedMoney(row.netKill)} gp`;
+      $('pvm-insp-meta').textContent = `${row.combatReq} · ${row.kph.toFixed(1)} kills/hr · Net/kill: ${signedMoney(row.netKill)} gp · Net/hr: ${signedMoney(row.netGph)} gp`;
       $('pvm-wiki-link').href = `https://oldschool.runescape.wiki/w/${row.wikiSlug}`;
       $('pvm-notes-banner').innerHTML = `<strong>OSRS Wiki Strategy Notes:</strong> ${row.notes}`;
 
-      const grid = $('pvm-insp-grid');
-      grid.replaceChildren();
-
-      for (const l of row.lootDetails) {
-        const card = document.createElement('div');
-        card.className = 'ing-card';
-        card.innerHTML = `<strong>Loot: ${itemName(l.id)} × ${l.qty}/kill</strong>`
-          + `Net sell: ${money(l.unitSell)} gp<br>`
-          + `Avg/kill: <span class="ok">+${money(l.total)} gp</span>`;
-        grid.append(card);
+      const gearList = $('pvm-gear-list');
+      gearList.replaceChildren();
+      const g = row.gear || {};
+      const slots = [
+        ['Weapon', g.weapon],
+        ['Shield / Offhand', g.shield],
+        ['Head', g.helm],
+        ['Body', g.body],
+        ['Legs', g.legs],
+        ['Neck', g.neck],
+        ['Feet', g.boots],
+        ['Setup / Special', g.special]
+      ];
+      for (const [label, val] of slots) {
+        const div = document.createElement('div');
+        div.className = 'gear-item';
+        div.innerHTML = `<span class="gear-slot">${label}</span>${val || '—'}`;
+        gearList.append(div);
       }
 
-      const baseCard = document.createElement('div');
-      baseCard.className = 'ing-card';
-      baseCard.innerHTML = `<strong>Alchs, Coins &amp; Uniques</strong>`
-        + `Model: ${row.includeUniques ? 'Includes unique EV' : 'Non-unique steady drops'}<br>`
-        + `Avg/kill: <span class="ok">+${money(row.adjustedFlat)} gp</span>`;
-      grid.append(baseCard);
+      const dropsBody = $('pvm-drops-body');
+      dropsBody.replaceChildren();
+      for (const l of row.lootDetails) {
+        const tr = document.createElement('tr');
+        if (selectedDropId === l.id) tr.classList.add('selected-row');
+        tr.addEventListener('click', () => {
+          selectedDropId = l.id;
+          renderPvmInspector(row);
+        });
+        const tdItem = document.createElement('td');
+        tdItem.textContent = `${itemName(l.id)} (${l.qty >= 1 ? l.qty : '×' + l.qty})`;
+        const tdCat = document.createElement('td');
+        tdCat.textContent = l.category || 'Regular';
+        const tdRate = document.createElement('td');
+        tdRate.textContent = l.rate || '—';
+        const tdKill = document.createElement('td');
+        tdKill.className = 'ok';
+        tdKill.textContent = `+${money(l.total)} gp`;
+        const tdHr = document.createElement('td');
+        tdHr.textContent = `+${money(l.total * row.kph)} gp`;
+        tr.append(tdItem, tdCat, tdRate, tdKill, tdHr);
+        dropsBody.append(tr);
+      }
 
+      const flatTr = document.createElement('tr');
+      flatTr.innerHTML = `<td>Alchs, Coins &amp; Uniques</td><td>${row.includeUniques ? 'EV Pool' : 'Steady'}</td><td>Wiki Avg</td><td class="ok">+${money(row.adjustedFlat)} gp</td><td>+${money(row.adjustedFlat * row.kph)} gp</td>`;
+      dropsBody.append(flatTr);
+
+      const grid = $('pvm-insp-grid');
+      grid.replaceChildren();
       for (const s of row.supplyDetails) {
         const card = document.createElement('div');
         card.className = 'ing-card';
         card.innerHTML = `<strong>Supply: ${itemName(s.id)} × ${s.qty}/kill</strong>`
           + `Buy price: ${money(s.unitBuy)} gp<br>`
-          + `Cost/kill: <span class="bad">-${money(s.total)} gp</span>`;
+          + `Cost/kill: <span class="bad">-${money(s.total)} gp</span> · /hr: <span class="bad">-${money(s.total * row.kph)} gp</span>`;
         grid.append(card);
       }
 
-      const primaryLootId = row.lootDetails[0]?.id;
-      if (primaryLootId) {
-        drawSparkline(primaryLootId, 'pvm-spark-svg', 'pvm-spark-range', true);
+      const activeDropId = (row.lootDetails.some((d) => d.id === selectedDropId) ? selectedDropId : row.lootDetails[0]?.id);
+      if (activeDropId) {
+        drawSparkline(activeDropId, 'pvm-spark-svg', 'pvm-spark-range', true);
       }
     }
 
@@ -1004,19 +1502,24 @@
         const kph = customKph > 0 ? customKph : (p.defaultKph * kphMult);
         let liveLootKill = 0;
         const lootDetails = [];
-        for (const [id, qty] of p.loot) {
+        const rawLoot = Array.isArray(p.loot) ? p.loot : [];
+        for (const entry of rawLoot) {
+          const id = Array.isArray(entry) ? entry[0] : entry.id;
+          const qty = Array.isArray(entry) ? entry[1] : entry.qty;
+          const rate = Array.isArray(entry) ? 'Drop' : (entry.rate || 'Drop');
+          const category = Array.isArray(entry) ? 'Regular' : (entry.category || 'Regular');
           const q = itemsMap[id];
           const bid = isFreshQuote(q) ? q.bid : 0;
           const tax = bid < 50 ? 0 : Math.min(5000000, Math.floor(bid * 0.02));
           const netUnit = Math.max(0, bid - tax);
           const total = netUnit * qty;
           liveLootKill += total;
-          lootDetails.push({ id, qty, unitSell: netUnit, total });
+          lootDetails.push({ id, qty, rate, category, unitSell: netUnit, total });
         }
 
         let supplyKill = 0;
         const supplyDetails = [];
-        for (const [id, qty] of p.supplies) {
+        for (const [id, qty] of (p.supplies || [])) {
           const q = itemsMap[id];
           const ask = isFreshQuote(q) ? q.ask : 0;
           const total = ask * qty * supplyMult;
@@ -1030,6 +1533,7 @@
         const adjustedFlat = Math.max(0, adjustedGross - liveLootKill);
         const netKill = adjustedGross - supplyKill;
         const netGph = netKill * kph;
+        const gearText = Object.values(p.gear || {}).join(' ').toLowerCase();
 
         return {
           ...p,
@@ -1042,7 +1546,8 @@
           netKill,
           netGph,
           lootDetails,
-          supplyDetails
+          supplyDetails,
+          gearText
         };
       });
 
@@ -1051,7 +1556,12 @@
           if (tierFilter !== 'All' && r.tier !== tierFilter) return false;
           if (favOnly && !r.isFav) return false;
           if ((r.uniqueSharePct || 0) > maxUniquePct) return false;
-          if (query && !r.name.toLowerCase().includes(query) && !r.combatReq.toLowerCase().includes(query)) return false;
+          if (query) {
+            const matchName = r.name.toLowerCase().includes(query);
+            const matchReq = r.combatReq.toLowerCase().includes(query);
+            const matchGear = r.gearText.includes(query);
+            if (!matchName && !matchReq && !matchGear) return false;
+          }
           return true;
         })
         .sort((a, b) => {
@@ -1074,6 +1584,7 @@
         if (r.name === selectedPvmName) tr.classList.add('selected-row');
         tr.addEventListener('click', () => {
           selectedPvmName = selectedPvmName === r.name ? null : r.name;
+          selectedDropId = null;
           render();
         });
 
@@ -1146,7 +1657,7 @@
       $('method-sub').textContent = rows[0] ? `${signedMoney(rows[0].netKill)} gp/kill net` : 'No matching boss';
       $('bestxp').textContent = bestKph ? `${bestKph.kph.toFixed(1)} kills/hr` : '—';
       $('bestxp-sub').textContent = bestKph ? bestKph.name : 'No pace data';
-      $('pvm-status').textContent = `Showing ${rows.length} PvM guides priced with live GE loot & supply quotes · ${includeUniques ? 'Rare unique EV included' : 'Steady non-unique loot only'}.`;
+      $('pvm-status').textContent = `Showing ${rows.length} of ${computed.length} PvM encounters · Click any row to inspect gear & drop table.`;
     }
 
     function render() {
@@ -1383,274 +1894,3 @@
             td.textContent = s;
           }
           if (idx === 7) {
-            if (r.outVol24h >= 25000) td.className = 'ok';
-            else if (r.outVol24h > 0 && r.outVol24h < 2500) td.className = 'warn';
-          } else if (idx === 8 && r.fitsStack !== null) {
-            td.className = r.fitsStack ? 'ok' : 'bad';
-          } else if (idx === 9 && r.limitHours !== null) {
-            if (r.limitHours < 0.5) td.className = 'bad';
-            else if (r.limitHours < 1.0) td.className = 'warn';
-          } else if (idx === 10) {
-            if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 240) td.className = 'bad';
-            else if (r.maxSpread >= 15 || r.oldestAge > 60) td.className = 'warn';
-          }
-          tr.append(td);
-        });
-        tbody.append(tr);
-      }
-
-      if (!rows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 13;
-        td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable). Try "Show All" or click "Reset defaults".`;
-        tr.append(td);
-        tbody.append(tr);
-      }
-
-      const activeRow = rows.find((r) => r.rowKey === selectedKey) || rows[0] || null;
-      renderInspector(activeRow, availableForSkill);
-
-      const topXpRow = [...rows].sort((a, b) => b.xph - a.xph)[0];
-      $('method').textContent = rows[0]?.name || 'Not available';
-      $('method-sub').textContent = rows[0] ? `${rows[0].skill} · ${signedMoney(rows[0].profit)} gp/action` : 'No matching method';
-      $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
-      $('best-sub').textContent = rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters';
-      $('bestxp').textContent = topXpRow ? money(topXpRow.xph) + ' xp' : '—';
-      $('bestxp-sub').textContent = topXpRow ? topXpRow.name : 'No XP data';
-
-      const prog = (state.refreshing && state.totalItems)
-        ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
-        : (state.refreshing ? 'Refreshing prices now.' : '');
-      const parts = [
-        prog,
-        state.lastError || '',
-        state.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No quote fetch yet.',
-        `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
-        favorites.size ? `Favorites: ${favorites.size}` : '',
-        comparedKey ? `Comparing: ${comparedKey.split(':')[1] || comparedKey}` : '',
-        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : ''
-      ].filter(Boolean);
-      $('status').textContent = parts.join(' · ');
-    }
-
-    async function poll() {
-      try {
-        const res = await fetch('/api/state', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Server HTTP ' + res.status);
-        state = await res.json();
-        render();
-      } catch (e) {
-        $('status').textContent = 'Cannot connect to price server: ' + e.message;
-        render();
-      }
-      const isBusy = !!state?.refreshing;
-      $('refresh').disabled = isBusy;
-      if ($('pvm-refresh')) $('pvm-refresh').disabled = isBusy;
-      if (!isBusy) {
-        $('refresh').textContent = 'Refresh prices now';
-        if ($('pvm-refresh')) $('pvm-refresh').textContent = 'Refresh prices now';
-      }
-    }
-
-    async function triggerRefresh() {
-      $('refresh').disabled = true;
-      $('refresh').textContent = 'Refreshing…';
-      if ($('pvm-refresh')) {
-        $('pvm-refresh').disabled = true;
-        $('pvm-refresh').textContent = 'Refreshing…';
-      }
-      $('status').textContent = 'Refreshing prices…';
-      if ($('pvm-status')) $('pvm-status').textContent = 'Refreshing prices…';
-      try {
-        const res = await fetch('/api/refresh', { method: 'POST' });
-        if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
-      } catch (e) {
-        $('status').textContent = 'Refresh error: ' + e.message;
-      } finally {
-        $('refresh').textContent = 'Refresh prices now';
-        $('refresh').disabled = false;
-        if ($('pvm-refresh')) {
-          $('pvm-refresh').textContent = 'Refresh prices now';
-          $('pvm-refresh').disabled = false;
-        }
-        await poll();
-      }
-    }
-
-    $('refresh').addEventListener('click', triggerRefresh);
-    $('pvm-refresh').addEventListener('click', triggerRefresh);
-
-    document.querySelectorAll('[data-domain]').forEach((btn) => {
-      btn.addEventListener('click', () => setDomain(btn.getAttribute('data-domain')));
-    });
-
-    $('skill-select').addEventListener('change', (e) => {
-      setActiveSkill(e.target.value);
-      render();
-    });
-
-    $('pvm-tier-select').addEventListener('change', (e) => {
-      pvmTier = e.target.value;
-      selectedPvmName = null;
-      savePrefs();
-      render();
-    });
-
-    $('pin-compare').addEventListener('click', () => {
-      if (!currentInspectedRow) return;
-      comparedKey = comparedKey === currentInspectedRow.rowKey ? null : currentInspectedRow.rowKey;
-      render();
-    });
-
-    $('reset-filters').addEventListener('click', resetDefaults);
-
-    document.addEventListener('keydown', (e) => {
-      const tag = document.activeElement?.tagName;
-      if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
-        e.preventDefault();
-        (domain === 'pvm' ? $('pvm-search') : $('search'))?.focus();
-      }
-    });
-
-    $('copy-buylist').addEventListener('click', async () => {
-      const r = currentInspectedRow;
-      if (!r || !r.completeQuotes) return;
-      const mult = Number.isFinite(r.maxActionsFromLimits) && r.maxActionsFromLimits > 0 ? r.maxActionsFromLimits : 1000;
-      const label = Number.isFinite(r.maxActionsFromLimits) ? `4h GE limit (${mult.toLocaleString('en-US')} actions)` : `1,000-action batch`;
-      const lines = r.ingDetails.map((ing) => `- ${itemName(ing.id)}: ${Math.round(ing.qty * mult).toLocaleString('en-US')} @ ~${money(ing.unitPrice)} gp/ea`);
-      const text = `${r.name} — ${label}\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('status').textContent = `Copied GE buy list for ${r.name}.`;
-      } catch (_) {
-        $('status').textContent = text;
-      }
-    });
-
-    $('copy-pvm-supplies').addEventListener('click', async () => {
-      const r = currentInspectedPvm;
-      if (!r) return;
-      const lines = r.supplyDetails.length
-        ? r.supplyDetails.map((s) => `- ${itemName(s.id)}: ${Math.ceil(s.qty * r.kph).toLocaleString('en-US')} (~${money(s.total * r.kph)} gp)`)
-        : ['- No tradeable consumables required'];
-      const text = `${r.name} — 1-Hour Supplies (${r.kph.toFixed(1)} kills/hr)\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('pvm-status').textContent = `Copied 1-hour supply list for ${r.name}.`;
-      } catch (_) {
-        $('pvm-status').textContent = text;
-      }
-    });
-
-    $('export-csv').addEventListener('click', () => {
-      if (!lastComputedRows.length) return;
-      const headers = ['Rank', 'Skill', 'Method', 'Level', 'GP/hr', 'XP/hr', 'Cost/action', 'Profit/action', 'GP/XP', '4h Stock', '24h Volume'];
-      const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
-      const lines = [
-        headers.map(esc).join(','),
-        ...lastComputedRows.map((r, i) => [
-          i + 1,
-          r.skill,
-          r.name,
-          r.lvl,
-          Math.round(r.gph),
-          Math.round(r.xph),
-          Math.round(r.cost),
-          Math.round(r.profit),
-          r.gpXp !== null ? r.gpXp.toFixed(2) : '',
-          r.stock4h !== null ? Math.round(r.stock4h) : '',
-          r.outVol24h
-        ].map(esc).join(','))
-      ];
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `osrs-${skill.toLowerCase()}-profits.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    $('copy-summary').addEventListener('click', async () => {
-      const top = lastComputedRows.slice(0, 3);
-      if (!top.length) return;
-      const lines = top.map((r, i) => `#${i + 1} [${r.skill}] ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`);
-      const text = `${skill} Top Methods:\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('status').textContent = `Copied top ${top.length} ${skill} methods to clipboard.`;
-      } catch (_) {
-        $('status').textContent = text;
-      }
-    });
-
-    $('pvm-copy-top').addEventListener('click', async () => {
-      const top = lastComputedPvm.slice(0, 3);
-      if (!top.length) return;
-      const lines = top.map((r, i) => `#${i + 1} ${r.name}: ${money(r.netGph)} gp/hr (${r.kph.toFixed(1)} kills/hr, ${signedMoney(r.netKill)}/kill)`);
-      const text = `Top PvM Money Makers:\n` + lines.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        $('pvm-status').textContent = `Copied top ${top.length} PvM encounters to clipboard.`;
-      } catch (_) {
-        $('pvm-status').textContent = text;
-      }
-    });
-
-    document.querySelectorAll('[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset')));
-    });
-
-    document.querySelectorAll('th.sortable[data-sort]').forEach((th) => {
-      th.addEventListener('click', () => {
-        const key = th.getAttribute('data-sort');
-        if (sortKey === key) {
-          sortAsc = !sortAsc;
-        } else {
-          sortKey = key;
-          sortAsc = false;
-        }
-        savePrefs();
-        render();
-      });
-    });
-
-    document.querySelectorAll('th.sortable-pvm[data-pvmsort]').forEach((th) => {
-      th.addEventListener('click', () => {
-        const key = th.getAttribute('data-pvmsort');
-        if (pvmSortKey === key) {
-          pvmSortAsc = !pvmSortAsc;
-        } else {
-          pvmSortKey = key;
-          pvmSortAsc = false;
-        }
-        savePrefs();
-        render();
-      });
-    });
-
-    [...INPUT_KEYS, ...CHECK_KEYS, 'search'].forEach((k) => {
-      const el = $(k);
-      if (!el) return;
-      el.addEventListener('input', () => {
-        if (k !== 'search') savePrefs();
-        render();
-      });
-    });
-
-    [...PVM_INPUT_KEYS, ...PVM_CHECK_KEYS, 'pvm-search'].forEach((k) => {
-      const el = $(k);
-      if (!el) return;
-      el.addEventListener('input', () => {
-        if (k !== 'pvm-search') savePrefs();
-        render();
-      });
-    });
-
-    poll();
-    setInterval(poll, 30000);
-  })();
-  </script>
-</body>
-</html>
