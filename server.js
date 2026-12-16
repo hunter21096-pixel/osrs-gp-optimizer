@@ -39,17 +39,14 @@
   const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
   const normalizeTier = (t) => String(t || '').trim().toLowerCase();
-  const isRaidOrColosseumTier = (t) => {
-    const norm = normalizeTier(t);
-    return norm === 'raids' || norm === 'raid' || norm === 'raids & fortis colosseum' || norm.includes('colosseum') || norm.includes('raid');
-  };
   const matchesTier = (methodTier, selectedTier) => {
     const sel = normalizeTier(selectedTier);
+    const cur = normalizeTier(methodTier);
     if (!sel || sel === 'all') return true;
     if (sel === 'raids & fortis colosseum' || sel === 'raids') {
-      return isRaidOrColosseumTier(methodTier);
+      return cur === 'raids' || cur === 'raids & fortis colosseum' || cur === 'fortis colosseum';
     }
-    return normalizeTier(methodTier) === sel;
+    return cur === sel;
   };
 
   const FALLBACK_PVM_METHODS = [
@@ -1099,7 +1096,7 @@
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
   const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v43';
+  const SESSION_KEY = 'osrs_gp_session_v44';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1165,6 +1162,11 @@
   function loadSessionTabState() {
     resetFilterValuesOnly();
     try {
+      for (const k of Object.keys(sessionStorage)) {
+        if (k.startsWith('osrs_gp_session_') && k !== SESSION_KEY) {
+          sessionStorage.removeItem(k);
+        }
+      }
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return;
       const p = JSON.parse(raw);
