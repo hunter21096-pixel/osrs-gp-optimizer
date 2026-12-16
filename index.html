@@ -1,14 +1,78 @@
-$('refresh').addEventListener('click',async()=>{
-  $('refresh').disabled=true;
-  $('refresh').textContent='Refreshing…';
-  $('status').textContent='Refreshing prices from GE Tracker…';
-  try{
-    const res=await fetch('/api/refresh',{method:'POST'});
-    if(!res.ok&&res.status!==409)throw Error('Refresh HTTP '+res.status);
-  }catch(e){
-    $('status').textContent='Refresh error: '+e.message;
-  }finally{
-    $('refresh').textContent='Refresh GE Tracker now';
-    await poll();
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OSRS Skills Profit Monitor | GE Tracker</title>
+<style>:root{color-scheme:dark;font:15px system-ui;--bg:#111b17;--panel:#1d2b25;--line:#486252;--txt:#f0f4e9;--sun:#fce09b;--muted:#a8c1ad;--good:#a2edb0;--warn:#ffd28a}*{box-sizing:border-box}body{background:#0e1511;color:var(--txt);margin:0;padding:18px}main{max-width:1100px;margin:auto}h1{color:var(--sun);margin-bottom:4px}h2{color:var(--sun)}p{line-height:1.5;color:var(--muted)}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px;margin-bottom:12px;min-width:0}.value{font-size:clamp(16px,3vw,25px);color:var(--good);font-weight:800;overflow-wrap:anywhere}.minor{font-size:12px;color:var(--muted)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}.tabs{display:flex;gap:8px;margin:12px 0}button{font:inherit;cursor:pointer;color:white;border:1px solid #719278;background:#315443;border-radius:8px;padding:10px}button[aria-selected=true]{background:#806a39}label{display:block;font-size:13px;color:var(--muted);min-width:135px;flex:1}input,select{width:100%;display:block;background:#0d1e16;border:1px solid #728979;color:white;padding:10px;border-radius:7px;margin:5px 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fce09b}table{border-collapse:collapse;width:100%}td,th{padding:11px 6px;border-bottom:1px solid #47604d;text-align:left}th{color:#e9d5a1}td:nth-child(3){font-weight:800;color:var(--good)}.table{overflow-x:auto}.warn{color:var(--warn)}.link{color:var(--sun)}@media(max-width:600px){body{padding:9px}.panels{gap:6px}.panel{padding:10px}td,th{font-size:12px}.value{font-size:17px}}</style></head>
+<body><main><h1>⚒ OSRS Skill Profit Monitor</h1><p>GE Tracker quotes feed Smithing and Herblore rankings. Quotes refresh on the server every 15 minutes while running.</p>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" id="smith" type="button">⚒ Smithing</button><button role="tab" aria-selected="false" id="herb" type="button">🧪 Herblore</button></div>
+<div class="panels"><article class="panel"><div class="minor">BEST GP / HOUR</div><div class="value" id="best">—</div></article><article class="panel"><div class="minor">BEST METHOD</div><div class="value" id="method">—</div></article><article class="panel"><div class="minor">GE TRACKER STATUS</div><div class="value" id="fresh">Checking…</div></article></div>
+<section class="panel"><h2>Profit model</h2>
+<div class="row">
+  <label>Skill level<input id="level" type="number" min="1" max="99" value="99"></label>
+  <label>Banking time / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
+  <label>Herblore potions/hr<input id="herbrate" type="number" min="1" max="3000" value="2200"></label>
+  <label>Minimum stock budget (gp)<input id="budget" type="number" min="0" max="100000000000" value="0"></label>
+  <label>GE execution<select id="mode"><option value="instant" selected>Instant buy / Instant sell</option><option value="patient">Slow buy / Slow sell offers</option></select></label>
+</div>
+<div class="row">
+  <label>Chemistry bonus<select id="chem"><option value="0" selected>None (0%)</option><option value="0.05">Amulet of chemistry (5%)</option><option value="0.15">Alchemist's amulet (15%)</option></select></label>
+  <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="doublemould" style="display:inline;width:auto"> Double ammo mould (8 cballs)</label>
+  <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="profitable" checked style="display:inline;width:auto"> Profitable only</label>
+  <button id="refresh" type="button">Refresh GE Tracker now</button>
+</div>
+<div id="status" class="minor" role="status" aria-live="polite"></div></section>
+<section class="panel"><h2 id="heading">Smithing profit leaderboard</h2><div class="table"><table><thead><tr><th>Rank</th><th>Method</th><th>GP/hr</th><th>XP/hr</th><th>Cost/action</th><th>Profit/action</th><th>High Alch</th><th>Limit hrs</th></tr></thead><tbody id="results"><tr><td colspan="8">Checking GE Tracker price availability…</td></tr></tbody></table></div></section>
+<section class="panel"><p class="minor">Only rows with validated live GE Tracker buy/sell quotes are ranked. Instant mode buys ingredients at GE Tracker's selling price and sells output at its buying price (minus 2% GE seller tax per item sold, capped at 5M gp/item). Patient mode models resting GE buy/sell offers. <strong>Limit hrs</strong> estimates how many hours of active skilling a single 4-hour GE buy limit on the tightest ingredient covers. <strong>High Alch</strong> shows raw alchemy coin return per action before Nature rune cost.</p><p class="minor">GE Tracker offers <a class="link" target="_blank" rel="noopener" href="https://www.ge-tracker.com/blog/api-keys">public item API endpoints</a>. <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing calculator</a> · <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore calculator</a>.</p></section></main>
+<script>(()=>{'use strict';const $=id=>document.getElementById(id),money=n=>Math.round(n).toLocaleString('en-US'),int=(id,min,max,def)=>{const v=$(id).value,n=Number(v);return v.trim()!==''&&Number.isFinite(n)&&n>=min&&n<=max?n:def};let skill='Smithing',state=null;
+function quoteAgeMinutes(obs){return Math.max(0,Math.round((Date.now()-obs)/60000));}
+function render(){if(!state)return;const min=int('level',1,99,99),bank=int('bank',0,300,9),herbrate=int('herbrate',1,3000,2200),budget=int('budget',0,1e11,0),patient=$('mode').value==='patient',chemRate=Number($('chem').value)||0,doubleMould=$('doublemould').checked;
+let rows=state.recipes.filter(x=>x.skill===skill&&x.lvl<=min).map(r=>{
+  const result=state.items[r.out];
+  if(!result||Date.now()-result.observedAt>30*60*1000)return null;
+  let cost=0,maxActionsFromLimits=Infinity,oldestAge=quoteAgeMinutes(result.observedAt);
+  for(const [id,qty] of r.ingredients){
+    const v=state.items[id];
+    if(!v||Date.now()-v.observedAt>30*60*1000)return null;
+    oldestAge=Math.max(oldestAge,quoteAgeMinutes(v.observedAt));
+    cost+=(patient?v.bid:v.ask)*qty;
+    if(r.buyLimit&&qty>0){maxActionsFromLimits=Math.min(maxActionsFromLimits,Math.floor(r.buyLimit/qty));}
   }
-});
+  const outQty=r.isCannonball&&doubleMould?8:(r.outQty||1);
+  const bonusMult=skill==='Herblore'&&r.chemistryEligible?(1+chemRate):1;
+  const effectiveOut=outQty*bonusMult;
+  const unitSell=patient?result.ask:result.bid;
+  const unitTax=unitSell<50?0:Math.min(5000000,Math.floor(unitSell*0.02));
+  const netProceeds=(unitSell-unitTax)*effectiveOut;
+  const profit=netProceeds-cost;
+  const bars=r.ingredients.reduce((n,x)=>n+x[1],0);
+  const batch=r.invActions||Math.max(1,Math.floor(27/bars));
+  const perHour=skill==='Smithing'?3600/(r.cycle+bank/batch):herbrate;
+  const limitHours=Number.isFinite(maxActionsFromLimits)&&perHour>0?(maxActionsFromLimits/perHour):null;
+  const alchText=r.highAlch?money(r.highAlch*outQty):'—';
+  const limitText=limitHours!==null?limitHours.toFixed(1)+'h':'—';
+  return {...r,cost,profit,gph:profit*perHour,xph:r.xp*perHour,alchText,limitText,oldestAge};
+}).filter(Boolean).filter(r=>(!$('profitable').checked||r.profit>0)&&(budget===0||r.cost<=budget)).sort((a,b)=>b.gph-a.gph);
+
+$('results').replaceChildren();
+for(const [i,r] of rows.entries()){
+  const tr=document.createElement('tr');
+  [String(i+1),r.name+' · Lv '+r.lvl,money(r.gph),money(r.xph),money(r.cost),money(r.profit),r.alchText,r.limitText].forEach(s=>{
+    const td=document.createElement('td');td.textContent=s;tr.append(td);
+  });
+  $('results').append(tr);
+}
+if(!rows.length){
+  const tr=document.createElement('tr'),td=document.createElement('td');
+  td.colSpan=8;td.textContent='No methods with verified, recent GE Tracker quotes match these filters. Try unchecking "Profitable only", enabling perks, or switching GE execution mode.';
+  tr.append(td);$('results').append(tr);
+}
+$('method').textContent=rows[0]?.name||'Not available';
+$('best').textContent=rows.length?money(rows[0].gph)+' gp':'—';
+$('fresh').textContent=state.lastSuccess?new Date(state.lastSuccess).toLocaleTimeString():'No live data';
+const freshList=Object.values(state.items).filter(v=>Date.now()-v.observedAt<30*60*1000);
+const maxAge=freshList.length?Math.max(...freshList.map(v=>quoteAgeMinutes(v.observedAt))):0;
+$('status').innerHTML=(state.refreshing?'Refreshing prices now. ':'')+(state.lastError||'')+' '+(state.lastSuccess?'Last successful batch: '+new Date(state.lastSuccess).toLocaleString():'No successful item quote fetch yet.')+' · Verified quotes: '+freshList.length+(freshList.length?' · Oldest quote age: <span class="'+(maxAge>15?'warn':'')+'">'+maxAge+'m</span>':'');
+}
+async function poll(){try{let res=await fetch('/api/state',{cache:'no-store'});if(!res.ok)throw Error('Server HTTP '+res.status);state=await res.json();render()}catch(e){$('status').textContent='Cannot connect to local price server: '+e.message}$('refresh').disabled=!!state?.refreshing;}
+$('smith').addEventListener('click',()=>{skill='Smithing';$('smith').setAttribute('aria-selected','true');$('herb').setAttribute('aria-selected','false');$('heading').textContent='Smithing profit leaderboard';render()});
+$('herb').addEventListener('click',()=>{skill='Herblore';$('herb').setAttribute('aria-selected','true');$('smith').setAttribute('aria-selected','false');$('heading').textContent='Herblore profit leaderboard';render()});
+['level','bank','herbrate','budget','profitable','mode','chem','doublemould'].forEach(k=>$(k).addEventListener('input',render));
+$('refresh').addEventListener('click',async()=>{await fetch('/api/refresh',{method:'POST'});await poll()});
+poll();setInterval(poll,30000)})();</script></body></html>
