@@ -1,5 +1,5 @@
 'use strict';
-// OSRS GE Tracker dashboard. Requires Node 20+. No dependencies or credentials for public item pricing.
+// OSRS GE Tracker + Wiki Prices dashboard. Requires Node 20+. No dependencies required.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,76 +57,4 @@ const recipes = [
   { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[105, 1], [225, 1]] },
   { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3004, 1], [223, 1]] },
   { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[107, 1], [239, 1]] },
-  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [241, 1]] },
-  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[109, 1], [245, 1]] },
-  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [3138, 1]] },
-  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
-  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, doses: 4, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
-
-  // Crafting: Battlestaves & Dragonhide bodies
-  { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
-  { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
-  { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
-  { skill: 'Crafting', name: 'Air battlestaff', lvl: 66, xp: 137.5, out: 1397, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [573, 1]] },
-  { skill: 'Crafting', name: "Blue d'hide body", lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[1751, 3], [1734, 1]] },
-  { skill: 'Crafting', name: "Red d'hide body", lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[1749, 3], [1734, 1]] },
-  { skill: 'Crafting', name: "Black d'hide body", lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[1747, 3], [1734, 1]] },
-
-  // Fletching: Stringing longbows
-  { skill: 'Fletching', name: 'Maple longbow (strung)', lvl: 50, xp: 58.2, out: 851, outQty: 1, highAlch: 384, buyLimit: 18000, ingredients: [[64, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1777, 1]] },
-
-  // Cooking: Raw -> Cooked (372 = Raw swordfish, 377 = Raw lobster, 3142 = Raw karambwan)
-  { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]], isCookable: true, baseBurnLvl: 75 },
-  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]], isCookable: true, baseBurnLvl: 74, gauntletsStopLvl: 64 },
-  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[372, 1]], isCookable: true, baseBurnLvl: 86, gauntletsStopLvl: 81 }
-];
-
-const ids = [...new Set([
-  NATURE_RUNE_ID,
-  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
-])];
-
-let lastAttempt = null;
-let lastSuccess = null;
-let lastError = '';
-let refreshing = false;
-let completedCount = 0;
-let lastFailedIds = [];
-
-const price = (v) =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0
-    ? v
-    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
-    ? Number(v)
-    : null;
-
-function unwrap(json) {
-  return json?.data?.item ?? json?.data ?? json?.item ?? json;
-}
-
-function parseItem(body, id) {
-  const x = unwrap(body);
-  const v = x?.latest ?? x;
-  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice);
-  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice);
-  if (bid === null || ask === null) {
-    throw Error('No validated buying/selling quotes returned for item ' + id);
-  }
-  return { id, bid, ask, source: 'GE Tracker', observedAt: Date.now() };
-}
-
-async function one(id) {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 11000);
-  try {
-    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
-      headers: {
-        Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0'
-      },
-      signal: controller.signal
-    });
-    if (!res.ok) throw Error('HTTP ' + res.status);
-    return parseItem(await res
+  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5,
