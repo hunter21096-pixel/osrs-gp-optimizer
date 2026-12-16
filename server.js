@@ -68,6 +68,11 @@ const pvmMethods = [
       special: 'Salve amulet (ei) + Void/Melee swap'
     },
     notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
+    strategyGuide: {
+      gearPlan: 'Prioritize Salve amulet (ei) over Torture (it stacks on undead), Dragon hunter lance, and highest melee defence/accuracy gear. Bring BGS or DWH if your DPS feels slow.',
+      fightFlow: 'Camp Protect from Magic + Piety. Move continuously during acid phase (walk, don\'t run, so you don\'t skip tiles), Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.',
+      tripSetup: 'Bring extended super antifire, combat potion, prayer/restore potions, high healing food + combo eat, and bank/POH teleport (Lunar Isle bank or house portal) for fast multi-kill trips.'
+    },
     loot: [
       { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
       { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
@@ -95,10 +100,14 @@ const pvmMethods = [
       special: 'Ruby & Diamond dragon bolts (e)'
     },
     notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
+    strategyGuide: {
+      gearPlan: 'Salve amulet (ei) is mandatory; pair Dragon hunter crossbow with an anti-dragonfire shield or ward. Elite Void boosts accuracy/damage, while Karil/Masori trades some bonus for higher ranged defence.',
+      fightFlow: 'Camp Protect from Magic + Rigour. Swap from Ruby dragon bolts (e) to Diamond dragon bolts (e) once Vorkath drops below ~35% HP, and clear the spawn with Crumble Undead before walking acid.',
+      tripSetup: 'Pack extended super antifire, ranging potion, prayer/restore potions, and combo food. Leave room for superior dragon bones, hides, and alch drops.'
+    },
     loot: [
       { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
-      { id: 21944, qty: 3.5, rate: '~1/18', category: 'Regular' },
-      { id: 21946, qty: 3.5, rate: '~1/18', category: 'Regular' },
+      { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
       { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
       { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
     ],
@@ -123,6 +132,11 @@ const pvmMethods = [
       special: 'Blowpipe / Dragon claws spec'
     },
     notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) is required (on-task only). Build around your strongest ranged weapon—DHCB, Bow of faerdhinen, or Twisted bow—with high prayer bonus so you can camp offensive prayers.',
+      fightFlow: 'Count attacks in threes: every 3rd attack is either Ranged or Magic (swap overhead when the style changes). Lure Hydra onto the matching elemental vent during flame phase to drop defence, and pull out of lightning.',
+      tripSetup: 'Bring prayer potions/restores, ranging boosts, blowpipe/spec weapon for quick kills or healing, and high-alch runes or rune pouch to save inventory slots.'
+    },
     loot: [
       { id: 22786, qty: 2, rate: '100%', category: 'Regular' },
       { id: 536, qty: 1.2, rate: '~1/15', category: 'Regular' },
@@ -150,6 +164,11 @@ const pvmMethods = [
       special: 'Ancient sceptre / Shadow swap'
     },
     notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
+    strategyGuide: {
+      gearPlan: 'Bring a Ranged + Magic hybrid setup (or step-back Ranged-only if less comfortable swapping). An Ancient sceptre or Ice/Smoke spell helps handle melee/freeze timing cleanly.',
+      fightFlow: 'Pray Ranged during ranged phase; switch to Protect from Melee when it switches to melee/soul split or step back with kite tiles. Avoid spikes, clear teleport portals quickly, and freeze/smite during prayer shield.',
+      tripSetup: 'Pack prayer/restore potions, ranging boost, a few backup food/combo bites, and teleport out/return gear if you aren\'t using a multi-kill setup.'
+    },
     loot: [
       { id: 27616, qty: 1050, rate: '100%', category: 'Regular' },
       { id: 566, qty: 95, rate: '~1/14', category: 'Regular' },
@@ -176,6 +195,11 @@ const pvmMethods = [
       special: 'Ring of suffering (ri)'
     },
     notes: 'Guaranteed Zulrah\'s scales every kill; high supply burn if using Zul-andra teleports.',
+    strategyGuide: {
+      gearPlan: 'Keep switches compact (weapon, necklace, cape/body/legs as comfortable) so you don\'t lose ticks mid-rotation. Ring of suffering (imbued) with recoils loaded is a huge quality-of-life upgrade.',
+      fightFlow: 'Attack Green (Ranged) with Magic; attack Blue (Magic) with Ranged; attack Red (Melee) by stepping out of melee range and praying Protect from Melee. Use a rotation helper plugin while learning patterns.',
+      tripSetup: 'Bring Zul-andra teleports or fairy ring/POH access, anti-venom/antipoison (or Serp helm), prayer potions, and food.'
+    },
     loot: [
       { id: 12934, qty: 210, rate: '100%', category: 'Regular' },
       { id: 562, qty: 60, rate: '~1/16', category: 'Regular' },
@@ -203,6 +227,11 @@ const pvmMethods = [
       special: 'Rigour + Piety + Mystic Might'
     },
     notes: 'Zero supply cost; ~2.0M/hr in regular rune/gem drops plus Enhanced crystal weapon seed EV.',
+    strategyGuide: {
+      gearPlan: 'No outside gear enters—focus on gathering shards, herbs, and resources to craft T2 armor (safer while learning) or T1 armor (faster prep) plus two upgraded weapons (T3 bow/halberd/staff).',
+      fightFlow: 'Hunllef swaps attack style every 4 attacks and changes protection prayers mid-fight. Keep moving around tornado paths, hit safe floor tiles, and swap prayers/weapons cleanly when called out.',
+      tripSetup: 'Fill remaining inventory slots with cooked paddlefish before entering the boss room; no outside potions or GP required.'
+    },
     loot: [
       { id: 1127, qty: 1.4, rate: '~1/8', category: 'Alch' },
       { id: 1615, qty: 0.8, rate: '~1/12', category: 'Regular' },
@@ -230,6 +259,11 @@ const pvmMethods = [
       special: '3-style prayer & gear swaps'
     },
     notes: 'High variance: Zenyte shards (1/300) make up ~68% of long-term profit.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) works for both melee and ranged on Black Demon tasks. Keep your melee and ranged switches fast and recognizable so you can react to overhead prayer changes.',
+      fightFlow: 'Gorillas cycle overhead protection prayers after taking ~50 damage and switch attack styles after missing 3 attacks (or hitting). Match your overhead prayer to the style they are currently using.',
+      tripSetup: 'Bring super combat/ranging potions, prayer potions, food, and a teleport to reset or bank.'
+    },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
       { id: 563, qty: 18, rate: '~1/15', category: 'Regular' },
@@ -256,6 +290,11 @@ const pvmMethods = [
       special: '6:0 or 7:0 altar-door / Blood barrage'
     },
     notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit; minion drops add steady coins.',
+    strategyGuide: {
+      gearPlan: 'Bring a Zamorak item and a Saradomin item (or Ancient/Bandos protection) so minions don\'t aggro you while clearing killcount. Ranged kite setups (Bowfa/Tbow) extend trips dramatically.',
+      fightFlow: 'Pray Protect from Melee against Graardor; if kiting (6:0 or 7:0), stay on rhythm so Graardor can\'t melee you, then kill the mage minion first once Graardor drops.',
+      tripSetup: 'Pack ranging/combat boosts, prayer/restore potions, food, blood barrage runes or bones-to-peaches tabs for sustain, and an ecu key or GWD teleport.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 565, qty: 55, rate: '~1/16', category: 'Regular' },
@@ -283,6 +322,11 @@ const pvmMethods = [
       special: 'Stamina kite-run around room'
     },
     notes: 'Saradomin hilt & Armadyl crossbow carry unique EV; rune/potion drops keep trips sustained.',
+    strategyGuide: {
+      gearPlan: 'Prioritize ranged accuracy, movement speed, and prayer bonus. A Saradomin item keeps Saradomin spiritual creatures non-aggressive outside the boss room.',
+      fightFlow: 'Keep moving around the perimeter of the room while shooting Zilyana so her melee doesn\'t connect, pray Protect from Magic (or adjust for minions), and clean up remaining bodyguards after each kill.',
+      tripSetup: 'Bring stamina potions (if needed for your pace), ranging potions, prayer/restore potions, food, and GWD access items.'
+    },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
       { id: 560, qty: 50, rate: '~1/16', category: 'Regular' },
@@ -310,6 +354,11 @@ const pvmMethods = [
       special: 'Chinchompas on minions + Blood barrage'
     },
     notes: 'Armadyl helmet, chestplate, chainskirt, and hilt make up the bulk of long-term value.',
+    strategyGuide: {
+      gearPlan: 'Stack high Ranged defence alongside accuracy—Kree\'arra\'s ranged hits hard through weak ranged armour. Black chinchompas are great for clearing minions quickly.',
+      fightFlow: 'Pray Protect from Ranged, keep HP topped above KO thresholds, and use blood barrage on minions between kills if your inventory is getting low on food.',
+      tripSetup: 'Bring ranging potions, prayer/restore potions, high-healing food, optional chinchompas/blood runes, and GWD items.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 565, qty: 60, rate: '~1/16', category: 'Regular' },
@@ -337,6 +386,11 @@ const pvmMethods = [
       special: 'Greater demon task + Zamorakian spear/staff'
     },
     notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit; strong rune/brew drops.',
+    strategyGuide: {
+      gearPlan: 'Demonbane weapons (Arclight/Emberlight) or a solid ranged setup shine here. Wear Zamorak protection so Zamorak creatures don\'t pile you while getting KC.',
+      fightFlow: 'Pray Protect from Melee and keep HP healthy—K\'ril\'s special attack can drain prayer and hit through prayers if you get caught low.',
+      tripSetup: 'Pack combat/ranging potions, prayer potions, food, and an escape teleport ready in case a bad special combo hits.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 565, qty: 50, rate: '~1/16', category: 'Regular' },
@@ -364,6 +418,11 @@ const pvmMethods = [
       special: 'Spectral spirit shield / Ghost prayer cycle'
     },
     notes: 'Primordial, Pegasian, and Eternal crystals (1/512 each) dominate EV; prayer-heavy boss.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) on Hellhound tasks plus your strongest melee/demonbane gear. Spectral spirit shield cuts ghost prayer drain in half if you own one.',
+      fightFlow: 'Watch for the summon animation at ~200 HP: three ghosts spawn in order (Melee, Ranged, Magic) and attack in sequence—time your overhead prayers to each ghost, then return to Protect from Melee.',
+      tripSetup: 'Bring plenty of prayer/restore potions, super combat potions, food, and a fast teleport/POH pool cycle.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 565, qty: 55, rate: '~1/18', category: 'Regular' },
@@ -391,6 +450,11 @@ const pvmMethods = [
       special: 'Shadow barrage on vents + PoH pool'
     },
     notes: 'Unsired drops (Abyssal bludgeon, dagger) carry high EV alongside solid rune & herb drops.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) on Abyssal Demon tasks, strong melee/demonbane weapon, and runes for Shadow barrage/burst to stun the respiratory systems quickly.',
+      fightFlow: 'Stun Sire, clear the 4 respiratory systems, pray Protect from Melee in the main fight, dodge miasma pools, and step back from the final explosion.',
+      tripSetup: 'Bring super combat potions, prayer potions, food, barrage runes, and a quick bank/house reset loop.'
+    },
     loot: [
       { id: 565, qty: 75, rate: '~1/14', category: 'Regular' },
       { id: 560, qty: 90, rate: '~1/14', category: 'Regular' },
@@ -417,6 +481,11 @@ const pvmMethods = [
       special: 'Two phases (Melee / Ranged-Magic)'
     },
     notes: 'Steady rune/potion/grape drops; Kalphite princess & Dragon chainbody add occasional spikes.',
+    strategyGuide: {
+      gearPlan: 'Bring a hybrid melee + ranged setup (Fang or high-accuracy melee for Phase 1, Blowpipe/Bowfa for Phase 2). Desert Hard diary shortcuts make getting there much faster.',
+      fightFlow: 'Phase 1 uses Protect from Magic; Phase 2 uses Protect from Ranged/Melee—swap your combat style to match her overhead prayer and keep your overhead prayer matched to her attack style.',
+      tripSetup: 'Pack combat/ranging boosts, prayer potions, and plenty of food since she hits accurately through prayers.'
+    },
     loot: [
       { id: 565, qty: 45, rate: '~1/16', category: 'Regular' },
       { id: 1127, qty: 0.28, rate: '~1/35', category: 'Alch' },
@@ -444,6 +513,11 @@ const pvmMethods = [
       special: 'Sarachnis cudgel + red spider eggs'
     },
     notes: 'Great beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
+    strategyGuide: {
+      gearPlan: 'Crush or solid melee gear works great—Sarachnis is weak to crush, and Dragon defender + whip/cudgel/fang makes for relaxed kills.',
+      fightFlow: 'Pray Protect from Melee when she melees and Protect from Ranged when she fires ranged webs; clear spawned spiderlings if they get annoying.',
+      tripSetup: 'Bring super combat/attack+strength potions, a few prayer potions, and food; quick bank trips via Forthos/bank teleport.'
+    },
     loot: [
       { id: 223, qty: 35, rate: '~1/10', category: 'Regular' },
       { id: 562, qty: 45, rate: '~1/14', category: 'Regular' },
@@ -470,6 +544,11 @@ const pvmMethods = [
       special: 'Safe-spot spinolyp & Rex on ladder'
     },
     notes: 'Berserker ring & Warrior ring carry high EV; low supply usage when safe-spotting.',
+    strategyGuide: {
+      gearPlan: 'Wear high Magic attack gear plus strong Ranged/Melee defence (like barrows/tank legs or a switch) in case Prime or Supreme gets close while running down the ladder.',
+      fightFlow: 'Drop down the ladder with Protect from Magic/Melee ready, pull only Rex to the safe spot, and mage him down without aggroing Prime or Supreme.',
+      tripSetup: 'Bring charged trident/powered staff, prayer potions, a few food pieces, and teleport/house escape.'
+    },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
       { id: 560, qty: 25, rate: '~1/16', category: 'Regular' },
@@ -496,6 +575,11 @@ const pvmMethods = [
       special: 'Burning amulet tele + Super antifire'
     },
     notes: 'Classic dragon boss with dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
+    strategyGuide: {
+      gearPlan: 'Bring an anti-dragonfire shield (or ward) + super antifire potion so dragonfire breaths are reduced; keep gear value reasonable since the entrance is in Wilderness.',
+      fightFlow: 'Pray Protect from Melee in melee distance (or Protect from Magic if ranged/safespotting), stay topped off, and watch the entrance when stepping out.',
+      tripSetup: 'Bring super antifire, combat/ranging boost, prayer potion, food, and a one-click teleport.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 1747, qty: 2, rate: '~1/12', category: 'Regular' },
@@ -523,6 +607,11 @@ const pvmMethods = [
       special: 'Protect from Magic + Ranged prayer'
     },
     notes: 'Low-effort Catacombs Slayer/alt staple; Dragon bones + black d\'hide + rune alchs.',
+    strategyGuide: {
+      gearPlan: 'Anti-dragonfire shield (or ward) + super antifire potion + ranged gear (Slayer helmet (i) if on a black dragon task).',
+      fightFlow: 'Camp Protect from Magic (their magic attack cannot be blocked with regular antifire alone) and turn on your ranged offensive prayer to speed up kills.',
+      tripSetup: 'Bring super antifire, ranging potions, prayer potions, and a teleport out when inventory fills with bones and hides.'
+    },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
       { id: 1747, qty: 2, rate: '~1/10', category: 'Regular' },
@@ -550,6 +639,11 @@ const pvmMethods = [
       special: 'Falador shield 3 (Mole locator)'
     },
     notes: 'Mole claws & skins trade to Wyson for bird nests; ultra-steady zero-RNG GP.',
+    strategyGuide: {
+      gearPlan: 'Equip Falador shield 3 (or 4) for the mole locator pulse, and bring your highest-DPS melee gear (Fang, DHL, or rapier/whip).',
+      fightFlow: 'Pray Protect from Melee, hit Mole until it burrows, check the shield locator to sprint to the new tunnel spot, and repeat.',
+      tripSetup: 'Bring super combat potions, a couple of prayer doses, light food, and Falador park/teleports.'
+    },
     loot: [
       { id: 7416, qty: 1, rate: '100%', category: 'Regular' },
       { id: 7418, qty: 2.2, rate: '100%', category: 'Regular' },
@@ -576,6 +670,11 @@ const pvmMethods = [
       special: 'Barrows teleport + 86% reward potential'
     },
     notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
+    strategyGuide: {
+      gearPlan: 'Use Magic (Trident/warped sceptre/spells) on Dharok, Verac, Guthan, Torag, and Karil; bring a ranged or melee swap for Ahrim.',
+      fightFlow: 'Pray Protect from Melee against Dharok (especially in a tunnel), and pray against any brother whose special/style threatens your HP before looting the chest.',
+      tripSetup: 'Bring Barrows teleports (or Burgh de Rott/POH), spade, a couple of prayer doses, and light food.'
+    },
     loot: [
       { id: 562, qty: 160, rate: '~1/3', category: 'Regular' },
       { id: 560, qty: 95, rate: '~1/4', category: 'Regular' },
@@ -603,6 +702,11 @@ const pvmMethods = [
       special: 'Rock hammer / Granite hammer passive'
     },
     notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
+    strategyGuide: {
+      gearPlan: 'Slayer helmet (i) + strong melee gear, plus a rock hammer or unlocked granite hammer passive to finish low-HP gargoyles.',
+      fightFlow: 'Auto-retaliate with Protect from Melee (optional if tanking/Guthan/SGS), pick up valuable alchs/ores/mauls, and smash when prompted.',
+      tripSetup: 'Bring super combat potions, high alchemy runes (or alch notes/pouch), and a bank teleport.'
+    },
     loot: [
       { id: 451, qty: 0.08, rate: '~1/12', category: 'Regular' },
       { id: 449, qty: 0.35, rate: '~1/3', category: 'Regular' },
@@ -664,7 +768,7 @@ async function fetchGeTrackerOne(id) {
     const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
       headers: {
         Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5'
       },
       signal: controller.signal
     });
@@ -678,7 +782,7 @@ async function fetchGeTrackerOne(id) {
 async function fetchWikiLatestAnd24h(targetIds) {
   const headers = {
     Accept: 'application/json',
-    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4 (osrs-profit-dashboard)'
+    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5 (osrs-profit-dashboard)'
   };
   const c1 = new AbortController();
   const c2 = new AbortController();
@@ -736,7 +840,7 @@ async function getItemHistory(id) {
     const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4 (osrs-profit-dashboard)'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5 (osrs-profit-dashboard)'
       },
       signal: controller.signal
     });
