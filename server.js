@@ -41,39 +41,51 @@
 
   const normalizeText = (s) => String(s || '').trim().toLowerCase().replace(/colloseum/g, 'colosseum');
 
-  const ALLOWED_PVM_TIERS = [
-    'All',
-    'Raids & Fortis Colosseum',
-    'Endgame',
-    'Mid-Game',
-    'Beginner'
-  ];
+  const RAIDS_COLOSSEUM_NAMES = new Set([
+    'chambers of xeric (cox · solo/trio)',
+    'theatre of blood (tob · 3–4 man)',
+    'theatre of blood (tob · 3-4 man)',
+    'tombs of amascut (toa · 300+ raid level)',
+    'fortis colosseum (wave clears / sol heredit)'
+  ]);
 
   const normalizeTierChoice = (raw) => {
     const norm = normalizeText(raw);
     if (!norm || norm === 'all') return 'All';
-    if (norm.includes('raid') || norm.includes('colosseum')) return 'Raids & Fortis Colosseum';
+    if (
+      norm === 'raids & fortis colosseum' ||
+      norm === 'raids' ||
+      norm === 'fortis colosseum' ||
+      norm === 'colosseum'
+    ) {
+      return 'Raids & Fortis Colosseum';
+    }
     if (norm === 'endgame') return 'Endgame';
     if (norm === 'mid-game' || norm === 'midgame') return 'Mid-Game';
     if (norm === 'beginner') return 'Beginner';
     return 'All';
   };
 
-  const matchesTier = (methodTier, selectedTier) => {
+  const isRaidsOrColosseumMethod = (method) => {
+    const curTier = normalizeText(method?.tier);
+    const curName = normalizeText(method?.name);
+    if (RAIDS_COLOSSEUM_NAMES.has(curName)) return true;
+    return (
+      curTier === 'raids' ||
+      curTier === 'raids & fortis colosseum' ||
+      curTier === 'fortis colosseum' ||
+      curTier === 'colosseum'
+    );
+  };
+
+  const matchesTier = (method, selectedTier) => {
     const sel = normalizeTierChoice(selectedTier);
     if (sel === 'All') return true;
-    const cur = normalizeText(methodTier);
     if (sel === 'Raids & Fortis Colosseum') {
-      return (
-        cur === 'raids' ||
-        cur === 'raid' ||
-        cur === 'raids & fortis colosseum' ||
-        cur === 'fortis colosseum' ||
-        cur === 'colosseum' ||
-        cur.startsWith('raids')
-      );
+      return isRaidsOrColosseumMethod(method);
     }
-    return cur === normalizeText(sel);
+    if (isRaidsOrColosseumMethod(method)) return false;
+    return normalizeText(method?.tier) === normalizeText(sel);
   };
 
   const FALLBACK_PVM_METHODS = [
@@ -1123,7 +1135,7 @@
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
   const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v46';
+  const SESSION_KEY = 'osrs_gp_session_v47';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1681,11 +1693,11 @@
       };
     });
 
-    const tierMatchesCount = computed.filter((r) => matchesTier(r.tier, tierFilter)).length;
+    const tierMatchesCount = computed.filter((r) => matchesTier(r, tierFilter)).length;
 
     const rows = computed
       .filter((r) => {
-        if (!matchesTier(r.tier, tierFilter)) return false;
+        if (!matchesTier(r, tierFilter)) return false;
         if (favOnly && !r.isFav) return false;
         if ((r.uniqueSharePct || 0) > maxUniquePct) return false;
         if (query) {
