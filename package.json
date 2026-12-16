@@ -1,0 +1,8 @@
+{
+  "name": "osrs-gp-optimizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OSRS Smithing & Herblore profit monitor",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=20"}
+}

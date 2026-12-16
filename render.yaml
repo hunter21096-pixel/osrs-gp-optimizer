@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: osrs-gp-optimizer
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start

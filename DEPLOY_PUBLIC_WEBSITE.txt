@@ -1,0 +1,19 @@
+PUBLISH THIS APP AS A SHAREABLE WEBSITE
+=======================================
+
+This package is already prepared for deployment to Render.
+
+1. Create a GitHub repository, e.g. osrs-gp-optimizer.
+2. Place index.html, server.js, package.json and render.yaml at the repository root.
+3. Visit https://dashboard.render.com/ and select New > Web Service.
+4. Connect the repository and select Node as the runtime.
+5. Set Build Command to npm install; Start Command to npm start.
+6. Choose a hosting plan and deploy. Render assigns your service its own
+   shareable https://<chosen-name>.onrender.com URL.
+
+The Node server is configured to listen on 0.0.0.0 and Render's PORT variable.
+Note: hosting free plans may sleep, interrupting automatic 15-minute price
+refreshes. Choose an always-on plan if you require guaranteed scheduled checks.
+
+The GE Tracker endpoint and response format are not verified. The app will
+report errors and withhold estimated profits rather than show fake live values.
