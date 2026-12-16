@@ -87,10 +87,148 @@ const recipes = [
   { skill: 'Cooking', name: 'Anglerfish', lvl: 84, xp: 230, out: 13441, outQty: 1, highAlch: 228, buyLimit: 13000, ingredients: [[13439, 1]], isCookable: true, baseBurnLvl: 99, gauntletsStopLvl: 98 }
 ];
 
+// OSRS Wiki Money Making Guide PvM encounters:
+// Live-priced using primary repeatable loot outputs + per-kill consumable supplies
+const pvmMethods = [
+  {
+    name: 'Vorkath (Dragon Hunter Lance)',
+    tier: 'Endgame',
+    combatReq: '115+ Combat · DS2',
+    defaultKph: 32,
+    uniqueSharePct: 6,
+    wikiSlug: 'Money_making_guide/Killing_Vorkath',
+    notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
+    loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+    flatGpPerKill: 26000,
+    supplies: [[12695, 0.15], [3024, 0.25], [391, 1.5], [11951, 0.08]]
+  },
+  {
+    name: 'Vorkath (Dragon Hunter Crossbow)',
+    tier: 'Endgame',
+    combatReq: '110+ Combat · DS2',
+    defaultKph: 28,
+    uniqueSharePct: 6,
+    wikiSlug: 'Money_making_guide/Killing_Vorkath',
+    notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
+    loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+    flatGpPerKill: 26000,
+    supplies: [[2444, 0.15], [3024, 0.3], [391, 1.8], [21944, 3], [21946, 3], [11951, 0.08]]
+  },
+  {
+    name: 'Alchemical Hydra (95 Slayer)',
+    tier: 'Endgame',
+    combatReq: '95 Slayer · Task Only',
+    defaultKph: 27,
+    uniqueSharePct: 38,
+    wikiSlug: 'Money_making_guide/Killing_the_Alchemical_Hydra',
+    notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
+    loot: [[22786, 2], [536, 1.2], [1127, 0.45], [565, 65]],
+    flatGpPerKill: 68000,
+    supplies: [[2444, 0.12], [2434, 0.45], [385, 1.0]]
+  },
+  {
+    name: 'Phantom Muspah',
+    tier: 'Endgame',
+    combatReq: '105+ Combat · SotN',
+    defaultKph: 23,
+    uniqueSharePct: 48,
+    wikiSlug: 'Money_making_guide/Killing_the_Phantom_Muspah',
+    notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
+    loot: [[27616, 1050], [1127, 0.35], [566, 95]],
+    flatGpPerKill: 95000,
+    supplies: [[2444, 0.16], [3024, 0.4], [391, 1.6]]
+  },
+  {
+    name: 'Zulrah (Twisted Bow / Max Mage-Range)',
+    tier: 'Mid-Game',
+    combatReq: '95+ Combat · Regicide',
+    defaultKph: 30,
+    uniqueSharePct: 24,
+    wikiSlug: 'Money_making_guide/Killing_Zulrah',
+    notes: 'Guaranteed Zulrah\'s scales every kill; high supply burn if using Zul-andra teleports.',
+    loot: [[12934, 210], [1747, 1.2], [562, 60], [560, 45]],
+    flatGpPerKill: 42000,
+    supplies: [[12938, 0.35], [12913, 0.15], [391, 1.8], [2434, 0.25], [2444, 0.15]]
+  },
+  {
+    name: 'Corrupted Gauntlet (No Gear Req)',
+    tier: 'Endgame',
+    combatReq: '85+ Combat · SotE',
+    defaultKph: 6,
+    uniqueSharePct: 52,
+    wikiSlug: 'Money_making_guide/Corrupted_Gauntlet',
+    notes: 'Zero supply cost; ~2.0M/hr in regular rune/gem drops plus Enhanced crystal weapon seed EV.',
+    loot: [[1127, 1.4], [1615, 0.8], [565, 180], [560, 140]],
+    flatGpPerKill: 410000,
+    supplies: []
+  },
+  {
+    name: 'Demonic Gorillas (Black Demons Task)',
+    tier: 'Mid-Game',
+    combatReq: '95+ Combat · MM2',
+    defaultKph: 55,
+    uniqueSharePct: 68,
+    wikiSlug: 'Money_making_guide/Killing_demonic_gorillas',
+    notes: 'High variance: Zenyte shards (1/300) make up ~68% of long-term profit.',
+    loot: [[532, 1], [1127, 0.18], [563, 18]],
+    flatGpPerKill: 66000,
+    supplies: [[12695, 0.08], [2444, 0.08], [2434, 0.25], [385, 1.1]]
+  },
+  {
+    name: 'Brutal Black Dragons (77 Slayer)',
+    tier: 'Beginner',
+    combatReq: '77 Slayer · AFK Ranged',
+    defaultKph: 38,
+    uniqueSharePct: 4,
+    wikiSlug: 'Money_making_guide/Killing_brutal_black_dragons',
+    notes: 'Low-effort Catacombs Slayer/alt staple; Dragon bones + black d\'hide + rune alchs.',
+    loot: [[536, 1], [1747, 2], [1127, 0.14], [1149, 0.03]],
+    flatGpPerKill: 8500,
+    supplies: [[2444, 0.12], [2434, 0.3], [11951, 0.05]]
+  },
+  {
+    name: 'Giant Mole (Falador Hard Diary)',
+    tier: 'Beginner',
+    combatReq: '80+ Combat · Fally Hard',
+    defaultKph: 52,
+    uniqueSharePct: 0,
+    wikiSlug: 'Money_making_guide/Killing_the_Giant_Mole',
+    notes: 'Mole claws & skins trade to Wyson for bird nests; ultra-steady zero-RNG GP.',
+    loot: [[7416, 1], [7418, 2.2], [532, 1]],
+    flatGpPerKill: 9500,
+    supplies: [[12695, 0.08], [2434, 0.22]]
+  },
+  {
+    name: 'Barrows (Morytania Hard Diary)',
+    tier: 'Beginner',
+    combatReq: '75+ Combat · Mory Hard',
+    defaultKph: 14,
+    uniqueSharePct: 55,
+    wikiSlug: 'Money_making_guide/Barrows',
+    notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
+    loot: [[562, 160], [560, 95], [565, 55], [4740, 22]],
+    flatGpPerKill: 48000,
+    supplies: [[2434, 0.15], [379, 1.5]]
+  },
+  {
+    name: 'Gargoyles (75 Slayer · AFK)',
+    tier: 'Beginner',
+    combatReq: '75 Slayer · Guthan\'s/SGS',
+    defaultKph: 95,
+    uniqueSharePct: 2,
+    wikiSlug: 'Money_making_guide/Killing_gargoyles',
+    notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
+    loot: [[451, 0.08], [449, 0.35], [560, 12], [562, 15]],
+    flatGpPerKill: 7200,
+    supplies: [[12695, 0.04]]
+  }
+];
+
 const ids = [...new Set([
   NATURE_RUNE_ID,
   ASTRAL_RUNE_ID,
-  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
+  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]),
+  ...pvmMethods.flatMap((p) => [...p.loot.map((x) => x[0]), ...p.supplies.map((x) => x[0])])
 ])];
 
 let lastAttempt = null;
@@ -136,7 +274,7 @@ async function fetchGeTrackerOne(id) {
     const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
       headers: {
         Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/2.0'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.0'
       },
       signal: controller.signal
     });
@@ -148,7 +286,7 @@ async function fetchGeTrackerOne(id) {
 }
 
 async function fetchWikiLatestAnd24h(targetIds) {
-  const ua = 'OSRS-Skill-Profit-Monitor/2.0 (osrs-profit-dashboard)';
+  const ua = 'OSRS-Skill-Profit-Monitor/3.0 (osrs-profit-dashboard)';
   const c1 = new AbortController();
   const c2 = new AbortController();
   const t1 = setTimeout(() => c1.abort(), 10000);
@@ -201,7 +339,7 @@ async function getItemHistory(id) {
   const t = setTimeout(() => controller.abort(), 9000);
   try {
     const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
-      headers: { 'User-Agent': 'OSRS-Skill-Profit-Monitor/2.0 (osrs-profit-dashboard)' },
+      headers: { 'User-Agent': 'OSRS-Skill-Profit-Monitor/3.0 (osrs-profit-dashboard)' },
       signal: controller.signal
     });
     if (!res.ok) throw Error('Wiki timeseries HTTP ' + res.status);
@@ -275,7 +413,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/ping') {
       return respond(res, 200, {
         ok: true,
-        service: 'OSRS Skill Profit Monitor',
+        service: 'OSRS Skill & PvM Profit Monitor',
         now: Date.now(),
         refreshing,
         lastSuccess
@@ -294,7 +432,8 @@ const server = http.createServer(async (req, res) => {
         natureRuneId: NATURE_RUNE_ID,
         intervalSeconds: 900,
         items: Object.fromEntries(items),
-        recipes
+        recipes,
+        pvmMethods
       });
     }
     const histMatch = url.pathname.match(/^\/api\/history\/(\d+)$/);
