@@ -77,10 +77,10 @@ const recipes = [
   { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
   { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1777, 1]] },
 
-  // Cooking: Raw -> Cooked (base burn rate modeled below level 99 / without gauntlets)
+  // Cooking: Raw -> Cooked (372 = Raw swordfish, 377 = Raw lobster, 3142 = Raw karambwan)
   { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]], isCookable: true, baseBurnLvl: 75 },
   { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]], isCookable: true, baseBurnLvl: 74, gauntletsStopLvl: 64 },
-  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[371, 1]], isCookable: true, baseBurnLvl: 86, gauntletsStopLvl: 81 }
+  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[372, 1]], isCookable: true, baseBurnLvl: 86, gauntletsStopLvl: 81 }
 ];
 
 const ids = [...new Set([
@@ -129,123 +129,4 @@ async function one(id) {
       signal: controller.signal
     });
     if (!res.ok) throw Error('HTTP ' + res.status);
-    return parseItem(await res.json(), id);
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function update() {
-  if (refreshing) return;
-  refreshing = true;
-  completedCount = 0;
-  lastAttempt = Date.now();
-  let success = 0;
-  const failed = [];
-  const errors = [];
-
-  try {
-    for (const id of ids) {
-      try {
-        items.set(id, await one(id));
-        success++;
-      } catch (e) {
-        failed.push(id);
-        errors.push(id + ': ' + e.message);
-      }
-      completedCount++;
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    }
-
-    // Retry failed IDs once after a short backoff to reduce transient timeouts/throttling.
-    if (failed.length) {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      const stillFailed = [];
-      errors.length = 0;
-      for (const id of failed) {
-        try {
-          items.set(id, await one(id));
-          success++;
-        } catch (e) {
-          stillFailed.push(id);
-          errors.push(id + ': ' + e.message);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 200));
-      }
-      lastFailedIds = stillFailed;
-    } else {
-      lastFailedIds = [];
-    }
-
-    if (success) lastSuccess = Date.now();
-    lastError = errors.length
-      ? `${errors.length} item quotes unavailable after retry. Example: ${errors.slice(0, 3).join('; ')}`
-      : '';
-    console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
-  } finally {
-    refreshing = false;
-  }
-}
-
-function respond(res, code, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(code, {
-    'Content-Type': type,
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
-}
-
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/ping') {
-    return respond(res, 200, {
-      ok: true,
-      service: 'OSRS Skill Profit Monitor',
-      now: Date.now(),
-      refreshing,
-      lastSuccess
-    });
-  }
-  if (url.pathname === '/api/state') {
-    return respond(res, 200, {
-      provider: 'GE Tracker',
-      lastAttempt,
-      lastSuccess,
-      lastError,
-      refreshing,
-      completedCount,
-      totalItems: ids.length,
-      failedIds: lastFailedIds,
-      natureRuneId: NATURE_RUNE_ID,
-      intervalSeconds: 900,
-      items: Object.fromEntries(items),
-      recipes
-    });
-  }
-  if (url.pathname === '/api/refresh' && req.method === 'POST') {
-    if (refreshing) {
-      return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
-    }
-    await update();
-    return respond(res, 200, {
-      message: 'Refresh completed.',
-      refreshing: false,
-      lastSuccess,
-      lastError
-    });
-  }
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    return respond(
-      res,
-      200,
-      fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'),
-      'text/html; charset=utf-8'
-    );
-  }
-  return respond(res, 404, { error: 'Not found' });
-});
-
-server.listen(PORT, '0.0.0.0', () => console.log(`Dashboard: http://localhost:${PORT}`));
-update();
-setInterval(update, INTERVAL);
+    return parseItem(await res
