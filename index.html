@@ -1,147 +1,722 @@
-ffer fee / hr (gp)
-Search method (/ or Ctrl+K)
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OSRS Skill &amp; PvM Profit Monitor | Live GE Dashboard</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      font:15px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      --bg:#0b110e;
+      --bg-grad:radial-gradient(circle at 15% 0%,rgba(56,112,82,.22),transparent 45%),radial-gradient(circle at 85% 10%,rgba(168,132,52,.16),transparent 42%),#0b110e;
+      --panel:rgba(20,32,27,.92);
+      --panel-2:rgba(14,23,19,.95);
+      --line:#365243;
+      --line-hi:#648b75;
+      --txt:#f2f6ec;
+      --sun:#ffe29a;
+      --muted:#9fb8a6;
+      --good:#8ef0a7;
+      --warn:#ffd27d;
+      --bad:#ff9494;
+      --accent:#2e664b;
+      --accent-hi:#3e8563
+    }
+    *{box-sizing:border-box}
+    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh}
+    main{max-width:1360px;margin:auto}
 
+    .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
+    .title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+    .title-byline{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+    h1{color:var(--sun);margin:0 0 4px;font-size:clamp(22px,3.2vw,32px);letter-spacing:-.02em}
+    h2,h3{color:var(--sun);margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
+    p{line-height:1.55;color:var(--muted);margin:0}
 
- Double ammo mould (8 cballs)
- Coal bag / fast BF pace
- Cooking gauntlets
- Profitable only
- Minor loss (≤250 gp)
- Favorites only (★)
-Refresh prices now
-Copy top 3
-Clear filters
+    .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .presets-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:2px}
+    .preset-btn{padding:7px 12px;font-size:13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+    .preset-btn:hover{border-color:var(--sun);color:var(--sun)}
 
-<!-- PVM CONTROLS -->
-<section class="panel" id="pvm-controls" hidden>
-  <h2>PvM &amp; Bossing Profit Model (OSRS Wiki)</h2>
-  <div class="row">
-    <label>Kills / hr multiplier (%)<input id="pvm-kph-mult" type="number" min="25" max="200" step="5" value="100"></label>
-    <label>Custom Kills / hr (0 = Wiki pace)<input id="pvm-custom-kph" type="number" min="0" max="500" step="1" value="0"></label>
-    <label>Supply cost multiplier (%)<input id="pvm-supply-mult" type="number" min="0" max="300" step="5" value="100"></label>
-    <label>Max unique EV share (%)<input id="pvm-max-unique" type="number" min="0" max="100" step="5" value="100"></label>
-    <label>Search boss / gear / monster<input id="pvm-search" type="search" placeholder="Filter Vorkath, Hydra, Lance, Bowfa…"></label>
-  </div>
-  <div class="row">
-    <label class="check-pill"><input type="checkbox" id="pvm-include-uniques"> Include rare unique EV</label>
-    <label class="check-pill"><input type="checkbox" id="pvm-favonly"> Favorites only (★)</label>
-    <button id="pvm-refresh" type="button">Refresh prices now</button>
-    <button id="pvm-copy-top" type="button">Copy top 3 PvM</button>
-    <button id="pvm-clear-filters" type="button">Clear filters</button>
-  </div>
-  <div id="pvm-status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
-</section>
+    .nav-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
+    .domain-tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .domain-select-wrap{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:11px}
+    .domain-select-wrap[hidden]{display:none}
+    .domain-select-wrap span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+    .domain-select-wrap select{margin:0;min-width:190px;padding:7px 10px}
 
-<!-- SKILLING LEADERBOARD -->
-<section class="panel" id="skilling-board">
-  <div class="table-head">
-    <h2 id="heading" style="margin:0">Smithing profit leaderboard</h2>
-    <div class="table-actions">
-      <span class="minor" id="row-count">0 methods shown</span>
-      <button id="export-csv" type="button">Export CSV</button>
-    </div>
-  </div>
-  <div class="table">
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Method</th>
-          <th class="sortable" data-sort="gph">GP/hr ↕</th>
-          <th class="sortable" data-sort="xph">XP/hr ↕</th>
-          <th class="sortable" data-sort="cost">Cost/action ↕</th>
-          <th class="sortable" data-sort="profit">Profit/action ↕</th>
-          <th class="sortable" data-sort="gpXp">GP/XP ↕</th>
-          <th class="sortable" data-sort="alchNet">Alch Net ↕</th>
-          <th class="sortable" data-sort="stock4h">4h Stock ↕</th>
-          <th class="sortable" data-sort="outVol24h">24h Vol ↕</th>
-          <th>Stack</th>
-          <th class="sortable" data-sort="limitHours">Limit hrs ↕</th>
-          <th class="sortable" data-sort="maxSpread">Spread / Age ↕</th>
-        </tr>
-      </thead>
-      <tbody id="results">
-        <tr><td colspan="13">Checking GE price availability…</td></tr>
-      </tbody>
-    </table>
-  </div>
+    button{font:inherit;cursor:pointer;color:var(--txt);border:1px solid var(--line-hi);background:var(--accent);border-radius:9px;padding:9px 14px;transition:background .15s,border-color .15s,transform .08s}
+    button:hover:not(:disabled){background:var(--accent-hi);border-color:var(--sun)}
+    button:active:not(:disabled){transform:translateY(1px)}
+    button[aria-selected=true]{background:linear-gradient(180deg,#9c7b34,#745820);border-color:var(--sun);color:#fff;font-weight:700;box-shadow:0 0 0 1px rgba(255,226,154,.25)}
+    button:disabled{opacity:.6;cursor:wait}
 
-  <div class="inspector" id="inspector" hidden>
-    <div class="inspector-top">
+    .panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+    .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-bottom:14px;min-width:0}
+    .kpi .minor{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+    .kpi .value{font-size:clamp(17px,2.4vw,26px);color:var(--good);font-weight:800;overflow-wrap:anywhere}
+    .kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}
+    .row:last-of-type{margin-bottom:4px}
+    label{display:block;font-size:12px;color:var(--muted);min-width:130px;flex:1}
+    input,select{width:100%;display:block;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);padding:9px 11px;border-radius:8px;margin:5px 0 0;font:inherit;font-size:14px}
+    input:focus,select:focus{border-color:var(--sun)}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+
+    .check-pill{display:inline-flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;color:var(--txt);cursor:pointer;user-select:none}
+    .check-pill input{margin:0;width:auto;display:inline-block;accent-color:#e3ba5b;cursor:pointer}
+
+    .table-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .table-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .table{overflow-x:auto;border-radius:10px;border:1px solid rgba(72,98,82,.55)}
+    table{border-collapse:collapse;width:100%;background:rgba(11,19,15,.75)}
+    td,th{padding:10px 9px;border-bottom:1px solid rgba(71,96,77,.45);text-align:left;white-space:nowrap}
+    th{color:#eed99f;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:rgba(20,33,27,.98)}
+    th.sortable,th.sortable-pvm{cursor:pointer;user-select:none}
+    th.sortable:hover,th.sortable-pvm:hover{color:var(--sun)}
+    tbody tr.data-row{transition:background .12s;cursor:pointer}
+    tbody tr.data-row:hover{background:rgba(62,133,99,.16)}
+    tbody tr.selected-row{background:rgba(156,123,52,.22)}
+    td:nth-child(3){font-weight:800;color:var(--good)}
+
+    .star-btn{background:none;border:none;padding:0 6px 0 0;font-size:14px;line-height:1;color:var(--muted)}
+    .star-btn:hover:not(:disabled){background:none;color:var(--sun)}
+    .star-btn.is-fav{color:var(--sun)}
+    .caret{display:inline-block;margin-left:7px;color:var(--sun);font-size:12px}
+
+    .skill-tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(62,133,99,.22);color:var(--sun);border:1px solid rgba(100,139,117,.45);margin-right:6px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .b-good{background:rgba(142,240,167,.14);color:var(--good);border:1px solid rgba(142,240,167,.35)}
+    .b-warn{background:rgba(255,210,125,.14);color:var(--warn);border:1px solid rgba(255,210,125,.35)}
+    .b-bad{background:rgba(255,148,148,.14);color:var(--bad);border:1px solid rgba(255,148,148,.35)}
+
+    .inspector{border:1px solid var(--line-hi);border-radius:12px;background:var(--panel-2);padding:14px;margin-top:12px}
+    .inspector-top{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:center;margin-bottom:12px}
+    .insp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .goal-banner,.compare-banner{border:1px solid rgba(100,139,117,.55);border-radius:10px;padding:10px 12px;background:rgba(24,39,32,.85);margin-bottom:10px;font-size:13px;color:var(--muted)}
+    .goal-banner strong,.compare-banner strong{color:var(--sun)}
+    .spark-box{border:1px solid rgba(72,98,82,.65);border-radius:10px;padding:10px;background:rgba(12,20,16,.85)}
+    .spark-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+    .inspector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+    .ing-card{border:1px solid rgba(72,98,82,.6);border-radius:9px;padding:10px;background:rgba(22,35,29,.8);font-size:13px}
+    .ing-card strong{color:var(--sun);display:block;margin-bottom:3px}
+
+    tr.dropdown-row>td{padding:0;background:rgba(12,21,17,.96);border-bottom:2px solid var(--line-hi);white-space:normal}
+    .dropdown-panel{padding:14px;border-left:3px solid var(--sun)}
+    .dropdown-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .dropdown-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+    .pvm-box{border:1px solid rgba(72,98,82,.65);border-radius:10px;padding:12px;background:rgba(18,29,24,.9)}
+    .pvm-box h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--sun)}
+    .strategy-list{margin:0;padding-left:18px;color:var(--txt);font-size:13px;line-height:1.55}
+    .strategy-list li{margin-bottom:5px}
+    .strategy-list strong{color:var(--sun)}
+    .gear-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:13px;margin-top:10px}
+    .gear-item{background:rgba(12,20,16,.75);border:1px solid rgba(72,98,82,.45);border-radius:7px;padding:6px 8px}
+    .gear-slot{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .drop-table{width:100%;border-collapse:collapse;font-size:13px;background:rgba(11,19,15,.8)}
+    .drop-table th,.drop-table td{padding:7px 8px;border-bottom:1px solid rgba(71,96,77,.35);white-space:nowrap}
+    .drop-table th{background:rgba(24,39,32,.95);font-size:11px}
+    .drop-table tbody tr{cursor:pointer}
+    .drop-table tbody tr:hover{background:rgba(62,133,99,.18)}
+    .drop-table tbody tr.active-drop{background:rgba(156,123,52,.25)}
+
+    .warn{color:var(--warn);font-weight:700}
+    .bad{color:var(--bad);font-weight:700}
+    .ok{color:var(--good);font-weight:700}
+    .link{color:var(--sun)}
+    .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
+    li{margin-bottom:5px}
+
+    @media(max-width:960px){.dropdown-grid{grid-template-columns:1fr}}
+    @media(max-width:920px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-top{grid-template-columns:1fr}}
+    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}.gear-list{grid-template-columns:1fr}}
+    @media(max-width:600px){body{padding:10px}.panels{gap:8px}.panel{padding:12px}td,th{font-size:12px;padding:8px 6px}.kpi .value{font-size:18px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
       <div>
-        <h3 id="insp-title" style="margin:0 0 4px">Method Inspector</h3>
-        <div class="minor" id="insp-meta"></div>
-        <div class="insp-btns">
-          <button id="pin-compare" type="button">Pin to Compare</button>
-          <button id="copy-buylist" type="button">Copy GE Buy List</button>
+        <div class="title-wrap">
+          <h1>⚒ OSRS Skill &amp; PvM Profit Monitor</h1>
+          <span class="title-byline">created by 24hr</span>
         </div>
+        <p>Live GE profit rankings for Skilling and OSRS Wiki PvM bosses—click any boss or monster row to expand its strategy guide, drop table &amp; gear setup.</p>
       </div>
-      <div class="spark-box">
-        <div class="spark-label">
-          <span>24h Output High Price</span>
-          <span id="spark-range">—</span>
-        </div>
-        <svg id="spark-svg" viewBox="0 0 240 46" width="100%" height="46" role="img" aria-label="24-hour output price sparkline">
-          <text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Select a row to load history</text>
-        </svg>
+      <div class="presets" aria-label="Quick presets">
+        <span class="presets-label">Presets:</span>
+        <button class="preset-btn" type="button" data-preset="flip">Slow Flip</button>
+        <button class="preset-btn" type="button" data-preset="afk">AFK / Low Effort</button>
+        <button class="preset-btn" type="button" data-preset="maxgp">Max GP / Hr</button>
+        <button class="preset-btn" type="button" data-preset="all">Show All</button>
       </div>
     </div>
-    <div class="compare-banner" id="compare-banner" hidden></div>
-    <div class="goal-banner" id="goal-banner"></div>
-    <div class="inspector-grid" id="insp-grid"></div>
-  </div>
-</section>
 
-<!-- PVM LEADERBOARD -->
-<section class="panel" id="pvm-board" hidden>
-  <div class="table-head">
-    <h2 id="pvm-heading" style="margin:0">PvM &amp; Bossing profit leaderboard</h2>
-    <div class="table-actions">
-      <span class="minor" id="pvm-row-count">0 encounters shown</span>
-      <a class="link" target="_blank" rel="noopener" href="[https://oldschool.runescape.wiki/w/Money_making_guide/Combat](https://oldschool.runescape.wiki/w/Money_making_guide/Combat)" style="font-size:13px">OSRS Wiki Combat Money Guide ↗</a>
+    <div class="nav-bar">
+      <div class="domain-tabs" role="tablist">
+        <button role="tab" aria-selected="true" id="domain-skilling" data-domain="skilling" type="button">⚒ Skilling</button>
+        <button role="tab" aria-selected="false" id="domain-pvm" data-domain="pvm" type="button">⚔ PvM &amp; Bossing</button>
+      </div>
+
+      <div class="domain-select-wrap" id="skill-selector-box">
+        <span>Skill Category:</span>
+        <select id="skill-select" aria-label="Select skill">
+          <option value="All">🏆 All Skills</option>
+          <option value="Smithing" selected>⚒ Smithing</option>
+          <option value="Herblore">🧪 Herblore</option>
+          <option value="Crafting">💎 Crafting</option>
+          <option value="Fletching">🏹 Fletching</option>
+          <option value="Cooking">🍳 Cooking</option>
+        </select>
+      </div>
+
+      <div class="domain-select-wrap" id="pvm-selector-box" hidden>
+        <span>PvM Tier:</span>
+        <select id="pvm-tier-select" aria-label="Select PvM tier">
+          <option value="All" selected>⚔ All PvM &amp; Bosses</option>
+          <option value="Beginner">🛡 Beginner / Slayer</option>
+          <option value="Mid-Game">🏹 Mid-Game Bosses</option>
+          <option value="Endgame">💀 Endgame Bosses</option>
+        </select>
+      </div>
     </div>
-  </div>
-  <div class="table">
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Boss / Monster</th>
-          <th class="sortable-pvm" data-pvmsort="netGph">Net GP/hr ↕</th>
-          <th class="sortable-pvm" data-pvmsort="kph">Kills/hr ↕</th>
-          <th class="sortable-pvm" data-pvmsort="grossKill">Gross/kill ↕</th>
-          <th class="sortable-pvm" data-pvmsort="supplyKill">Supplies/kill ↕</th>
-          <th class="sortable-pvm" data-pvmsort="netKill">Net/kill ↕</th>
-          <th class="sortable-pvm" data-pvmsort="uniqueSharePct">Unique EV % ↕</th>
-          <th>Requirements</th>
-        </tr>
-      </thead>
-      <tbody id="pvm-results">
-        <tr><td colspan="9">Loading PvM encounters…</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
 
-<section class="panel notes-grid">
-  <div>
-    <h3>Market &amp; Calculation Notes</h3>
-    <ul>
-      <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at ask/selling prices and sells output at bid/buying prices; <em>Slow</em> models resting GE offers.</li>
-      <li><strong>Inline boss dropdowns:</strong> Click any monster or boss row in the PvM table to expand its strategy guide, loot table, gear setup, supplies, and 24h price chart right beneath that row.</li>
-      <li><strong>Refresh behavior:</strong> Hitting browser Refresh keeps your active tab and category; opening the page fresh starts with filter checkboxes &amp; search cleared.</li>
-    </ul>
-  </div>
-  <div>
-    <h3>Reference Links &amp; Uptime</h3>
-    <ul>
-      <li><strong>Keep-alive tip:</strong> Ping <code>/ping</code> every 10–14 minutes with a free uptime monitor so Render stays warm between 15-minute refreshes.</li>
-      <li><strong>OSRS Wiki guides:</strong>
-        <a class="link" target="_blank" rel="noopener" href="[https://oldschool.runescape.wiki/w/Money_making_guide](https://oldschool.runescape.wiki/w/Money_making_guide)">Money Making Guide</a> ·
-        <a class="link" target="_blank" rel="noopener" href="[https://oldschool.runescape.wiki/w/Money_making_guide/Combat](https://oldschool.runescape.wiki/w/Money_making_guide/Combat)">Combat PvM</a> ·
-        <a class="link" target="_blank" rel="noopener" href="[https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars](https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars)">Smithing</a> ·
-        <a class="link" target="_blank" rel="noopener" href="[https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions](https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions)">Herblore</a>
-      </li>
-    </ul>
-  </div>
-</section>
+    <div class="panels">
+      <article class="panel kpi">
+        <div class="minor">Best GP / Hour</div>
+        <div class="value" id="best">—</div>
+        <div class="sub" id="best-sub">Filtered leaderboard leader</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best Method</div>
+        <div class="value" id="method">—</div>
+        <div class="sub" id="method-sub">Click a row for breakdown</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor" id="kpi3-label">Best XP / Hour</div>
+        <div class="value" id="bestxp">—</div>
+        <div class="sub" id="bestxp-sub">At current pace &amp; level</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Price Feed</div>
+        <div class="value" id="fresh">Checking…</div>
+        <div class="sub" id="fresh-sub">Auto-refreshes every 15m</div>
+      </article>
+    </div>
+
+    <!-- SKILLING CONTROLS -->
+    <section class="panel" id="skilling-controls">
+      <h2>Skilling Profit Model, Goal Planner &amp; Filters</h2>
+      <div class="row">
+        <label>Current level<input id="level" type="number" min="1" max="99" value="99"></label>
+        <label>Target level<input id="targetlevel" type="number" min="1" max="99" value="99"></label>
+        <label>Current XP (0 = lvl start)<input id="currentxp" type="number" min="0" max="13034431" value="0"></label>
+        <label>Banking / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
+        <label>Actions / hr (non-anvil)<input id="actionrate" type="number" min="1" max="4000" value="2200"></label>
+        <label>Min 24h volume<input id="minvol" type="number" min="0" max="1000000000" step="1000" value="0"></label>
+      </div>
+      <div class="row">
+        <label>Min GP / hr filter<input id="mingph" type="number" min="-10000000" max="100000000" step="10000" value="0"></label>
+        <label>Max action cost (gp)<input id="budget" type="number" min="0" max="100000000000" value="0"></label>
+        <label>Cash stack (gp, 0 = ignore)<input id="cashstack" type="number" min="0" max="1000000000000" value="0"></label>
+        <label>GE execution
+          <select id="mode">
+            <option value="instant" selected>Instant buy / Instant sell</option>
+            <option value="patient">Slow buy / Slow sell offers</option>
+          </select>
+        </label>
+        <label>Chemistry bonus
+          <select id="chem">
+            <option value="0" selected>None (0%)</option>
+            <option value="0.05">Amulet of chemistry (5%)</option>
+            <option value="0.15">Alchemist's amulet (15%)</option>
+          </select>
+        </label>
+        <label>Herblore dose view
+          <select id="dosemode">
+            <option value="as_is" selected>As listed ((3) / (4) dose)</option>
+            <option value="per_dose">Per-dose value (x3 / x4)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>BF coffer fee / hr (gp)<input id="cofferfee" type="number" min="0" max="500000" step="100" value="0"></label>
+        <label>Search method (/ or Ctrl+K)<input id="search" type="search" placeholder="Filter by item or method…"></label>
+      </div>
+      <div class="row">
+        <label class="check-pill"><input type="checkbox" id="doublemould"> Double ammo mould (8 cballs)</label>
+        <label class="check-pill"><input type="checkbox" id="coalbag"> Coal bag / fast BF pace</label>
+        <label class="check-pill"><input type="checkbox" id="gauntlets"> Cooking gauntlets</label>
+        <label class="check-pill"><input type="checkbox" id="profitable"> Profitable only</label>
+        <label class="check-pill"><input type="checkbox" id="nearbreakeven"> Minor loss (&le;250 gp)</label>
+        <label class="check-pill"><input type="checkbox" id="favonly"> Favorites only (★)</label>
+        <button id="refresh" type="button">Refresh prices now</button>
+        <button id="copy-summary" type="button">Copy top 3</button>
+        <button id="reset-filters" type="button">Clear filters</button>
+      </div>
+      <div id="status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
+    </section>
+
+    <!-- PVM CONTROLS -->
+    <section class="panel" id="pvm-controls" hidden>
+      <h2>PvM &amp; Bossing Profit Model (OSRS Wiki)</h2>
+      <div class="row">
+        <label>Kills / hr multiplier (%)<input id="pvm-kph-mult" type="number" min="25" max="200" step="5" value="100"></label>
+        <label>Custom Kills / hr (0 = Wiki pace)<input id="pvm-custom-kph" type="number" min="0" max="500" step="1" value="0"></label>
+        <label>Supply cost multiplier (%)<input id="pvm-supply-mult" type="number" min="0" max="300" step="5" value="100"></label>
+        <label>Max unique EV share (%)<input id="pvm-max-unique" type="number" min="0" max="100" step="5" value="100"></label>
+        <label>Search boss / gear / strategy<input id="pvm-search" type="search" placeholder="Filter Vorkath, Hydra, Emberlight, Bowfa, BGS…"></label>
+      </div>
+      <div class="row">
+        <label class="check-pill"><input type="checkbox" id="pvm-include-uniques"> Include rare unique EV</label>
+        <label class="check-pill"><input type="checkbox" id="pvm-favonly"> Favorites only (★)</label>
+        <button id="pvm-refresh" type="button">Refresh prices now</button>
+        <button id="pvm-copy-top" type="button">Copy top 3 PvM</button>
+        <button id="pvm-clear-filters" type="button">Clear filters</button>
+      </div>
+      <div id="pvm-status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
+    </section>
+
+    <!-- SKILLING LEADERBOARD -->
+    <section class="panel" id="skilling-board">
+      <div class="table-head">
+        <h2 id="heading" style="margin:0">Smithing profit leaderboard</h2>
+        <div class="table-actions">
+          <span class="minor" id="row-count">0 methods shown</span>
+          <button id="export-csv" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Method</th>
+              <th class="sortable" data-sort="gph">GP/hr ↕</th>
+              <th class="sortable" data-sort="xph">XP/hr ↕</th>
+              <th class="sortable" data-sort="cost">Cost/action ↕</th>
+              <th class="sortable" data-sort="profit">Profit/action ↕</th>
+              <th class="sortable" data-sort="gpXp">GP/XP ↕</th>
+              <th class="sortable" data-sort="alchNet">Alch Net ↕</th>
+              <th class="sortable" data-sort="stock4h">4h Stock ↕</th>
+              <th class="sortable" data-sort="outVol24h">24h Vol ↕</th>
+              <th>Stack</th>
+              <th class="sortable" data-sort="limitHours">Limit hrs ↕</th>
+              <th class="sortable" data-sort="maxSpread">Spread / Age ↕</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr><td colspan="13">Checking GE price availability…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inspector" id="inspector" hidden>
+        <div class="inspector-top">
+          <div>
+            <h3 id="insp-title" style="margin:0 0 4px">Method Inspector</h3>
+            <div class="minor" id="insp-meta"></div>
+            <div class="insp-btns">
+              <button id="pin-compare" type="button">Pin to Compare</button>
+              <button id="copy-buylist" type="button">Copy GE Buy List</button>
+            </div>
+          </div>
+          <div class="spark-box">
+            <div class="spark-label">
+              <span>24h Output High Price</span>
+              <span id="spark-range">—</span>
+            </div>
+            <svg id="spark-svg" viewBox="0 0 240 46" width="100%" height="46" role="img" aria-label="24-hour output price sparkline">
+              <text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Select a row to load history</text>
+            </svg>
+          </div>
+        </div>
+        <div class="compare-banner" id="compare-banner" hidden></div>
+        <div class="goal-banner" id="goal-banner"></div>
+        <div class="inspector-grid" id="insp-grid"></div>
+      </div>
+    </section>
+
+    <!-- PVM LEADERBOARD -->
+    <section class="panel" id="pvm-board" hidden>
+      <div class="table-head">
+        <h2 id="pvm-heading" style="margin:0">PvM &amp; Bossing profit leaderboard</h2>
+        <div class="table-actions">
+          <span class="minor" id="pvm-row-count">0 encounters shown</span>
+          <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Money_making_guide/Combat" style="font-size:13px">OSRS Wiki Combat Money Guide ↗</a>
+        </div>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Boss / Monster</th>
+              <th class="sortable-pvm" data-pvmsort="netGph">Net GP/hr ↕</th>
+              <th class="sortable-pvm" data-pvmsort="kph">Kills/hr ↕</th>
+              <th class="sortable-pvm" data-pvmsort="grossKill">Gross/kill ↕</th>
+              <th class="sortable-pvm" data-pvmsort="supplyKill">Supplies/kill ↕</th>
+              <th class="sortable-pvm" data-pvmsort="netKill">Net/kill ↕</th>
+              <th class="sortable-pvm" data-pvmsort="uniqueSharePct">Unique EV % ↕</th>
+              <th>Requirements</th>
+            </tr>
+          </thead>
+          <tbody id="pvm-results">
+            <tr><td colspan="9">Loading PvM encounters…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel notes-grid">
+      <div>
+        <h3>Market &amp; Calculation Notes</h3>
+        <ul>
+          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at ask/selling prices and sells output at bid/buying prices; <em>Slow</em> models resting GE offers.</li>
+          <li><strong>Inline boss dropdowns:</strong> Click any monster or boss row in the PvM table to expand its strategy guide, loot table, gear setup, supplies, and 24h price chart right beneath that row.</li>
+          <li><strong>Refresh behavior:</strong> Hitting browser Refresh keeps your active tab and category; opening the page fresh starts with filter checkboxes &amp; search cleared.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference Links &amp; Uptime</h3>
+        <ul>
+          <li><strong>Keep-alive tip:</strong> Ping <code>/ping</code> every 10–14 minutes with a free uptime monitor so Render stays warm between 15-minute refreshes.</li>
+          <li><strong>OSRS Wiki guides:</strong>
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Money_making_guide">Money Making Guide</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Money_making_guide/Combat">Combat PvM</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => Math.round(n).toLocaleString('en-US');
+    const compactNum = (n) => {
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return String(Math.round(n));
+    };
+    const signedMoney = (n) => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('en-US');
+    const int = (id, min, max, def) => {
+      const el = $(id);
+      if (!el) return def;
+      const v = el.value;
+      const n = Number(v);
+      return v.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
+    };
+    const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - obs) / 60000));
+    const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
+
+    const FALLBACK_PVM_METHODS = [
+      {
+        name: 'Vorkath (Dragon Hunter Lance)',
+        tier: 'Endgame',
+        combatReq: '115+ Combat · DS2',
+        defaultKph: 32,
+        uniqueSharePct: 6,
+        wikiSlug: 'Money_making_guide/Killing_Vorkath',
+        gear: {
+          weapon: 'Dragon hunter lance',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Helm of neitiznot / Serpentine',
+          body: 'Bandos chestplate / Torva',
+          legs: 'Bandos tassets / Torva',
+          neck: 'Salve amulet (ei) / Torture',
+          boots: 'Primordial boots',
+          special: 'BGS / DWH spec swap + Crumble Undead'
+        },
+        notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
+        strategyGuide: {
+          gearPlan: 'Equip Salve amulet (ei) over Amulet of torture for undead damage/accuracy stacking, pair DHL with Dragon defender/Avernic, and bring a BGS or DWH spec swap if you want faster kills.',
+          fightFlow: 'Camp Protect from Magic + Piety. Walk (don\'t run) during acid phase to avoid skipping tiles, Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.',
+          tripSetup: 'Bring extended super antifire, super combat potion, prayer/restore potions, high-healing food + combo eat, and Lunar Isle/POH bank teleports for quick multi-kill trips.'
+        },
+        loot: [
+          { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+          { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 26000,
+        supplies: [[12695, 0.15], [3024, 0.25], [391, 1.5], [11951, 0.08]]
+      },
+      {
+        name: 'Vorkath (Dragon Hunter Crossbow)',
+        tier: 'Endgame',
+        combatReq: '110+ Combat · DS2',
+        defaultKph: 28,
+        uniqueSharePct: 6,
+        wikiSlug: 'Money_making_guide/Killing_Vorkath',
+        gear: {
+          weapon: 'Dragon hunter crossbow',
+          shield: 'Anti-dragonfire shield / Ward',
+          helm: 'Elite void ranger helm',
+          body: 'Elite void top / Karil',
+          legs: 'Elite void robe / Karil',
+          neck: 'Salve amulet (ei)',
+          boots: 'Pegasian boots',
+          special: 'Ruby & Diamond dragon bolts (e)'
+        },
+        notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
+        strategyGuide: {
+          gearPlan: 'Salve amulet (ei) is mandatory; pair DHCB with an anti-dragonfire shield or Dragonfire ward. Elite Void maximizes damage/accuracy, while Karil/Masori trades some bonus for higher ranged defence.',
+          fightFlow: 'Camp Protect from Magic + Rigour. Swap from Ruby dragon bolts (e) to Diamond dragon bolts (e) once Vorkath drops below ~35% HP, and clear the spawn with Crumble Undead before walking acid.',
+          tripSetup: 'Pack extended super antifire, ranging potion, prayer/restore potions, and combo food. Leave open slots for superior dragon bones, hides, and alch drops.'
+        },
+        loot: [
+          { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 21944, qty: 3.5, rate: '~1/18', category: 'Regular' },
+          { id: 21946, qty: 3.5, rate: '~1/18', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+          { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+        ],
+        flatGpPerKill: 26000,
+        supplies: [[2444, 0.15], [3024, 0.3], [391, 1.8], [21944, 3], [21946, 3], [11951, 0.08]]
+      },
+      {
+        name: 'Tormented Demons (Greater Demons)',
+        tier: 'Endgame',
+        combatReq: '100+ Combat · While Guthix Sleeps',
+        defaultKph: 36,
+        uniqueSharePct: 56,
+        wikiSlug: 'Money_making_guide/Killing_Tormented_Demons',
+        gear: {
+          weapon: 'Emberlight / Purging staff + Bowfa/Blowpipe',
+          shield: 'Dragon defender / Buckler',
+          helm: 'Slayer helmet (i) / Masori',
+          body: 'Bandos / Masori top',
+          legs: 'Bandos / Masori chaps',
+          neck: 'Torture / Anguish',
+          boots: 'Primordial / Pegasian',
+          special: 'DWH / BGS / Emberlight spec'
+        },
+        notes: 'Tormented synapse & Burning claws carry huge EV alongside regular drops.',
+        strategyGuide: {
+          gearPlan: 'Emberlight (or Arclight) + Bowfa/Blowpipe/ranged swap covers overhead swaps cleanly; DWH or BGS helps shred defence when opening.',
+          fightFlow: 'Watch overhead prayers and switch styles when their prayer flips; dodge fire/lava attacks and keep overheads matched to incoming attacks.',
+          tripSetup: 'Bring combat/ranging boosts, prayer/restore potions, combo food, and high-alch/teleport runes.'
+        },
+        loot: [
+          { id: 565, qty: 90, rate: '~1/12', category: 'Regular' },
+          { id: 560, qty: 85, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' }
+        ],
+        flatGpPerKill: 85000,
+        supplies: [[12695, 0.08], [2444, 0.08], [2434, 0.3], [391, 1.2]]
+      },
+      {
+        name: 'Alchemical Hydra (95 Slayer)',
+        tier: 'Endgame',
+        combatReq: '95 Slayer · Task Only',
+        defaultKph: 27,
+        uniqueSharePct: 38,
+        wikiSlug: 'Money_making_guide/Killing_the_Alchemical_Hydra',
+        gear: {
+          weapon: 'Bowfa / DHCB / Twisted bow',
+          shield: 'Buckler / Dragonfire ward',
+          helm: 'Slayer helmet (i)',
+          body: 'Crystal / Karil / Masori',
+          legs: 'Crystal / Karil / Masori',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'Blowpipe / Dragon claws spec'
+        },
+        notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
+        strategyGuide: {
+          gearPlan: 'Slayer helmet (i) is required (on-task only). Build around Bowfa, DHCB, or Twisted bow with high prayer bonus so you can keep offensive prayers active.',
+          fightFlow: 'Count attacks in threes: every 3rd attack is either Ranged or Magic (swap overhead on the style change). Lure onto the matching elemental vent during flame phase and step out of lightning.',
+          tripSetup: 'Bring prayer potions/restores, ranging boosts, blowpipe/spec weapon, and high-alch runes or rune pouch to save inventory slots.'
+        },
+        loot: [
+          { id: 22786, qty: 2, rate: '100%', category: 'Regular' },
+          { id: 536, qty: 1.2, rate: '~1/15', category: 'Regular' },
+          { id: 565, qty: 65, rate: '~1/12', category: 'Regular' },
+          { id: 1127, qty: 0.45, rate: '~1/24', category: 'Alch' }
+        ],
+        flatGpPerKill: 68000,
+        supplies: [[2444, 0.12], [2434, 0.45], [385, 1.0]]
+      },
+      {
+        name: 'Phantom Muspah',
+        tier: 'Endgame',
+        combatReq: '105+ Combat · SotN',
+        defaultKph: 23,
+        uniqueSharePct: 48,
+        wikiSlug: 'Money_making_guide/Killing_the_Phantom_Muspah',
+        gear: {
+          weapon: 'Bowfa / Twisted bow + Ancient sceptre',
+          shield: 'Crystal / Book of dead',
+          helm: 'Crystal helm / Masori',
+          body: 'Crystal body / Masori',
+          legs: 'Crystal legs / Masori',
+          neck: 'Necklace of anguish',
+          boots: 'Pegasian boots',
+          special: 'BGS / Shadow / Ice barrage swap'
+        },
+        notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
+        strategyGuide: {
+          gearPlan: 'Bring Bowfa or Twisted bow with a compact Magic switch (Ancient sceptre/staff) for freezing/smite; optional BGS if opening on melee/spec.',
+          fightFlow: 'Pray Ranged during ranged phase; swap to Protect from Melee on melee phase or step-back kite, dodge spikes, clear teleport portals, and freeze during prayer shield.',
+          tripSetup: 'Pack prayer/restore potions, ranging boost, combo food, and quick bank/POH teleports.'
+        },
+        loot: [
+          { id: 27616, qty: 1050, rate: '100%', category: 'Regular' },
+          { id: 566, qty: 95, rate: '~1/14', category: 'Regular' },
+          { id: 1127, qty: 0.35, rate: '~1/30', category: 'Alch' }
+        ],
+        flatGpPerKill: 95000,
+        supplies: [[2444, 0.16], [3024, 0.4], [391, 1.6]]
+      },
+      {
+        name: 'Vardorvis (DT2 Boss)',
+        tier: 'Endgame',
+        combatReq: '110+ Combat · Desert Treasure II',
+        defaultKph: 26,
+        uniqueSharePct: 58,
+        wikiSlug: 'Money_making_guide/Killing_Vardorvis',
+        gear: {
+          weapon: 'Emberlight / Soulreaper axe / Fang',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Bandos / Torva / Virtus',
+          body: 'Bandos chestplate / Torva',
+          legs: 'Bandos tassets / Torva',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'DWH / BGS / Claws spec'
+        },
+        notes: 'Ultor vestige & Chromium ingots carry major EV alongside solid regular drops.',
+        strategyGuide: {
+          gearPlan: 'High-DPS melee weapon (Emberlight, Soulreaper axe, or Fang) + Torture + BGS/DWH/Claws for burst damage.',
+          fightFlow: 'Watch axe spawns and clear/dodge axes while keeping overhead prayers on Ranged/Melee as signaled; stay mobile in enrage phase.',
+          tripSetup: 'Bring super combat potions, prayer/restore potions, high-healing food/brews, and fast bank/teleport reset.'
+        },
+        loot: [
+          { id: 565, qty: 110, rate: '~1/12', category: 'Regular' },
+          { id: 1615, qty: 0.35, rate: '~1/30', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+        ],
+        flatGpPerKill: 98000,
+        supplies: [[12695, 0.1], [3024, 0.35], [391, 1.4]]
+      },
+      {
+        name: 'Duke Sucellus (DT2 Boss)',
+        tier: 'Endgame',
+        combatReq: '105+ Combat · Desert Treasure II',
+        defaultKph: 28,
+        uniqueSharePct: 54,
+        wikiSlug: 'Money_making_guide/Killing_Duke_Sucellus',
+        gear: {
+          weapon: 'Emberlight / Fang / Scythe',
+          shield: 'Dragon defender / Avernic',
+          helm: 'Bandos / Torva',
+          body: 'Bandos chestplate / Torva',
+          legs: 'Bandos tassets / Torva',
+          neck: 'Amulet of torture',
+          boots: 'Primordial boots',
+          special: 'BGS / DWH spec + Arceuus/Lunar prep'
+        },
+        notes: 'Magus vestige & ingots drive profit with low supply burn per kill.',
+        strategyGuide: {
+          gearPlan: 'Emberlight or Fang with BGS/DWH defense reduction makes kills fast and consistent.',
+          fightFlow: 'Prepare potions/resists during prep phase, keep Protect from Melee active, step away from gas vents, and dodge eye/shockwave attacks.',
+          tripSetup: 'Pack combat boosts, prayer/restore potions, food, and quick bank/POH access.'
+        },
+        loot: [
+          { id: 560, qty: 95, rate: '~1/12', category: 'Regular' },
+          { id: 1615, qty: 0.3, rate: '~1/35', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+        ],
+        flatGpPerKill: 88000,
+        supplies: [[12695, 0.08], [3024, 0.25], [391, 1.0]]
+      },
+      {
+        name: 'The Whisperer (DT2 Boss)',
+        tier: 'Endgame',
+        combatReq: '110+ Combat · Desert Treasure II',
+        defaultKph: 22,
+        uniqueSharePct: 56,
+        wikiSlug: 'Money_making_guide/Killing_The_Whisperer',
+        gear: {
+          weapon: 'Shadow / Sang / Trident + Bowfa',
+          shield: 'Elidinis ward / Tome',
+          helm: 'Ancestral / Virtus',
+          body: 'Ancestral / Virtus top',
+          legs: 'Ancestral / Virtus robe',
+          neck: 'Occult necklace',
+          boots: 'Eternal boots',
+          special: 'Sanity restoration + Shadow/Ranged swap'
+        },
+        notes: 'Bellator vestige & ingots carry high EV with steady rune/essence drops.',
+        strategyGuide: {
+          gearPlan: 'Strongest magic weapon + optional Bowfa/ranged swap for specific phases; keep sanity management clean.',
+          fightFlow: 'Swap between Protect from Magic and Protect from Ranged on attack cues, step into sanity pillars when needed, and avoid tentacles/enrage waves.',
+          tripSetup: 'Bring magic boosts, prayer/restore potions, food/brews, and fast teleport/bank reset.'
+        },
+        loot: [
+          { id: 566, qty: 105, rate: '~1/12', category: 'Regular' },
+          { id: 27616, qty: 650, rate: '100%', category: 'Regular' },
+          { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+        ],
+        flatGpPerKill: 92000,
+        supplies: [[2434, 0.35], [391, 1.3]]
+      },
+      {
+        name: 'Nex (God Wars Dungeon)',
+        tier: 'Endgame',
+        combatReq: '115+ Combat · Ancient Prison',
+        defaultKph: 14,
+        uniqueSharePct: 72,
+        wikiSlug: 'Money_making_guide/Killing_Nex',
+        gear: {
+          weapon: 'Zaryte crossbow / Bowfa / Fang',
+          shield: 'Dragon defender / Buckler',
+          helm: 'Masori / Torva',
+          body: 'Masori / Bandos / Torva',
+          legs: 'Masori / Bandos / Torva',
+          neck: 'Anguish / Torture',
+          boots: 'Pegasian / Primordial',
+          special: 'Ruby bolts (e) + Ancient item for KC'
+        },
+        notes: 'Torva pieces & Zaryte vambraces dominate EV; high team/duo/trio variance.',
+        strategyGuide: {
+          gearPlan: 'Wear an Ancient item so Ancient spiritual creatures don\'t aggro; bring Ranged (ZCB/Bowfa + Ruby bolts) and Melee switches.',
+          fightFlow: 'Follow phase mechanics (Smoke, Shadow, Blood, Ice, Zaros), clear minions quickly, and watch cough/sacrifice/ice prison callouts.',
+          tripSetup: 'Bring Saradomin brews, super restores, ranging/combat boosts, ruby/diamond bolts, and emergency teleport.'
+        },
+        loot: [
+          { id: 565, qty: 120, rate: '~1/10', category: 'Regular' },
+          { id: 1615, qty: 0.4, rate: '~1/25', category: 'Regular' },
+          { id: 6687, qty: 2.0, rate: '~1/12', category: 'Regular' }
+        ],
+        flatGpPerKill: 135000,
+        supplies: [[6687, 1.6], [3024, 0.9], [2444, 0.15]]
+      },
+      {
+        name: 'Zulrah (Bowfa / Mage-Range)',
+        tier: 'Mid-Game',
+        combatReq: '95+ Combat · Regicide',
+        defaultKph: 30,
+        uniqueSharePct: 24,
+        wikiSlug: 'Money_making_guide/Killing_Zulrah',
+        gear: {
+          weapon: 'Bowfa / Twisted bow + Trident/Sang',
+          shield: 'Crystal / Elidinis ward',
+          helm: 'Crystal / Serpentine',
+          body: 'Crystal / Masori',
+          legs: 'Crystal / Masori',
+          neck: 'Anguish / Occult',
+          boots: 'Pegasian / Eternal',
+          special: 'Ring of suffering (ri) + Recoils'
+        },
+        notes: 'Guaranteed Zulrah\'s scales every kill; steady mid-game GP.',
+        strategyGuide: {
+          gearPlan: 'Bowfa + Crystal
