@@ -1,78 +1,365 @@
-'use strict';
-// OSRS GE Tracker dashboard. Requires Node 20+. No dependencies or credentials for public item pricing.
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OSRS Skills Profit Monitor | GE Tracker</title>
+  <style>
+    :root{color-scheme:dark;font:15px system-ui;--bg:#111b17;--panel:#1d2b25;--line:#486252;--txt:#f0f4e9;--sun:#fce09b;--muted:#a8c1ad;--good:#a2edb0;--warn:#ffd28a}
+    *{box-sizing:border-box}
+    body{background:#0e1511;color:var(--txt);margin:0;padding:18px}
+    main{max-width:1160px;margin:auto}
+    h1{color:var(--sun);margin-bottom:4px}
+    h2,h3{color:var(--sun);margin-top:0}
+    p{line-height:1.55;color:var(--muted)}
+    .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+    .panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px;margin-bottom:12px;min-width:0}
+    .value{font-size:clamp(16px,3vw,25px);color:var(--good);font-weight:800;overflow-wrap:anywhere}
+    .minor{font-size:12px;color:var(--muted)}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    button{font:inherit;cursor:pointer;color:white;border:1px solid #719278;background:#315443;border-radius:8px;padding:10px}
+    button[aria-selected=true]{background:#806a39}
+    button:disabled{opacity:.65;cursor:wait}
+    label{display:block;font-size:13px;color:var(--muted);min-width:135px;flex:1}
+    input,select{width:100%;display:block;background:#0d1e16;border:1px solid #728979;color:white;padding:10px;border-radius:7px;margin:5px 0}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fce09b}
+    table{border-collapse:collapse;width:100%}
+    td,th{padding:10px 6px;border-bottom:1px solid #47604d;text-align:left;white-space:nowrap}
+    th{color:#e9d5a1}
+    td:nth-child(3){font-weight:800;color:var(--good)}
+    .table{overflow-x:auto}
+    .warn{color:var(--warn)}
+    .link{color:var(--sun)}
+    .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
+    li{margin-bottom:4px}
+    @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){body{padding:9px}.panels{gap:6px}.panel{padding:10px}td,th{font-size:12px}.value{font-size:17px}}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>⚒ OSRS Skill Profit Monitor</h1>
+    <p>Live GE Tracker quotes feed Smithing, Herblore, Crafting, Fletching, and Cooking rankings. Quotes refresh on the server every 15 minutes while awake.</p>
 
-const PORT = Number(process.env.PORT) || 8765;
-const INTERVAL = 15 * 60 * 1000;
-const NATURE_RUNE_ID = 561;
-const items = new Map();
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" id="tab-Smithing" data-skill="Smithing" type="button">⚒ Smithing</button>
+      <button role="tab" aria-selected="false" id="tab-Herblore" data-skill="Herblore" type="button">🧪 Herblore</button>
+      <button role="tab" aria-selected="false" id="tab-Crafting" data-skill="Crafting" type="button">💎 Crafting</button>
+      <button role="tab" aria-selected="false" id="tab-Fletching" data-skill="Fletching" type="button">🏹 Fletching</button>
+      <button role="tab" aria-selected="false" id="tab-Cooking" data-skill="Cooking" type="button">🍳 Cooking</button>
+    </div>
 
-// Verified OSRS item IDs, 4-hour GE buy limits, High Alch values, XP, output quantities, and cycle times.
-const recipes = [
-  // Smithing: Anvil items (5-tick / 3.0s per action; 27 inventory slots available with hammer)
-  { skill: 'Smithing', name: 'Bronze dagger', lvl: 1, xp: 12.5, out: 1205, outQty: 1, highAlch: 10, buyLimit: 125, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Bronze axe', lvl: 1, xp: 12.5, out: 1351, outQty: 1, highAlch: 9, buyLimit: 40, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Bronze dart tip (x10)', lvl: 4, xp: 12.5, out: 819, outQty: 10, highAlch: 1, buyLimit: 11000, invActions: 26, ingredients: [[2349, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Iron dart tip (x10)', lvl: 19, xp: 25, out: 820, outQty: 10, highAlch: 3, buyLimit: 11000, invActions: 26, ingredients: [[2351, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Steel dart tip (x10)', lvl: 34, xp: 37.5, out: 821, outQty: 10, highAlch: 10, buyLimit: 11000, invActions: 26, ingredients: [[2353, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Cannonball (x4, standard mould)', lvl: 35, xp: 25.5, out: 2, outQty: 4, highAlch: 3, buyLimit: 11000, invActions: 27, ingredients: [[2353, 1]], cycle: 5.4, isCannonball: true },
-  { skill: 'Smithing', name: 'Mithril dagger', lvl: 50, xp: 50, out: 1209, outQty: 1, highAlch: 156, buyLimit: 125, invActions: 27, ingredients: [[2359, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Mithril dart tip (x10)', lvl: 54, xp: 50, out: 822, outQty: 10, highAlch: 30, buyLimit: 11000, invActions: 26, ingredients: [[2359, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Mithril platebody', lvl: 68, xp: 250, out: 1121, outQty: 1, highAlch: 6240, buyLimit: 125, invActions: 5, ingredients: [[2359, 5]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Adamant dagger', lvl: 70, xp: 62.5, out: 1211, outQty: 1, highAlch: 320, buyLimit: 125, invActions: 27, ingredients: [[2361, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Adamant dart tip (x10)', lvl: 74, xp: 62.5, out: 823, outQty: 10, highAlch: 80, buyLimit: 11000, invActions: 26, ingredients: [[2361, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Adamant platebody', lvl: 88, xp: 312.5, out: 1123, outQty: 1, highAlch: 9984, buyLimit: 125, invActions: 5, ingredients: [[2361, 5]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Rune dagger', lvl: 85, xp: 75, out: 1213, outQty: 1, highAlch: 4800, buyLimit: 125, invActions: 27, ingredients: [[2363, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Rune dart tip (x10)', lvl: 89, xp: 75, out: 824, outQty: 10, highAlch: 160, buyLimit: 11000, invActions: 26, ingredients: [[2363, 1]], cycle: 3.0 },
-  { skill: 'Smithing', name: 'Rune platebody', lvl: 99, xp: 375, out: 1127, outQty: 1, highAlch: 39000, buyLimit: 125, invActions: 5, ingredients: [[2363, 5]], cycle: 3.0 },
+    <div class="panels">
+      <article class="panel"><div class="minor">BEST GP / HOUR</div><div class="value" id="best">—</div></article>
+      <article class="panel"><div class="minor">BEST METHOD</div><div class="value" id="method">—</div></article>
+      <article class="panel"><div class="minor">GE TRACKER STATUS</div><div class="value" id="fresh">Checking…</div></article>
+    </div>
 
-  // Smithing: Blast Furnace bar smelting
-  { skill: 'Smithing', name: 'Steel bar (Blast Furnace)', lvl: 30, xp: 17.5, out: 2353, outQty: 1, highAlch: 60, buyLimit: 10000, invActions: 27, ingredients: [[440, 1], [453, 1]], cycle: 0.7 },
-  { skill: 'Smithing', name: 'Gold bar (Blast Furnace)', lvl: 40, xp: 56.2, out: 2357, outQty: 1, highAlch: 90, buyLimit: 10000, invActions: 27, ingredients: [[444, 1]], cycle: 0.7 },
-  { skill: 'Smithing', name: 'Mithril bar (Blast Furnace)', lvl: 50, xp: 30, out: 2359, outQty: 1, highAlch: 180, buyLimit: 10000, invActions: 27, ingredients: [[447, 1], [453, 2]], cycle: 0.8 },
-  { skill: 'Smithing', name: 'Adamantite bar (Blast Furnace)', lvl: 70, xp: 37.5, out: 2361, outQty: 1, highAlch: 450, buyLimit: 10000, invActions: 27, ingredients: [[449, 1], [453, 3]], cycle: 0.9 },
-  { skill: 'Smithing', name: 'Runite bar (Blast Furnace)', lvl: 85, xp: 50, out: 2363, outQty: 1, highAlch: 1920, buyLimit: 10000, invActions: 27, ingredients: [[451, 1], [453, 4]], cycle: 1.0 },
+    <section class="panel">
+      <h2>Profit model</h2>
+      <div class="row">
+        <label>Skill level<input id="level" type="number" min="1" max="99" value="99"></label>
+        <label>Banking time / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
+        <label>Actions / hr (non-anvil)<input id="actionrate" type="number" min="1" max="4000" value="2200"></label>
+        <label>Max action cost (gp)<input id="budget" type="number" min="0" max="100000000000" value="0"></label>
+        <label>GE execution
+          <select id="mode">
+            <option value="instant" selected>Instant buy / Instant sell</option>
+            <option value="patient">Slow buy / Slow sell offers</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Chemistry bonus
+          <select id="chem">
+            <option value="0" selected>None (0%)</option>
+            <option value="0.05">Amulet of chemistry (5%)</option>
+            <option value="0.15">Alchemist's amulet (15%)</option>
+          </select>
+        </label>
+        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="doublemould" style="display:inline;width:auto"> Double ammo mould (8 cballs)</label>
+        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="profitable" checked style="display:inline;width:auto"> Profitable only</label>
+        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="nearbreakeven" style="display:inline;width:auto"> Include minor loss (&le;250 gp)</label>
+        <button id="refresh" type="button">Refresh GE Tracker now</button>
+      </div>
+      <div id="status" class="minor" role="status" aria-live="polite"></div>
+    </section>
 
-  // Herblore: Unfinished potions (clean herb + vial of water => (unf) potion, 0 XP)
-  { skill: 'Herblore', name: 'Ranarr potion (unf)', lvl: 30, xp: 0, out: 99, outQty: 1, buyLimit: 10000, ingredients: [[257, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Toadflax potion (unf)', lvl: 34, xp: 0, out: 3002, outQty: 1, buyLimit: 10000, ingredients: [[2998, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Irit potion (unf)', lvl: 45, xp: 0, out: 101, outQty: 1, buyLimit: 10000, ingredients: [[259, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Avantoe potion (unf)', lvl: 50, xp: 0, out: 103, outQty: 1, buyLimit: 10000, ingredients: [[261, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Kwuarm potion (unf)', lvl: 55, xp: 0, out: 105, outQty: 1, buyLimit: 10000, ingredients: [[263, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Snapdragon potion (unf)', lvl: 63, xp: 0, out: 3004, outQty: 1, buyLimit: 10000, ingredients: [[3000, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Cadantine potion (unf)', lvl: 66, xp: 0, out: 107, outQty: 1, buyLimit: 10000, ingredients: [[265, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Lantadyme potion (unf)', lvl: 69, xp: 0, out: 2483, outQty: 1, buyLimit: 10000, ingredients: [[2481, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Dwarf weed potion (unf)', lvl: 72, xp: 0, out: 109, outQty: 1, buyLimit: 10000, ingredients: [[267, 1], [227, 1]] },
-  { skill: 'Herblore', name: 'Torstol potion (unf)', lvl: 78, xp: 0, out: 111, outQty: 1, buyLimit: 10000, ingredients: [[269, 1], [227, 1]] },
+    <section class="panel">
+      <h2 id="heading">Smithing profit leaderboard</h2>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Method</th>
+              <th>GP/hr</th>
+              <th>XP/hr</th>
+              <th>Cost/action</th>
+              <th>Profit/action</th>
+              <th>GP/XP</th>
+              <th>Alch Net</th>
+              <th>4h Stock</th>
+              <th>Limit hrs</th>
+              <th>Max Spread</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr><td colspan="11">Checking GE Tracker price availability…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  // Herblore: Finished potions (unfinished potion + secondary => (3)-dose potion; eligible for chemistry bonus)
-  { skill: 'Herblore', name: 'Attack potion (3)', lvl: 3, xp: 25, out: 121, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[91, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Strength potion (3)', lvl: 12, xp: 50, out: 115, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[95, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Restore potion (3)', lvl: 22, xp: 62.5, out: 127, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[97, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, xp: 87.5, out: 139, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[99, 1], [231, 1]] },
-  { skill: 'Herblore', name: 'Super attack (3)', lvl: 45, xp: 100, out: 145, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[101, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Super energy (3)', lvl: 52, xp: 117.5, out: 3018, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[103, 1], [2970, 1]] },
-  { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[105, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3004, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[107, 1], [239, 1]] },
-  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [241, 1]] },
-  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[109, 1], [245, 1]] },
-  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [3138, 1]] },
-  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
-  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
+    <section class="panel notes-grid">
+      <div>
+        <h3>Market &amp; Calculation Notes</h3>
+        <ul>
+          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at GE Tracker's selling price and sells output at its buying price; <em>Slow</em> models resting GE offers.</li>
+          <li><strong>GE tax:</strong> 2% seller tax per item sold (rounded down, capped at 5,000,000 gp per item; items under 50 gp are untaxed).</li>
+          <li><strong>GP/XP &amp; 4h Stock:</strong> <em>GP/XP</em> shows net GP gained or lost per XP point. <em>4h Stock</em> shows ingredient cost for a full 4-hour GE buy limit on the tightest ingredient; <em>Limit hrs</em> shows how many active hours that limit covers.</li>
+          <li><strong>Alch Net:</strong> Shows High Alchemy coin value minus one live Nature rune quote (0 XP / spell cost not included in GP/hr).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>OSRS Mechanics &amp; Reference Links</h3>
+        <ul>
+          <li><strong>Perks not fully automated:</strong> Blast Furnace coffer fees, coal bag / ice gloves speed, Cooking burn rates/gauntlets, Rogue/outfit bonuses, and slip/volume limits can shift real-world results.</li>
+          <li><strong>Keep-alive tip:</strong> Point a free uptime monitor to <code>/ping</code> every 10–14 minutes so Render's free tier stays awake for its 15-minute GE Tracker refresh cycle.</li>
+          <li><strong>OSRS Wiki calculators:</strong>
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Crafting">Crafting</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Fletching">Fletching</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Cooking">Cooking</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
-  // Crafting: Battlestaves & Dragonhide bodies (verified raw dragonhide IDs: 1751 Blue, 1749 Red, 1747 Black; Thread ID: 1734)
-  { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
-  { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
-  { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
-  { skill: 'Crafting', name: 'Air battlestaff', lvl: 66, xp: 137.5, out: 1397, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [573, 1]] },
-  { skill: 'Crafting', name: "Blue d'hide body", lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[1751, 3], [1734, 1]] },
-  { skill: 'Crafting', name: "Red d'hide body", lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[1749, 3], [1734, 1]] },
-  { skill: 'Crafting', name: "Black d'hide body", lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[1747, 3], [1734, 1]] },
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => Math.round(n).toLocaleString('en-US');
+    const signedMoney = (n) => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('en-US');
+    const int = (id, min, max, def) => {
+      const v = $(id).value;
+      const n = Number(v);
+      return v.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
+    };
+    const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - obs) / 60000));
+    const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
-  // Fletching: Stringing longbows
-  { skill: 'Fletching', name: 'Maple longbow (strung)', lvl: 50, xp: 58.2, out: 851, outQty: 1, highAlch: 384, buyLimit: 18000, ingredients: [[64, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1
+    const ALLOWED_SKILLS = ['Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
+    const savedSkill = (() => {
+      try {
+        const s = localStorage.getItem('osrs_gp_optimizer_skill');
+        return ALLOWED_SKILLS.includes(s) ? s : 'Smithing';
+      } catch (_) {
+        return 'Smithing';
+      }
+    })();
+
+    let skill = savedSkill;
+    let state = null;
+
+    function setActiveTab(nextSkill) {
+      skill = ALLOWED_SKILLS.includes(nextSkill) ? nextSkill : 'Smithing';
+      try {
+        localStorage.setItem('osrs_gp_optimizer_skill', skill);
+      } catch (_) {}
+      document.querySelectorAll('[data-skill]').forEach((b) => {
+        b.setAttribute('aria-selected', String(b.getAttribute('data-skill') === skill));
+      });
+      $('heading').textContent = skill + ' profit leaderboard';
+    }
+
+    setActiveTab(skill);
+
+    function render() {
+      if (!state || !Array.isArray(state.recipes) || !state.items) return;
+      const min = int('level', 1, 99, 99);
+      const bank = int('bank', 0, 300, 9);
+      const actionRate = int('actionrate', 1, 4000, 2200);
+      const budget = int('budget', 0, 1e11, 0);
+      const patient = $('mode').value === 'patient';
+      const chemRate = Number($('chem').value) || 0;
+      const doubleMould = $('doublemould').checked;
+      const onlyProfitable = $('profitable').checked;
+      const allowMinorLoss = $('nearbreakeven').checked;
+      const natQuote = state.items[state.natureRuneId || 561];
+      const natPrice = natQuote ? (patient ? natQuote.bid : natQuote.ask) : null;
+
+      const availableForSkill = state.recipes
+        .filter((x) => x.skill === skill && x.lvl <= min)
+        .map((r) => {
+          const result = state.items[r.out];
+          if (!result || Date.now() - result.observedAt > 30 * 60 * 1000) return null;
+
+          let cost = 0;
+          let maxActionsFromLimits = Infinity;
+          let maxSpread = spreadPct(result);
+
+          for (const [id, qty] of r.ingredients) {
+            const v = state.items[id];
+            if (!v || Date.now() - v.observedAt > 30 * 60 * 1000) return null;
+            maxSpread = Math.max(maxSpread, spreadPct(v));
+            cost += (patient ? v.bid : v.ask) * qty;
+            if (r.buyLimit && qty > 0) {
+              maxActionsFromLimits = Math.min(maxActionsFromLimits, Math.floor(r.buyLimit / qty));
+            }
+          }
+
+          const outQty = r.isCannonball && doubleMould ? 8 : (r.outQty || 1);
+          const bonusMult = skill === 'Herblore' && r.chemistryEligible ? (1 + chemRate) : 1;
+          const effectiveOut = outQty * bonusMult;
+          const unitSell = patient ? result.ask : result.bid;
+          const unitTax = unitSell < 50 ? 0 : Math.min(5000000, Math.floor(unitSell * 0.02));
+          const netProceeds = (unitSell - unitTax) * effectiveOut;
+          const profit = netProceeds - cost;
+
+          const isAnvil = skill === 'Smithing' && Number.isFinite(r.cycle);
+          const bars = r.ingredients.reduce((n, x) => n + x[1], 0);
+          const batch = r.invActions || Math.max(1, Math.floor(27 / Math.max(1, bars)));
+          const perHour = isAnvil ? 3600 / (r.cycle + bank / batch) : actionRate;
+
+          const gph = profit * perHour;
+          const xph = r.xp * perHour;
+          const gpPerXp = r.xp > 0 ? (profit / r.xp) : null;
+          const alchNet = (r.highAlch && natPrice !== null) ? ((r.highAlch * outQty) - natPrice) : null;
+          const stock4h = Number.isFinite(maxActionsFromLimits) ? (maxActionsFromLimits * cost) : null;
+          const limitHours = Number.isFinite(maxActionsFromLimits) && perHour > 0 ? (maxActionsFromLimits / perHour) : null;
+
+          return {
+            ...r,
+            cost,
+            profit,
+            gph,
+            xph,
+            gpXpText: gpPerXp !== null ? gpPerXp.toFixed(2) : '—',
+            alchNetText: alchNet !== null ? signedMoney(alchNet) : '—',
+            stock4hText: stock4h !== null ? money(stock4h) : '—',
+            limitText: limitHours !== null ? limitHours.toFixed(1) + 'h' : '—',
+            spreadText: maxSpread.toFixed(1) + '%'
+          };
+        })
+        .filter(Boolean);
+
+      const profitableCount = availableForSkill.filter((r) => r.profit > 0).length;
+
+      const rows = availableForSkill
+        .filter((r) => {
+          if (budget > 0 && r.cost > budget) return false;
+          if (!onlyProfitable) return true;
+          if (r.profit > 0) return true;
+          if (allowMinorLoss && r.profit >= -250) return true;
+          return false;
+        })
+        .sort((a, b) => b.gph - a.gph);
+
+      const tbody = $('results');
+      tbody.replaceChildren();
+      for (const [i, r] of rows.entries()) {
+        const tr = document.createElement('tr');
+        [
+          String(i + 1),
+          r.name + ' · Lv ' + r.lvl,
+          money(r.gph),
+          money(r.xph),
+          money(r.cost),
+          signedMoney(r.profit),
+          r.gpXpText,
+          r.alchNetText,
+          r.stock4hText,
+          r.limitText,
+          r.spreadText
+        ].forEach((s) => {
+          const td = document.createElement('td');
+          td.textContent = s;
+          tr.append(td);
+        });
+        tbody.append(tr);
+      }
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 11;
+        td.textContent = `No ${skill} methods match the current filters (${profitableCount}/${availableForSkill.length} quoted methods are currently net-profitable). Uncheck "Profitable only", check "Include minor loss (<=250 gp)", or switch GE execution mode.`;
+        tr.append(td);
+        tbody.append(tr);
+      }
+
+      $('method').textContent = rows[0]?.name || 'Not available';
+      $('best').textContent = rows.length ? money(rows[0].gph) + ' gp' : '—';
+      $('fresh').textContent = state.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'No live data';
+
+      const freshList = Object.values(state.items).filter((v) => Date.now() - v.observedAt < 30 * 60 * 1000);
+      const maxAge = freshList.length ? Math.max(...freshList.map((v) => quoteAgeMinutes(v.observedAt))) : 0;
+      const prog = (state.refreshing && state.totalItems)
+        ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
+        : (state.refreshing ? 'Refreshing prices now.' : '');
+      const parts = [
+        prog,
+        state.lastError || '',
+        state.lastSuccess ? 'Last successful batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No successful item quote fetch yet.',
+        `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
+        'Verified quotes: ' + freshList.length,
+        freshList.length ? 'Oldest quote age: ' + maxAge + 'm' : ''
+      ].filter(Boolean);
+      $('status').textContent = parts.join(' · ');
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server HTTP ' + res.status);
+        state = await res.json();
+        render();
+      } catch (e) {
+        $('status').textContent = 'Cannot connect to price server: ' + e.message;
+      }
+      const isBusy = !!state?.refreshing;
+      $('refresh').disabled = isBusy;
+      if (!isBusy && $('refresh').textContent !== 'Refreshing…') {
+        $('refresh').textContent = 'Refresh GE Tracker now';
+      }
+    }
+
+    $('refresh').addEventListener('click', async () => {
+      const btn = $('refresh');
+      btn.disabled = true;
+      btn.textContent = 'Refreshing…';
+      $('status').textContent = 'Refreshing prices from GE Tracker…';
+      try {
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
+      } catch (e) {
+        $('status').textContent = 'Refresh error: ' + e.message;
+      } finally {
+        btn.textContent = 'Refresh GE Tracker now';
+        btn.disabled = false;
+        await poll();
+      }
+    });
+
+    document.querySelectorAll('[data-skill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveTab(btn.getAttribute('data-skill'));
+        render();
+      });
+    });
+
+    ['level', 'bank', 'actionrate', 'budget', 'profitable', 'nearbreakeven', 'mode', 'chem', 'doublemould'].forEach((k) => {
+      $(k).addEventListener('input', render);
+    });
+
+    poll();
+    setInterval(poll, 30000);
+  })();
+  </script>
+</body>
+</html>
