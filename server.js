@@ -74,4 +74,256 @@ const recipes = [
   { skill: 'Fletching', name: 'Adamant bolts (x10)', lvl: 61, xp: 70, out: 9143, outQty: 10, highAlch: 76, buyLimit: 13000, ingredients: [[9379, 10], [314, 10]] },
   { skill: 'Fletching', name: 'Rune bolts (x10)', lvl: 69, xp: 100, out: 9144, outQty: 10, highAlch: 192, buyLimit: 13000, ingredients: [[9380, 10], [314, 10]] },
   { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]], isCookable: true, baseBurnLvl: 75 },
-  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]], isCook
+  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]], isCookable: true, baseBurnLvl: 74, gauntletsStopLvl: 64 },
+  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[372, 1]], isCookable: true, baseBurnLvl: 86, gauntletsStopLvl: 81 }
+];
+
+const ids = [...new Set([
+  NATURE_RUNE_ID,
+  ASTRAL_RUNE_ID,
+  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
+])];
+
+let lastAttempt = null;
+let lastSuccess = null;
+let lastError = '';
+let refreshing = false;
+let completedCount = 0;
+let lastFailedIds = [];
+
+const price = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0
+    ? v
+    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
+    ? Number(v)
+    : null;
+
+function toMillis(ts) {
+  const n = price(ts);
+  if (n === null || n <= 0) return Date.now();
+  return n < 1e12 ? n * 1000 : n;
+}
+
+function unwrap(json) {
+  return json?.data?.item ?? json?.data ?? json?.item ?? json;
+}
+
+function parseGeTrackerItem(body, id) {
+  const x = unwrap(body);
+  const v = x?.latest ?? x;
+  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice ?? v?.low);
+  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice ?? v?.high);
+  if (bid === null || ask === null) {
+    throw Error('No validated buying/selling quotes returned for item ' + id);
+  }
+  const ts = v?.updated_at ?? v?.last_trade_at ?? v?.observedAt ?? Date.now();
+  return { id, bid, ask, source: 'GE Tracker', observedAt: toMillis(ts) };
+}
+
+async function fetchGeTrackerOne(id) {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 9000);
+  try {
+    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
+      headers: {
+        Accept: 'application/x.getracker.v2.1+json',
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0'
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    return parseGeTrackerItem(await res.json(), id);
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchWikiLatestFallback(missingIds) {
+  if (!missingIds.length) return 0;
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 10000);
+  let filled = 0;
+  try {
+    const res = await fetch('https://prices.runescape.wiki/api/v1/osrs/latest', {
+      headers: {
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0 (osrs-profit-dashboard)'
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('Wiki HTTP ' + res.status);
+    const json = await res.json();
+    const map = json?.data || {};
+    for (const id of missingIds) {
+      const entry = map[String(id)];
+      const bid = price(entry?.low);
+      const ask = price(entry?.high);
+      if (bid !== null && ask !== null) {
+        const ts = Math.max(price(entry?.lowTime) || 0, price(entry?.highTime) || 0) || Date.now();
+        items.set(id, { id, bid, ask, source: 'OSRS Wiki', observedAt: toMillis(ts) });
+        filled++;
+      }
+    }
+    return filled;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function getItemHistory(id) {
+  const cached = historyCache.get(id);
+  if (cached && Date.now() - cached.fetchedAt < 10 * 60 * 1000) {
+    return cached.points;
+  }
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 9000);
+  try {
+    const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
+      headers: { 'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0 (osrs-profit-dashboard)' },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('Wiki timeseries HTTP ' + res.status);
+    const json = await res.json();
+    const rawList = Array.isArray(json?.data) ? json.data.slice(-24) : [];
+    const points = rawList
+      .map((pt) => ({
+        t: toMillis(pt?.timestamp),
+        avgHigh: price(pt?.avgHighPrice),
+        avgLow: price(pt?.avgLowPrice)
+      }))
+      .filter((p) => p.avgHigh !== null || p.avgLow !== null);
+    historyCache.set(id, { fetchedAt: Date.now(), points });
+    return points;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function update() {
+  if (refreshing) return;
+  refreshing = true;
+  completedCount = 0;
+  lastAttempt = Date.now();
+  let success = 0;
+  const failed = [];
+  const errors = [];
+
+  try {
+    for (const id of ids) {
+      try {
+        items.set(id, await fetchGeTrackerOne(id));
+        success++;
+      } catch (e) {
+        failed.push(id);
+        errors.push(id + ': ' + e.message);
+      }
+      completedCount++;
+      await new Promise((resolve) => setTimeout(resolve, 90));
+    }
+
+    if (failed.length) {
+      try {
+        const wikiFilled = await fetchWikiLatestFallback(failed);
+        success += wikiFilled;
+        lastFailedIds = failed.filter((id) => !items.has(id));
+      } catch (wikiErr) {
+        lastFailedIds = failed;
+        errors.push('Wiki fallback: ' + wikiErr.message);
+      }
+    } else {
+      lastFailedIds = [];
+    }
+
+    if (success > 0 || items.size > 0) lastSuccess = Date.now();
+    lastError = lastFailedIds.length
+      ? `${lastFailedIds.length} item IDs still missing: ${lastFailedIds.slice(0, 6).join(', ')}`
+      : '';
+    console.log(new Date().toISOString(), 'Price update', `${items.size}/${ids.length} cached`, lastError);
+  } catch (err) {
+    lastError = 'Update error: ' + err.message;
+    console.error(new Date().toISOString(), lastError);
+  } finally {
+    refreshing = false;
+  }
+}
+
+function respond(res, code, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(code, {
+    'Content-Type': type,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/ping') {
+      return respond(res, 200, {
+        ok: true,
+        service: 'OSRS Skill Profit Monitor',
+        now: Date.now(),
+        refreshing,
+        lastSuccess
+      });
+    }
+    if (url.pathname === '/api/state') {
+      return respond(res, 200, {
+        provider: 'GE Tracker + Wiki Fallback',
+        lastAttempt,
+        lastSuccess,
+        lastError,
+        refreshing,
+        completedCount,
+        totalItems: ids.length,
+        failedIds: lastFailedIds,
+        natureRuneId: NATURE_RUNE_ID,
+        intervalSeconds: 900,
+        items: Object.fromEntries(items),
+        recipes
+      });
+    }
+    const histMatch = url.pathname.match(/^\/api\/history\/(\d+)$/);
+    if (histMatch) {
+      const id = Number(histMatch[1]);
+      try {
+        const points = await getItemHistory(id);
+        return respond(res, 200, { id, points });
+      } catch (e) {
+        return respond(res, 502, { error: e.message, points: [] });
+      }
+    }
+    if (url.pathname === '/api/refresh' && req.method === 'POST') {
+      if (refreshing) {
+        return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
+      }
+      await update();
+      return respond(res, 200, {
+        message: 'Refresh completed.',
+        refreshing: false,
+        lastSuccess,
+        lastError
+      });
+    }
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const htmlPath = path.join(__dirname, 'index.html');
+      if (!fs.existsSync(htmlPath)) {
+        return respond(res, 500, { error: 'index.html not found next to server.js' });
+      }
+      return respond(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8');
+    }
+    return respond(res, 404, { error: 'Not found' });
+  } catch (err) {
+    return respond(res, 500, { error: err.message });
+  }
+});
+
+server.on('error', (err) => {
+  console.error(new Date().toISOString(), 'Server error:', err.message);
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Dashboard: http://localhost:${PORT}`);
+  void update();
+  setInterval(() => { void update(); }, INTERVAL);
+});
