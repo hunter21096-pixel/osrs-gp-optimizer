@@ -75,4 +75,146 @@ const recipes = [
   // Fletching: Stringing longbows
   { skill: 'Fletching', name: 'Maple longbow (strung)', lvl: 50, xp: 58.2, out: 851, outQty: 1, highAlch: 384, buyLimit: 18000, ingredients: [[64, 1], [1777, 1]] },
   { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
-  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1
+  { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1777, 1]] },
+
+  // Cooking: Raw -> Cooked (assumes no burn; use rate input for personal pace)
+  { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]] },
+  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]] },
+  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[371, 1]] }
+];
+
+const ids = [...new Set([
+  NATURE_RUNE_ID,
+  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
+])];
+let lastAttempt = null, lastSuccess = null, lastError = '', refreshing = false, completedCount = 0;
+
+const price = (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0
+    ? v
+    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
+    ? Number(v)
+    : null;
+
+function unwrap(json) {
+  return json?.data?.item ?? json?.data ?? json?.item ?? json;
+}
+
+function parseItem(body, id) {
+  const x = unwrap(body);
+  const v = x?.latest ?? x;
+  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice);
+  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice);
+  if (bid === null || ask === null) {
+    throw Error('No validated buying/selling quotes returned for item ' + id);
+  }
+  return { id, bid, ask, source: 'GE Tracker', observedAt: Date.now() };
+}
+
+async function one(id) {
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 11000);
+  try {
+    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
+      headers: {
+        Accept: 'application/x.getracker.v2.1+json',
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/1.0'
+      },
+      signal: controller.signal
+    });
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    return parseItem(await res.json(), id);
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function update() {
+  if (refreshing) return;
+  refreshing = true;
+  completedCount = 0;
+  lastAttempt = Date.now();
+  let success = 0;
+  const errors = [];
+  try {
+    for (const id of ids) {
+      try {
+        items.set(id, await one(id));
+        success++;
+      } catch (e) {
+        errors.push(id + ': ' + e.message);
+      }
+      completedCount++;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    if (success) lastSuccess = Date.now();
+    lastError = errors.length
+      ? `${errors.length} item quotes unavailable. Example: ${errors.slice(0, 3).join('; ')}`
+      : '';
+    console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
+  } finally {
+    refreshing = false;
+  }
+}
+
+function respond(res, code, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(code, {
+    'Content-Type': type,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/ping') {
+    return respond(res, 200, {
+      ok: true,
+      service: 'OSRS Skill Profit Monitor',
+      now: Date.now(),
+      refreshing,
+      lastSuccess
+    });
+  }
+  if (url.pathname === '/api/state') {
+    return respond(res, 200, {
+      provider: 'GE Tracker',
+      lastAttempt,
+      lastSuccess,
+      lastError,
+      refreshing,
+      completedCount,
+      totalItems: ids.length,
+      natureRuneId: NATURE_RUNE_ID,
+      intervalSeconds: 900,
+      items: Object.fromEntries(items),
+      recipes
+    });
+  }
+  if (url.pathname === '/api/refresh' && req.method === 'POST') {
+    if (refreshing) {
+      return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
+    }
+    await update();
+    return respond(res, 200, {
+      message: 'Refresh completed.',
+      refreshing: false,
+      lastSuccess,
+      lastError
+    });
+  }
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    return respond(
+      res,
+      200,
+      fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'),
+      'text/html; charset=utf-8'
+    );
+  }
+  return respond(res, 404, { error: 'Not found' });
+});
+
+server.listen(PORT, '0.0.0.0', () => console.log(`Dashboard: http://localhost:${PORT}`));
+update();
+setInterval(update, INTERVAL);
