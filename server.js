@@ -29,13 +29,13 @@ const recipes = [
   { skill: 'Smithing', name: 'Rune platebody', lvl: 99, xp: 375, out: 1127, outQty: 1, highAlch: 39000, buyLimit: 125, invActions: 5, ingredients: [[2363, 5]], cycle: 3.0 },
 
   // Smithing: Blast Furnace bar smelting
-  { skill: 'Smithing', name: 'Steel bar (Blast Furnace)', lvl: 30, xp: 17.5, out: 2353, outQty: 1, highAlch: 60, buyLimit: 10000, invActions: 27, ingredients: [[440, 1], [453, 1]], cycle: 0.7 },
-  { skill: 'Smithing', name: 'Gold bar (Blast Furnace)', lvl: 40, xp: 56.2, out: 2357, outQty: 1, highAlch: 90, buyLimit: 10000, invActions: 27, ingredients: [[444, 1]], cycle: 0.7 },
-  { skill: 'Smithing', name: 'Mithril bar (Blast Furnace)', lvl: 50, xp: 30, out: 2359, outQty: 1, highAlch: 180, buyLimit: 10000, invActions: 27, ingredients: [[447, 1], [453, 2]], cycle: 0.8 },
-  { skill: 'Smithing', name: 'Adamantite bar (Blast Furnace)', lvl: 70, xp: 37.5, out: 2361, outQty: 1, highAlch: 450, buyLimit: 10000, invActions: 27, ingredients: [[449, 1], [453, 3]], cycle: 0.9 },
-  { skill: 'Smithing', name: 'Runite bar (Blast Furnace)', lvl: 85, xp: 50, out: 2363, outQty: 1, highAlch: 1920, buyLimit: 10000, invActions: 27, ingredients: [[451, 1], [453, 4]], cycle: 1.0 },
+  { skill: 'Smithing', name: 'Steel bar (Blast Furnace)', lvl: 30, xp: 17.5, out: 2353, outQty: 1, highAlch: 60, buyLimit: 10000, invActions: 27, ingredients: [[440, 1], [453, 1]], cycle: 0.7, isBlastFurnace: true },
+  { skill: 'Smithing', name: 'Gold bar (Blast Furnace)', lvl: 40, xp: 56.2, out: 2357, outQty: 1, highAlch: 90, buyLimit: 10000, invActions: 27, ingredients: [[444, 1]], cycle: 0.7, isBlastFurnace: true },
+  { skill: 'Smithing', name: 'Mithril bar (Blast Furnace)', lvl: 50, xp: 30, out: 2359, outQty: 1, highAlch: 180, buyLimit: 10000, invActions: 27, ingredients: [[447, 1], [453, 2]], cycle: 0.8, isBlastFurnace: true },
+  { skill: 'Smithing', name: 'Adamantite bar (Blast Furnace)', lvl: 70, xp: 37.5, out: 2361, outQty: 1, highAlch: 450, buyLimit: 10000, invActions: 27, ingredients: [[449, 1], [453, 3]], cycle: 0.9, isBlastFurnace: true },
+  { skill: 'Smithing', name: 'Runite bar (Blast Furnace)', lvl: 85, xp: 50, out: 2363, outQty: 1, highAlch: 1920, buyLimit: 10000, invActions: 27, ingredients: [[451, 1], [453, 4]], cycle: 1.0, isBlastFurnace: true },
 
-  // Herblore: Unfinished potions (clean herb + vial of water => (unf) potion, 0 XP)
+  // Herblore: Unfinished potions (0 XP)
   { skill: 'Herblore', name: 'Ranarr potion (unf)', lvl: 30, xp: 0, out: 99, outQty: 1, buyLimit: 10000, ingredients: [[257, 1], [227, 1]] },
   { skill: 'Herblore', name: 'Toadflax potion (unf)', lvl: 34, xp: 0, out: 3002, outQty: 1, buyLimit: 10000, ingredients: [[2998, 1], [227, 1]] },
   { skill: 'Herblore', name: 'Irit potion (unf)', lvl: 45, xp: 0, out: 101, outQty: 1, buyLimit: 10000, ingredients: [[259, 1], [227, 1]] },
@@ -47,23 +47,23 @@ const recipes = [
   { skill: 'Herblore', name: 'Dwarf weed potion (unf)', lvl: 72, xp: 0, out: 109, outQty: 1, buyLimit: 10000, ingredients: [[267, 1], [227, 1]] },
   { skill: 'Herblore', name: 'Torstol potion (unf)', lvl: 78, xp: 0, out: 111, outQty: 1, buyLimit: 10000, ingredients: [[269, 1], [227, 1]] },
 
-  // Herblore: Finished potions (unfinished potion + secondary => (3)-dose potion; eligible for chemistry bonus)
-  { skill: 'Herblore', name: 'Attack potion (3)', lvl: 3, xp: 25, out: 121, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[91, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Strength potion (3)', lvl: 12, xp: 50, out: 115, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[95, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Restore potion (3)', lvl: 22, xp: 62.5, out: 127, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[97, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, xp: 87.5, out: 139, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[99, 1], [231, 1]] },
-  { skill: 'Herblore', name: 'Super attack (3)', lvl: 45, xp: 100, out: 145, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[101, 1], [221, 1]] },
-  { skill: 'Herblore', name: 'Super energy (3)', lvl: 52, xp: 117.5, out: 3018, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[103, 1], [2970, 1]] },
-  { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[105, 1], [225, 1]] },
-  { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3004, 1], [223, 1]] },
-  { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[107, 1], [239, 1]] },
-  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [241, 1]] },
-  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[109, 1], [245, 1]] },
-  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [3138, 1]] },
-  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
-  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
+  // Herblore: Finished (3)-dose potions (eligible for chemistry bonus & dose scaling)
+  { skill: 'Herblore', name: 'Attack potion (3)', lvl: 3, xp: 25, out: 121, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[91, 1], [221, 1]] },
+  { skill: 'Herblore', name: 'Strength potion (3)', lvl: 12, xp: 50, out: 115, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[95, 1], [225, 1]] },
+  { skill: 'Herblore', name: 'Restore potion (3)', lvl: 22, xp: 62.5, out: 127, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[97, 1], [223, 1]] },
+  { skill: 'Herblore', name: 'Prayer potion (3)', lvl: 38, xp: 87.5, out: 139, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[99, 1], [231, 1]] },
+  { skill: 'Herblore', name: 'Super attack (3)', lvl: 45, xp: 100, out: 145, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[101, 1], [221, 1]] },
+  { skill: 'Herblore', name: 'Super energy (3)', lvl: 52, xp: 117.5, out: 3018, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[103, 1], [2970, 1]] },
+  { skill: 'Herblore', name: 'Super strength (3)', lvl: 55, xp: 125, out: 157, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[105, 1], [225, 1]] },
+  { skill: 'Herblore', name: 'Super restore (3)', lvl: 63, xp: 142.5, out: 3026, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3004, 1], [223, 1]] },
+  { skill: 'Herblore', name: 'Super defence (3)', lvl: 66, xp: 150, out: 163, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[107, 1], [239, 1]] },
+  { skill: 'Herblore', name: 'Antifire potion (3)', lvl: 69, xp: 157.5, out: 2454, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [241, 1]] },
+  { skill: 'Herblore', name: 'Ranging potion (3)', lvl: 72, xp: 162.5, out: 169, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[109, 1], [245, 1]] },
+  { skill: 'Herblore', name: 'Magic potion (3)', lvl: 76, xp: 172.5, out: 3042, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[2483, 1], [3138, 1]] },
+  { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, doses: 3, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
+  { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, doses: 4, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
 
-  // Crafting: Battlestaves & Dragonhide bodies (verified raw dragonhide IDs: 1751 Blue, 1749 Red, 1747 Black; Thread ID: 1734)
+  // Crafting: Battlestaves & Dragonhide bodies
   { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
   { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
   { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
@@ -77,17 +77,23 @@ const recipes = [
   { skill: 'Fletching', name: 'Yew longbow (strung)', lvl: 65, xp: 75, out: 855, outQty: 1, highAlch: 768, buyLimit: 18000, ingredients: [[66, 1], [1777, 1]] },
   { skill: 'Fletching', name: 'Magic longbow (strung)', lvl: 80, xp: 91.5, out: 859, outQty: 1, highAlch: 1536, buyLimit: 18000, ingredients: [[70, 1], [1777, 1]] },
 
-  // Cooking: Raw -> Cooked (assumes no burn; use rate input for personal pace)
-  { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]] },
-  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]] },
-  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[371, 1]] }
+  // Cooking: Raw -> Cooked (base burn rate modeled below level 99 / without gauntlets)
+  { skill: 'Cooking', name: 'Cooked karambwan', lvl: 30, xp: 190, out: 3144, outQty: 1, highAlch: 150, buyLimit: 10000, ingredients: [[3142, 1]], isCookable: true, baseBurnLvl: 75 },
+  { skill: 'Cooking', name: 'Lobster', lvl: 40, xp: 120, out: 379, outQty: 1, highAlch: 120, buyLimit: 13000, ingredients: [[377, 1]], isCookable: true, baseBurnLvl: 74, gauntletsStopLvl: 64 },
+  { skill: 'Cooking', name: 'Swordfish', lvl: 45, xp: 140, out: 373, outQty: 1, highAlch: 240, buyLimit: 13000, ingredients: [[371, 1]], isCookable: true, baseBurnLvl: 86, gauntletsStopLvl: 81 }
 ];
 
 const ids = [...new Set([
   NATURE_RUNE_ID,
   ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])])
 ])];
-let lastAttempt = null, lastSuccess = null, lastError = '', refreshing = false, completedCount = 0;
+
+let lastAttempt = null;
+let lastSuccess = null;
+let lastError = '';
+let refreshing = false;
+let completedCount = 0;
+let lastFailedIds = [];
 
 const price = (v) =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0
@@ -135,21 +141,45 @@ async function update() {
   completedCount = 0;
   lastAttempt = Date.now();
   let success = 0;
+  const failed = [];
   const errors = [];
+
   try {
     for (const id of ids) {
       try {
         items.set(id, await one(id));
         success++;
       } catch (e) {
+        failed.push(id);
         errors.push(id + ': ' + e.message);
       }
       completedCount++;
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
+
+    // Retry failed IDs once after a short backoff to reduce transient timeouts/throttling.
+    if (failed.length) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      const stillFailed = [];
+      errors.length = 0;
+      for (const id of failed) {
+        try {
+          items.set(id, await one(id));
+          success++;
+        } catch (e) {
+          stillFailed.push(id);
+          errors.push(id + ': ' + e.message);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      lastFailedIds = stillFailed;
+    } else {
+      lastFailedIds = [];
+    }
+
     if (success) lastSuccess = Date.now();
     lastError = errors.length
-      ? `${errors.length} item quotes unavailable. Example: ${errors.slice(0, 3).join('; ')}`
+      ? `${errors.length} item quotes unavailable after retry. Example: ${errors.slice(0, 3).join('; ')}`
       : '';
     console.log(new Date().toISOString(), 'GE Tracker update', success + '/' + ids.length, lastError);
   } finally {
@@ -186,6 +216,7 @@ const server = http.createServer(async (req, res) => {
       refreshing,
       completedCount,
       totalItems: ids.length,
+      failedIds: lastFailedIds,
       natureRuneId: NATURE_RUNE_ID,
       intervalSeconds: 900,
       items: Object.fromEntries(items),
