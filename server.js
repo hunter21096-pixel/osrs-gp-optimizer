@@ -38,13 +38,20 @@
   const quoteAgeMinutes = (obs) => Math.max(0, Math.round((Date.now() - (obs || Date.now())) / 60000));
   const spreadPct = (q) => (q && q.ask > 0 ? Math.max(0, ((q.ask - q.bid) / q.ask) * 100) : 0);
 
-  const normalizeTier = (t) => String(t || '').trim().toLowerCase();
+  const normalizeText = (s) => String(s || '').trim().toLowerCase().replace(/colloseum/g, 'colosseum');
   const matchesTier = (methodTier, selectedTier) => {
-    const sel = normalizeTier(selectedTier);
-    const cur = normalizeTier(methodTier);
+    const sel = normalizeText(selectedTier);
+    const cur = normalizeText(methodTier);
     if (!sel || sel === 'all') return true;
     if (sel === 'raids & fortis colosseum' || sel === 'raids') {
-      return cur === 'raids' || cur === 'raids & fortis colosseum' || cur === 'fortis colosseum';
+      return (
+        cur === 'raids' ||
+        cur === 'raid' ||
+        cur === 'raids & fortis colosseum' ||
+        cur === 'fortis colosseum' ||
+        cur === 'colosseum' ||
+        cur.startsWith('raids')
+      );
     }
     return cur === sel;
   };
@@ -1096,7 +1103,7 @@
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
   const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v44';
+  const SESSION_KEY = 'osrs_gp_session_v45';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1596,7 +1603,7 @@
     const maxUniquePct = numVal('pvm-max-unique', 0, 100, 100);
     const includeUniques = boolVal('pvm-include-uniques', true);
     const favOnly = boolVal('pvm-favonly', false);
-    const query = strVal('pvm-search', '').trim().toLowerCase();
+    const query = normalizeText(strVal('pvm-search', ''));
 
     const computed = list.map((p) => {
       const kph = customKph > 0 ? customKph : (p.defaultKph * kphMult);
@@ -1633,8 +1640,8 @@
       const adjustedFlat = Math.max(0, adjustedGross - liveLootKill);
       const netKill = adjustedGross - supplyKill;
       const netGph = netKill * kph;
-      const gearText = Object.values(p.gear || {}).join(' ').toLowerCase();
-      const guideText = Object.values(p.strategyGuide || {}).join(' ').toLowerCase();
+      const gearText = normalizeText(Object.values(p.gear || {}).join(' '));
+      const guideText = normalizeText(Object.values(p.strategyGuide || {}).join(' '));
 
       return {
         ...p,
@@ -1653,14 +1660,16 @@
       };
     });
 
+    const tierMatchesCount = computed.filter((r) => matchesTier(r.tier, tierFilter)).length;
+
     const rows = computed
       .filter((r) => {
         if (!matchesTier(r.tier, tierFilter)) return false;
         if (favOnly && !r.isFav) return false;
         if ((r.uniqueSharePct || 0) > maxUniquePct) return false;
         if (query) {
-          const matchName = r.name.toLowerCase().includes(query);
-          const matchReq = r.combatReq.toLowerCase().includes(query);
+          const matchName = normalizeText(r.name).includes(query);
+          const matchReq = normalizeText(r.combatReq).includes(query);
           const matchGear = r.gearText.includes(query);
           const matchGuide = r.guideText.includes(query);
           if (!matchName && !matchReq && !matchGear && !matchGuide) return false;
@@ -1753,7 +1762,7 @@
       const tr = document.createElement('tr');
       const td = document.createElement('td');
       td.colSpan = 9;
-      td.textContent = 'No PvM encounters match current filters.';
+      td.textContent = `No PvM encounters match current filters (${tierMatchesCount} in tier before search/unique%/favorites filters).`;
       tr.append(td);
       tbody.append(tr);
     }
