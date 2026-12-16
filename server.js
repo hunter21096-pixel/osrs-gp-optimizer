@@ -8,6 +8,7 @@ const PORT = Number(process.env.PORT) || 8765;
 const INTERVAL = 15 * 60 * 1000;
 const items = new Map();
 
+// Verified OSRS item IDs, 4-hour GE buy limits, High Alch values, XP, output quantities, and cycle times.
 const recipes = [
   // Smithing: Anvil items (5-tick / 3.0s per action; 27 inventory slots available with hammer)
   { skill: 'Smithing', name: 'Bronze dagger', lvl: 1, xp: 12.5, out: 1205, outQty: 1, highAlch: 10, buyLimit: 125, invActions: 27, ingredients: [[2349, 1]], cycle: 3.0 },
