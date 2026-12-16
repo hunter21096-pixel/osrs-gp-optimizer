@@ -63,11 +63,14 @@ const recipes = [
   { skill: 'Herblore', name: 'Saradomin brew (3)', lvl: 81, xp: 180, out: 6687, outQty: 1, buyLimit: 10000, chemistryEligible: true, ingredients: [[3002, 1], [6693, 1]] },
   { skill: 'Herblore', name: 'Super combat potion (4)', lvl: 90, xp: 150, out: 12695, outQty: 1, buyLimit: 2000, chemistryEligible: false, ingredients: [[269, 1], [2436, 1], [2440, 1], [2442, 1]] },
 
-  // Crafting: Battlestaves
+  // Crafting: Battlestaves & Dragonhide bodies
   { skill: 'Crafting', name: 'Water battlestaff', lvl: 54, xp: 100, out: 1395, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [571, 1]] },
   { skill: 'Crafting', name: 'Earth battlestaff', lvl: 58, xp: 112.5, out: 1399, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [575, 1]] },
   { skill: 'Crafting', name: 'Fire battlestaff', lvl: 62, xp: 125, out: 1393, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [569, 1]] },
   { skill: 'Crafting', name: 'Air battlestaff', lvl: 66, xp: 137.5, out: 1397, outQty: 1, highAlch: 9300, buyLimit: 11000, ingredients: [[1391, 1], [573, 1]] },
+  { skill: 'Crafting', name: 'Blue d\'hide body', lvl: 71, xp: 210, out: 2499, outQty: 1, highAlch: 5616, buyLimit: 11000, ingredients: [[2501, 3], [1753, 1]] },
+  { skill: 'Crafting', name: 'Red d\'hide body', lvl: 77, xp: 234, out: 2501, outQty: 1, highAlch: 6708, buyLimit: 11000, ingredients: [[2503, 3], [1753, 1]] },
+  { skill: 'Crafting', name: 'Black d\'hide body', lvl: 84, xp: 258, out: 2503, outQty: 1, highAlch: 8088, buyLimit: 11000, ingredients: [[2505, 3], [1753, 1]] },
 
   // Fletching: Stringing longbows
   { skill: 'Fletching', name: 'Maple longbow (strung)', lvl: 50, xp: 58.2, out: 851, outQty: 1, highAlch: 384, buyLimit: 18000, ingredients: [[64, 1], [1777, 1]] },
@@ -194,24 +197,4 @@ const server = http.createServer(async (req, res) => {
       return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
     }
     await update();
-    return respond(res, 200, {
-      message: 'Refresh completed.',
-      refreshing: false,
-      lastSuccess,
-      lastError
-    });
-  }
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    return respond(
-      res,
-      200,
-      fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'),
-      'text/html; charset=utf-8'
-    );
-  }
-  return respond(res, 404, { error: 'Not found' });
-});
-
-server.listen(PORT, '0.0.0.0', () => console.log(`Dashboard: http://localhost:${PORT}`));
-update();
-setInterval(update, INTERVAL);
+    return respond(res
