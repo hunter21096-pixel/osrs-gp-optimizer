@@ -702,7 +702,7 @@ async function fetchGeTrackerOne(id) {
     const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
       headers: {
         Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4'
       },
       signal: controller.signal
     });
@@ -716,7 +716,7 @@ async function fetchGeTrackerOne(id) {
 async function fetchWikiLatestAnd24h(targetIds) {
   const headers = {
     Accept: 'application/json',
-    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3 (osrs-profit-dashboard)'
+    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4 (osrs-profit-dashboard)'
   };
   const c1 = new AbortController();
   const c2 = new AbortController();
@@ -774,7 +774,7 @@ async function getItemHistory(id) {
     const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3 (osrs-profit-dashboard)'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.4 (osrs-profit-dashboard)'
       },
       signal: controller.signal
     });
