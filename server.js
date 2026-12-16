@@ -63,15 +63,15 @@ const pvmMethods = [
       helm: 'Helm of neitiznot / Serpentine',
       body: 'Bandos chestplate / Torva',
       legs: 'Bandos tassets / Torva',
-      neck: 'Amulet of torture',
+      neck: 'Salve amulet (ei) / Torture',
       boots: 'Primordial boots',
-      special: 'Salve amulet (ei) + Void/Melee swap'
+      special: 'BGS / DWH spec swap + Crumble Undead'
     },
     notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
     strategyGuide: {
-      gearPlan: 'Prioritize Salve amulet (ei) over Torture (it stacks on undead), Dragon hunter lance, and highest melee defence/accuracy gear. Bring BGS or DWH if your DPS feels slow.',
-      fightFlow: 'Camp Protect from Magic + Piety. Move continuously during acid phase (walk, don\'t run, so you don\'t skip tiles), Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.',
-      tripSetup: 'Bring extended super antifire, combat potion, prayer/restore potions, high healing food + combo eat, and bank/POH teleport (Lunar Isle bank or house portal) for fast multi-kill trips.'
+      gearPlan: 'Equip Salve amulet (ei) over Amulet of torture for undead damage/accuracy stacking, pair DHL with Dragon defender/Avernic, and bring a BGS or DWH spec swap if you want faster kills.',
+      fightFlow: 'Camp Protect from Magic + Piety. Walk (don\'t run) during acid phase to avoid skipping tiles, Crumble Undead the spawning zombie immediately, and step back two tiles on dragonfire bomb.',
+      tripSetup: 'Bring extended super antifire, super combat potion, prayer/restore potions, high-healing food + combo eat, and Lunar Isle/POH bank teleports for quick multi-kill trips.'
     },
     loot: [
       { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
@@ -101,18 +101,50 @@ const pvmMethods = [
     },
     notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
     strategyGuide: {
-      gearPlan: 'Salve amulet (ei) is mandatory; pair Dragon hunter crossbow with an anti-dragonfire shield or ward. Elite Void boosts accuracy/damage, while Karil/Masori trades some bonus for higher ranged defence.',
+      gearPlan: 'Salve amulet (ei) is mandatory; pair DHCB with an anti-dragonfire shield or Dragonfire ward. Elite Void maximizes damage/accuracy, while Karil/Masori trades some bonus for higher ranged defence.',
       fightFlow: 'Camp Protect from Magic + Rigour. Swap from Ruby dragon bolts (e) to Diamond dragon bolts (e) once Vorkath drops below ~35% HP, and clear the spawn with Crumble Undead before walking acid.',
-      tripSetup: 'Pack extended super antifire, ranging potion, prayer/restore potions, and combo food. Leave room for superior dragon bones, hides, and alch drops.'
+      tripSetup: 'Pack extended super antifire, ranging potion, prayer/restore potions, and combo food. Leave open slots for superior dragon bones, hides, and alch drops.'
     },
     loot: [
       { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
-      { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
+      { id: 21944, qty: 3.5, rate: '~1/18', category: 'Regular' },
+      { id: 21946, qty: 3.5, rate: '~1/18', category: 'Regular' },
       { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
       { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
     ],
     flatGpPerKill: 26000,
     supplies: [[2444, 0.15], [3024, 0.3], [391, 1.8], [21944, 3], [21946, 3], [11951, 0.08]]
+  },
+  {
+    name: 'Tormented Demons (Greater Demons)',
+    tier: 'Endgame',
+    combatReq: '100+ Combat · While Guthix Sleeps',
+    defaultKph: 36,
+    uniqueSharePct: 56,
+    wikiSlug: 'Money_making_guide/Killing_Tormented_Demons',
+    gear: {
+      weapon: 'Emberlight / Purging staff + Bowfa/Blowpipe',
+      shield: 'Dragon defender / Buckler',
+      helm: 'Slayer helmet (i) / Masori',
+      body: 'Bandos / Masori top',
+      legs: 'Bandos / Masori chaps',
+      neck: 'Torture / Anguish',
+      boots: 'Primordial / Pegasian',
+      special: 'DWH / BGS / Arclight or Emberlight spec'
+    },
+    notes: 'Tormented synapse & Burning claws carry huge EV alongside regular drops.',
+    strategyGuide: {
+      gearPlan: 'Emberlight (or Arclight) + Bowfa/Blowpipe/ranged swap covers overhead swaps cleanly; DWH or BGS helps shred defence when opening.',
+      fightFlow: 'Watch overhead prayers and switch styles when their prayer flips; dodge fire/lava attacks and keep overheads matched to incoming attacks.',
+      tripSetup: 'Bring combat/ranging boosts, prayer/restore potions, combo food, and high-alch/teleport runes.'
+    },
+    loot: [
+      { id: 565, qty: 90, rate: '~1/12', category: 'Regular' },
+      { id: 560, qty: 85, rate: '~1/12', category: 'Regular' },
+      { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' }
+    ],
+    flatGpPerKill: 85000,
+    supplies: [[12695, 0.08], [2444, 0.08], [2434, 0.3], [391, 1.2]]
   },
   {
     name: 'Alchemical Hydra (95 Slayer)',
@@ -122,20 +154,20 @@ const pvmMethods = [
     uniqueSharePct: 38,
     wikiSlug: 'Money_making_guide/Killing_the_Alchemical_Hydra',
     gear: {
-      weapon: 'Dragon hunter crossbow / Bowfa',
+      weapon: 'Bowfa / DHCB / Twisted bow',
       shield: 'Buckler / Dragonfire ward',
       helm: 'Slayer helmet (i)',
-      body: 'Karil / Armadyl / Masori',
-      legs: 'Karil / Armadyl / Masori',
+      body: 'Crystal / Karil / Masori',
+      legs: 'Crystal / Karil / Masori',
       neck: 'Necklace of anguish',
       boots: 'Pegasian boots',
       special: 'Blowpipe / Dragon claws spec'
     },
     notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
     strategyGuide: {
-      gearPlan: 'Slayer helmet (i) is required (on-task only). Build around your strongest ranged weapon—DHCB, Bow of faerdhinen, or Twisted bow—with high prayer bonus so you can camp offensive prayers.',
-      fightFlow: 'Count attacks in threes: every 3rd attack is either Ranged or Magic (swap overhead when the style changes). Lure Hydra onto the matching elemental vent during flame phase to drop defence, and pull out of lightning.',
-      tripSetup: 'Bring prayer potions/restores, ranging boosts, blowpipe/spec weapon for quick kills or healing, and high-alch runes or rune pouch to save inventory slots.'
+      gearPlan: 'Slayer helmet (i) is required (on-task only). Build around Bowfa, DHCB, or Twisted bow with high prayer bonus so you can keep offensive prayers active.',
+      fightFlow: 'Count attacks in threes: every 3rd attack is either Ranged or Magic (swap overhead on the style change). Lure onto the matching elemental vent during flame phase and step out of lightning.',
+      tripSetup: 'Bring prayer potions/restores, ranging boosts, blowpipe/spec weapon, and high-alch runes or rune pouch to save inventory slots.'
     },
     loot: [
       { id: 22786, qty: 2, rate: '100%', category: 'Regular' },
@@ -154,20 +186,20 @@ const pvmMethods = [
     uniqueSharePct: 48,
     wikiSlug: 'Money_making_guide/Killing_the_Phantom_Muspah',
     gear: {
-      weapon: 'Bow of faerdhinen / Tbow',
+      weapon: 'Bowfa / Twisted bow + Ancient sceptre',
       shield: 'Crystal / Book of dead',
       helm: 'Crystal helm / Masori',
       body: 'Crystal body / Masori',
       legs: 'Crystal legs / Masori',
       neck: 'Necklace of anguish',
       boots: 'Pegasian boots',
-      special: 'Ancient sceptre / Shadow swap'
+      special: 'BGS / Shadow / Ice barrage swap'
     },
     notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
     strategyGuide: {
-      gearPlan: 'Bring a Ranged + Magic hybrid setup (or step-back Ranged-only if less comfortable swapping). An Ancient sceptre or Ice/Smoke spell helps handle melee/freeze timing cleanly.',
-      fightFlow: 'Pray Ranged during ranged phase; switch to Protect from Melee when it switches to melee/soul split or step back with kite tiles. Avoid spikes, clear teleport portals quickly, and freeze/smite during prayer shield.',
-      tripSetup: 'Pack prayer/restore potions, ranging boost, a few backup food/combo bites, and teleport out/return gear if you aren\'t using a multi-kill setup.'
+      gearPlan: 'Bring Bowfa or Twisted bow with a compact Magic switch (Ancient sceptre/staff) for freezing/smite; optional BGS if opening on melee/spec.',
+      fightFlow: 'Pray Ranged during ranged phase; swap to Protect from Melee on melee phase or step-back kite, dodge spikes, clear teleport portals, and freeze during prayer shield.',
+      tripSetup: 'Pack prayer/restore potions, ranging boost, combo food, and quick bank/POH teleports.'
     },
     loot: [
       { id: 27616, qty: 1050, rate: '100%', category: 'Regular' },
@@ -178,27 +210,151 @@ const pvmMethods = [
     supplies: [[2444, 0.16], [3024, 0.4], [391, 1.6]]
   },
   {
-    name: 'Zulrah (Twisted Bow / Max Mage-Range)',
+    name: 'Vardorvis (DT2 Boss)',
+    tier: 'Endgame',
+    combatReq: '110+ Combat · Desert Treasure II',
+    defaultKph: 26,
+    uniqueSharePct: 58,
+    wikiSlug: 'Money_making_guide/Killing_Vardorvis',
+    gear: {
+      weapon: 'Emberlight / Soulreaper axe / Fang',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Bandos / Torva / Virtus',
+      body: 'Bandos chestplate / Torva',
+      legs: 'Bandos tassets / Torva',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'DWH / BGS / Claws spec'
+    },
+    notes: 'Ultor vestige & Chromium ingots carry major EV alongside solid regular drops.',
+    strategyGuide: {
+      gearPlan: 'High-DPS melee weapon (Emberlight, Soulreaper axe, or Fang) + Torture + BGS/DWH/Claws for burst damage.',
+      fightFlow: 'Watch axe spawns and clear/dodge axes while keeping overhead prayers on Ranged/Melee as signaled; stay mobile in enrage phase.',
+      tripSetup: 'Bring super combat potions, prayer/restore potions, high-healing food/brews, and fast bank/teleport reset.'
+    },
+    loot: [
+      { id: 565, qty: 110, rate: '~1/12', category: 'Regular' },
+      { id: 1615, qty: 0.35, rate: '~1/30', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+    ],
+    flatGpPerKill: 98000,
+    supplies: [[12695, 0.1], [3024, 0.35], [391, 1.4]]
+  },
+  {
+    name: 'Duke Sucellus (DT2 Boss)',
+    tier: 'Endgame',
+    combatReq: '105+ Combat · Desert Treasure II',
+    defaultKph: 28,
+    uniqueSharePct: 54,
+    wikiSlug: 'Money_making_guide/Killing_Duke_Sucellus',
+    gear: {
+      weapon: 'Emberlight / Fang / Scythe',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Bandos / Torva',
+      body: 'Bandos chestplate / Torva',
+      legs: 'Bandos tassets / Torva',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'BGS / DWH spec + Arceuus/Lunar prep'
+    },
+    notes: 'Magus vestige & ingots drive profit with low supply burn per kill.',
+    strategyGuide: {
+      gearPlan: 'Emberlight or Fang with BGS/DWH defense reduction makes kills fast and consistent.',
+      fightFlow: 'Prepare potions/resists during prep phase, keep Protect from Melee active, step away from gas vents, and dodge eye/shockwave attacks.',
+      tripSetup: 'Pack combat boosts, prayer/restore potions, food, and quick bank/POH access.'
+    },
+    loot: [
+      { id: 560, qty: 95, rate: '~1/12', category: 'Regular' },
+      { id: 1615, qty: 0.3, rate: '~1/35', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+    ],
+    flatGpPerKill: 88000,
+    supplies: [[12695, 0.08], [3024, 0.25], [391, 1.0]]
+  },
+  {
+    name: 'The Whisperer (DT2 Boss)',
+    tier: 'Endgame',
+    combatReq: '110+ Combat · Desert Treasure II',
+    defaultKph: 22,
+    uniqueSharePct: 56,
+    wikiSlug: 'Money_making_guide/Killing_The_Whisperer',
+    gear: {
+      weapon: 'Shadow / Sang / Trident + Bowfa',
+      shield: 'Elidinis ward / Tome',
+      helm: 'Ancestral / Virtus',
+      body: 'Ancestral / Virtus top',
+      legs: 'Ancestral / Virtus robe',
+      neck: 'Occult necklace',
+      boots: 'Eternal boots',
+      special: 'Sanity restoration + Shadow/Ranged swap'
+    },
+    notes: 'Bellator vestige & ingots carry high EV with steady rune/essence drops.',
+    strategyGuide: {
+      gearPlan: 'Strongest magic weapon + optional Bowfa/ranged swap for specific phases; keep sanity management clean.',
+      fightFlow: 'Swap between Protect from Magic and Protect from Ranged on attack cues, step into sanity pillars when needed, and avoid tentacles/enrage waves.',
+      tripSetup: 'Bring magic boosts, prayer/restore potions, food/brews, and fast teleport/bank reset.'
+    },
+    loot: [
+      { id: 566, qty: 105, rate: '~1/12', category: 'Regular' },
+      { id: 27616, qty: 650, rate: '100%', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+    ],
+    flatGpPerKill: 92000,
+    supplies: [[2434, 0.35], [391, 1.3]]
+  },
+  {
+    name: 'Nex (God Wars Dungeon)',
+    tier: 'Endgame',
+    combatReq: '115+ Combat · Ancient Prison',
+    defaultKph: 14,
+    uniqueSharePct: 72,
+    wikiSlug: 'Money_making_guide/Killing_Nex',
+    gear: {
+      weapon: 'Zaryte crossbow / Bowfa / Fang',
+      shield: 'Dragon defender / Buckler',
+      helm: 'Masori / Torva',
+      body: 'Masori / Bandos / Torva',
+      legs: 'Masori / Bandos / Torva',
+      neck: 'Anguish / Torture',
+      boots: 'Pegasian / Primordial',
+      special: 'Ruby bolts (e) + Ancient item for KC'
+    },
+    notes: 'Torva pieces & Zaryte vambraces dominate EV; high team/duo/trio variance.',
+    strategyGuide: {
+      gearPlan: 'Wear an Ancient item (Ancient ceremony/d\'hide/etc.) so Ancient spiritual creatures don\'t aggro; bring Ranged (ZCB/Bowfa + Ruby bolts) and Melee switches.',
+      fightFlow: 'Follow phase mechanics (Smoke, Shadow, Blood, Ice, Zaros), clear minions quickly, and watch cough/sacrifice/ice prison callouts.',
+      tripSetup: 'Bring Saradomin brews, super restores, ranging/combat boosts, ruby/diamond bolts, and emergency teleport.'
+    },
+    loot: [
+      { id: 565, qty: 120, rate: '~1/10', category: 'Regular' },
+      { id: 1615, qty: 0.4, rate: '~1/25', category: 'Regular' },
+      { id: 6687, qty: 2.0, rate: '~1/12', category: 'Regular' }
+    ],
+    flatGpPerKill: 135000,
+    supplies: [[6687, 1.6], [3024, 0.9], [2444, 0.15]]
+  },
+  {
+    name: 'Zulrah (Bowfa / Mage-Range)',
     tier: 'Mid-Game',
     combatReq: '95+ Combat · Regicide',
     defaultKph: 30,
     uniqueSharePct: 24,
     wikiSlug: 'Money_making_guide/Killing_Zulrah',
     gear: {
-      weapon: 'Twisted bow / Trident / Shadow',
-      shield: 'Spirit shield / Elidinis ward',
-      helm: 'Serpentine helm / Ancestral',
-      body: 'Masori / Ancestral top',
-      legs: 'Masori / Ancestral robe',
-      neck: 'Anguish / Occult necklace',
-      boots: 'Pegasian / Eternal boots',
-      special: 'Ring of suffering (ri)'
+      weapon: 'Bowfa / Twisted bow + Trident/Sang',
+      shield: 'Crystal / Elidinis ward',
+      helm: 'Crystal / Serpentine',
+      body: 'Crystal / Masori',
+      legs: 'Crystal / Masori',
+      neck: 'Anguish / Occult',
+      boots: 'Pegasian / Eternal',
+      special: 'Ring of suffering (ri) + Recoils'
     },
-    notes: 'Guaranteed Zulrah\'s scales every kill; high supply burn if using Zul-andra teleports.',
+    notes: 'Guaranteed Zulrah\'s scales every kill; steady mid-game GP.',
     strategyGuide: {
-      gearPlan: 'Keep switches compact (weapon, necklace, cape/body/legs as comfortable) so you don\'t lose ticks mid-rotation. Ring of suffering (imbued) with recoils loaded is a huge quality-of-life upgrade.',
-      fightFlow: 'Attack Green (Ranged) with Magic; attack Blue (Magic) with Ranged; attack Red (Melee) by stepping out of melee range and praying Protect from Melee. Use a rotation helper plugin while learning patterns.',
-      tripSetup: 'Bring Zul-andra teleports or fairy ring/POH access, anti-venom/antipoison (or Serp helm), prayer potions, and food.'
+      gearPlan: 'Bowfa + Crystal armor reduces gear-switch clutter while keeping strong ranged DPS; Ring of suffering (i) with recoils handles snakelings cleanly.',
+      fightFlow: 'Mage Green phase, Range Blue phase, step out of melee range and pray Melee on Red phase. Use a rotation helper while learning phases.',
+      tripSetup: 'Bring Zul-andra teleports or POH/fairy ring, anti-venom+/antipoison, prayer potions, and food.'
     },
     loot: [
       { id: 12934, qty: 210, rate: '100%', category: 'Regular' },
@@ -226,11 +382,11 @@ const pvmMethods = [
       boots: 'None required',
       special: 'Rigour + Piety + Mystic Might'
     },
-    notes: 'Zero supply cost; ~2.0M/hr in regular rune/gem drops plus Enhanced crystal weapon seed EV.',
+    notes: 'Zero supply cost; regular rune/gem drops plus Enhanced crystal weapon seed EV.',
     strategyGuide: {
-      gearPlan: 'No outside gear enters—focus on gathering shards, herbs, and resources to craft T2 armor (safer while learning) or T1 armor (faster prep) plus two upgraded weapons (T3 bow/halberd/staff).',
-      fightFlow: 'Hunllef swaps attack style every 4 attacks and changes protection prayers mid-fight. Keep moving around tornado paths, hit safe floor tiles, and swap prayers/weapons cleanly when called out.',
-      tripSetup: 'Fill remaining inventory slots with cooked paddlefish before entering the boss room; no outside potions or GP required.'
+      gearPlan: 'Craft T2 armor while learning or T1 armor for faster prep, plus two T3 weapons (Bow + Halberd/Staff).',
+      fightFlow: 'Hunllef switches attack style every 4 attacks and changes prayers mid-fight. Keep moving around tornadoes, hit safe floor tiles, and swap prayers/weapons cleanly.',
+      tripSetup: 'Fill inventory with cooked paddlefish before entering the boss room; zero outside GP or supplies required.'
     },
     loot: [
       { id: 1127, qty: 1.4, rate: '~1/8', category: 'Alch' },
@@ -249,20 +405,20 @@ const pvmMethods = [
     uniqueSharePct: 68,
     wikiSlug: 'Money_making_guide/Killing_demonic_gorillas',
     gear: {
-      weapon: 'Arclight / Fang + Blowpipe/Bowfa',
+      weapon: 'Emberlight / Fang + Bowfa/Blowpipe',
       shield: 'Dragon defender / Buckler',
       helm: 'Slayer helmet (i)',
-      body: 'Bandos + Masori/Karil switch',
-      legs: 'Bandos + Masori/Karil switch',
+      body: 'Bandos + Masori/Crystal switch',
+      legs: 'Bandos + Masori/Crystal switch',
       neck: 'Torture + Anguish switch',
       boots: 'Primordial / Pegasian',
-      special: '3-style prayer & gear swaps'
+      special: 'DWH / BGS / Claws + 3-style prayer swaps'
     },
-    notes: 'High variance: Zenyte shards (1/300) make up ~68% of long-term profit.',
+    notes: 'High variance: Zenyte shards (1/300) drive long-term profit.',
     strategyGuide: {
-      gearPlan: 'Slayer helmet (i) works for both melee and ranged on Black Demon tasks. Keep your melee and ranged switches fast and recognizable so you can react to overhead prayer changes.',
-      fightFlow: 'Gorillas cycle overhead protection prayers after taking ~50 damage and switch attack styles after missing 3 attacks (or hitting). Match your overhead prayer to the style they are currently using.',
-      tripSetup: 'Bring super combat/ranging potions, prayer potions, food, and a teleport to reset or bank.'
+      gearPlan: 'Slayer helmet (i) on Black Demon tasks + Emberlight/Fang and Bowfa/Blowpipe; keep gear switches clean.',
+      fightFlow: 'Gorillas switch overhead prayers after taking ~50 damage and switch attack styles after missing 3 hits (or landing). Match your overhead prayer to their active style.',
+      tripSetup: 'Bring combat/ranging potions, prayer potions, food, and teleport out/bank.'
     },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
@@ -280,20 +436,20 @@ const pvmMethods = [
     uniqueSharePct: 64,
     wikiSlug: 'Money_making_guide/Killing_General_Graardor',
     gear: {
-      weapon: 'Bow of faerdhinen / Fang',
+      weapon: 'Bowfa / Fang',
       shield: 'Crystal shield / Defender',
       helm: 'Crystal helm / Torva',
       body: 'Crystal body / Bandos',
       legs: 'Crystal legs / Bandos',
       neck: 'Necklace of anguish / Torture',
       boots: 'Pegasian / Primordial',
-      special: '6:0 or 7:0 altar-door / Blood barrage'
+      special: 'BGS / DWH + 6:0/7:0 kite or Blood barrage'
     },
-    notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit; minion drops add steady coins.',
+    notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit.',
     strategyGuide: {
-      gearPlan: 'Bring a Zamorak item and a Saradomin item (or Ancient/Bandos protection) so minions don\'t aggro you while clearing killcount. Ranged kite setups (Bowfa/Tbow) extend trips dramatically.',
-      fightFlow: 'Pray Protect from Melee against Graardor; if kiting (6:0 or 7:0), stay on rhythm so Graardor can\'t melee you, then kill the mage minion first once Graardor drops.',
-      tripSetup: 'Pack ranging/combat boosts, prayer/restore potions, food, blood barrage runes or bones-to-peaches tabs for sustain, and an ecu key or GWD teleport.'
+      gearPlan: 'Wear Zamorak + Saradomin protection so minions don\'t aggro during KC; Bowfa kite or melee + BGS/DWH works well.',
+      fightFlow: 'Pray Protect from Melee against Graardor; stay in kite cycle if ranging, and kill the mage minion first once Graardor falls.',
+      tripSetup: 'Pack ranging/combat boosts, prayer/restore potions, food, blood barrage/B2P for sustain, and GWD teleports.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -312,7 +468,7 @@ const pvmMethods = [
     uniqueSharePct: 62,
     wikiSlug: 'Money_making_guide/Killing_Commander_Zilyana',
     gear: {
-      weapon: 'Bow of faerdhinen / Twisted bow',
+      weapon: 'Bowfa / Twisted bow',
       shield: 'Crystal shield / Buckler',
       helm: 'Crystal helm / Masori',
       body: 'Crystal body / Masori',
@@ -321,11 +477,11 @@ const pvmMethods = [
       boots: 'Pegasian boots',
       special: 'Stamina kite-run around room'
     },
-    notes: 'Saradomin hilt & Armadyl crossbow carry unique EV; rune/potion drops keep trips sustained.',
+    notes: 'Saradomin hilt & Armadyl crossbow carry unique EV.',
     strategyGuide: {
-      gearPlan: 'Prioritize ranged accuracy, movement speed, and prayer bonus. A Saradomin item keeps Saradomin spiritual creatures non-aggressive outside the boss room.',
-      fightFlow: 'Keep moving around the perimeter of the room while shooting Zilyana so her melee doesn\'t connect, pray Protect from Magic (or adjust for minions), and clean up remaining bodyguards after each kill.',
-      tripSetup: 'Bring stamina potions (if needed for your pace), ranging potions, prayer/restore potions, food, and GWD access items.'
+      gearPlan: 'Prioritize ranged accuracy, movement speed, and prayer bonus; wear a Saradomin item outside the room.',
+      fightFlow: 'Kite around the room perimeter so Zilyana\'s melee doesn\'t connect, pray Protect from Magic, and clear minions after each kill.',
+      tripSetup: 'Bring stamina potions if needed, ranging potions, prayer/restore potions, food, and GWD items.'
     },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
@@ -344,7 +500,7 @@ const pvmMethods = [
     uniqueSharePct: 66,
     wikiSlug: 'Money_making_guide/Killing_Kree%27arra',
     gear: {
-      weapon: 'Bow of faerdhinen / Twisted bow',
+      weapon: 'Bowfa / Twisted bow',
       shield: 'Twisted buckler / Crystal shield',
       helm: 'Crystal helm / Masori mask',
       body: 'Crystal body / Masori top',
@@ -353,11 +509,11 @@ const pvmMethods = [
       boots: 'Pegasian boots',
       special: 'Chinchompas on minions + Blood barrage'
     },
-    notes: 'Armadyl helmet, chestplate, chainskirt, and hilt make up the bulk of long-term value.',
+    notes: 'Armadyl helmet, chestplate, chainskirt, and hilt carry long-term EV.',
     strategyGuide: {
-      gearPlan: 'Stack high Ranged defence alongside accuracy—Kree\'arra\'s ranged hits hard through weak ranged armour. Black chinchompas are great for clearing minions quickly.',
-      fightFlow: 'Pray Protect from Ranged, keep HP topped above KO thresholds, and use blood barrage on minions between kills if your inventory is getting low on food.',
-      tripSetup: 'Bring ranging potions, prayer/restore potions, high-healing food, optional chinchompas/blood runes, and GWD items.'
+      gearPlan: 'Stack high Ranged defence + accuracy; bring chinchompas/blood barrage if clearing minions for healing.',
+      fightFlow: 'Pray Protect from Ranged, keep HP topped above KO thresholds, and heal on minions between kills if needed.',
+      tripSetup: 'Bring ranging potions, prayer/restore potions, high-healing food, and GWD items.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -376,20 +532,20 @@ const pvmMethods = [
     uniqueSharePct: 58,
     wikiSlug: 'Money_making_guide/Killing_K%27ril_Tsutsaroth',
     gear: {
-      weapon: 'Arclight / Emberlight / Bowfa',
+      weapon: 'Emberlight / Arclight / Bowfa',
       shield: 'Dragon defender / Crystal shield',
       helm: 'Slayer helmet (i) / Crystal helm',
       body: 'Bandos / Crystal body',
       legs: 'Bandos / Crystal legs',
       neck: 'Amulet of torture / Anguish',
       boots: 'Primordial / Pegasian',
-      special: 'Greater demon task + Zamorakian spear/staff'
+      special: 'Greater demon task + Zamorak item'
     },
-    notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit; strong rune/brew drops.',
+    notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit.',
     strategyGuide: {
-      gearPlan: 'Demonbane weapons (Arclight/Emberlight) or a solid ranged setup shine here. Wear Zamorak protection so Zamorak creatures don\'t pile you while getting KC.',
-      fightFlow: 'Pray Protect from Melee and keep HP healthy—K\'ril\'s special attack can drain prayer and hit through prayers if you get caught low.',
-      tripSetup: 'Pack combat/ranging potions, prayer potions, food, and an escape teleport ready in case a bad special combo hits.'
+      gearPlan: 'Emberlight or Arclight shines on demon tasks; wear Zamorak protection for KC.',
+      fightFlow: 'Pray Protect from Melee and keep HP healthy against K\'ril\'s prayer-draining slam.',
+      tripSetup: 'Pack combat/ranging potions, prayer potions, food, and an escape teleport.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -408,20 +564,20 @@ const pvmMethods = [
     uniqueSharePct: 65,
     wikiSlug: 'Money_making_guide/Killing_Cerberus',
     gear: {
-      weapon: 'Arclight / Osmumten\'s fang',
+      weapon: 'Emberlight / Arclight / Fang',
       shield: 'Dragon defender / Avernic',
       helm: 'Slayer helmet (i)',
       body: 'Bandos chestplate',
       legs: 'Bandos tassets',
       neck: 'Amulet of torture',
       boots: 'Primordial boots',
-      special: 'Spectral spirit shield / Ghost prayer cycle'
+      special: 'DWH / BGS + Ghost prayer cycle'
     },
-    notes: 'Primordial, Pegasian, and Eternal crystals (1/512 each) dominate EV; prayer-heavy boss.',
+    notes: 'Primordial, Pegasian, and Eternal crystals dominate EV.',
     strategyGuide: {
-      gearPlan: 'Slayer helmet (i) on Hellhound tasks plus your strongest melee/demonbane gear. Spectral spirit shield cuts ghost prayer drain in half if you own one.',
-      fightFlow: 'Watch for the summon animation at ~200 HP: three ghosts spawn in order (Melee, Ranged, Magic) and attack in sequence—time your overhead prayers to each ghost, then return to Protect from Melee.',
-      tripSetup: 'Bring plenty of prayer/restore potions, super combat potions, food, and a fast teleport/POH pool cycle.'
+      gearPlan: 'Slayer helmet (i) on Hellhound tasks + Emberlight/Arclight/Fang + DWH/BGS.',
+      fightFlow: 'At ~200 HP, three ghosts spawn (Melee, Ranged, Magic) and attack in order—swap overheads for each ghost, then return to Protect from Melee.',
+      tripSetup: 'Bring prayer/restore potions, super combat potions, food, and fast POH/bank cycle.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -440,20 +596,20 @@ const pvmMethods = [
     uniqueSharePct: 60,
     wikiSlug: 'Money_making_guide/Killing_the_Abyssal_Sire',
     gear: {
-      weapon: 'Arclight / Osmumten\'s fang',
+      weapon: 'Emberlight / Arclight / Fang',
       shield: 'Dragon defender / Avernic',
       helm: 'Slayer helmet (i)',
       body: 'Bandos chestplate',
       legs: 'Bandos tassets',
       neck: 'Amulet of torture',
       boots: 'Primordial boots',
-      special: 'Shadow barrage on vents + PoH pool'
+      special: 'DWH / BGS + Shadow barrage on vents'
     },
-    notes: 'Unsired drops (Abyssal bludgeon, dagger) carry high EV alongside solid rune & herb drops.',
+    notes: 'Unsired drops carry high EV alongside solid rune & herb drops.',
     strategyGuide: {
-      gearPlan: 'Slayer helmet (i) on Abyssal Demon tasks, strong melee/demonbane weapon, and runes for Shadow barrage/burst to stun the respiratory systems quickly.',
-      fightFlow: 'Stun Sire, clear the 4 respiratory systems, pray Protect from Melee in the main fight, dodge miasma pools, and step back from the final explosion.',
-      tripSetup: 'Bring super combat potions, prayer potions, food, barrage runes, and a quick bank/house reset loop.'
+      gearPlan: 'Slayer helmet (i) on Abyssal Demon tasks + Emberlight/Fang + Shadow barrage/burst for vents.',
+      fightFlow: 'Stun Sire, clear the 4 respiratory systems, pray Protect from Melee, dodge miasma, and step back from final explosion.',
+      tripSetup: 'Bring super combat potions, prayer potions, food, barrage runes, and quick reset.'
     },
     loot: [
       { id: 565, qty: 75, rate: '~1/14', category: 'Regular' },
@@ -471,20 +627,20 @@ const pvmMethods = [
     uniqueSharePct: 30,
     wikiSlug: 'Money_making_guide/Killing_the_Kalphite_Queen',
     gear: {
-      weapon: 'Osmumten\'s fang / Blowpipe',
+      weapon: 'Fang / BGS + Bowfa/Blowpipe',
       shield: 'Dragon defender / Buckler',
       helm: 'Verac / Serpentine / Masori',
       body: 'Bandos / Masori top',
       legs: 'Bandos / Masori chaps',
       neck: 'Torture / Anguish',
       boots: 'Primordial / Pegasian',
-      special: 'Two phases (Melee / Ranged-Magic)'
+      special: 'DWH / BGS for Phase 1 defense'
     },
-    notes: 'Steady rune/potion/grape drops; Kalphite princess & Dragon chainbody add occasional spikes.',
+    notes: 'Steady rune/potion/grape drops; Kalphite princess & Dragon chainbody add spikes.',
     strategyGuide: {
-      gearPlan: 'Bring a hybrid melee + ranged setup (Fang or high-accuracy melee for Phase 1, Blowpipe/Bowfa for Phase 2). Desert Hard diary shortcuts make getting there much faster.',
-      fightFlow: 'Phase 1 uses Protect from Magic; Phase 2 uses Protect from Ranged/Melee—swap your combat style to match her overhead prayer and keep your overhead prayer matched to her attack style.',
-      tripSetup: 'Pack combat/ranging boosts, prayer potions, and plenty of food since she hits accurately through prayers.'
+      gearPlan: 'Hybrid melee + ranged setup (Fang/BGS for Phase 1, Bowfa/Blowpipe for Phase 2); Desert Hard diary speeds up access.',
+      fightFlow: 'Phase 1 prays Magic (use melee); Phase 2 prays Ranged/Melee (use ranged)—match overhead prayer to her active attack style.',
+      tripSetup: 'Pack combat/ranging boosts, prayer potions, and food.'
     },
     loot: [
       { id: 565, qty: 45, rate: '~1/16', category: 'Regular' },
@@ -510,13 +666,13 @@ const pvmMethods = [
       legs: 'Dragon / Bandos tassets',
       neck: 'Amulet of fury / Torture',
       boots: 'Dragon / Primordial boots',
-      special: 'Sarachnis cudgel + red spider eggs'
+      special: 'BGS / DWH + Protect Melee/Ranged'
     },
-    notes: 'Great beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
+    notes: 'Beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
     strategyGuide: {
-      gearPlan: 'Crush or solid melee gear works great—Sarachnis is weak to crush, and Dragon defender + whip/cudgel/fang makes for relaxed kills.',
-      fightFlow: 'Pray Protect from Melee when she melees and Protect from Ranged when she fires ranged webs; clear spawned spiderlings if they get annoying.',
-      tripSetup: 'Bring super combat/attack+strength potions, a few prayer potions, and food; quick bank trips via Forthos/bank teleport.'
+      gearPlan: 'Crush or solid melee gear + Dragon defender; BGS/DWH speeds up kills.',
+      fightFlow: 'Pray Protect from Melee when she melees and Protect from Ranged on ranged attacks.',
+      tripSetup: 'Bring combat boosts, a few prayer potions, and food.'
     },
     loot: [
       { id: 223, qty: 35, rate: '~1/10', category: 'Regular' },
@@ -534,20 +690,20 @@ const pvmMethods = [
     uniqueSharePct: 54,
     wikiSlug: 'Money_making_guide/Killing_Dagannoth_Rex',
     gear: {
-      weapon: 'Trident of the seas / Sanguinesti',
+      weapon: 'Trident of the seas / Sang',
       shield: 'Tome of fire / Book of darkness',
       helm: 'Farseer / Ahrim hood',
       body: 'Ahrim robetop / Mystic',
       legs: 'Ahrim robeskirt / Mystic',
       neck: 'Occult necklace',
       boots: 'Infinity / Eternal boots',
-      special: 'Safe-spot spinolyp & Rex on ladder'
+      special: 'Safe-spot Rex on ladder'
     },
-    notes: 'Berserker ring & Warrior ring carry high EV; low supply usage when safe-spotting.',
+    notes: 'Berserker ring & Warrior ring carry high EV with low supply use.',
     strategyGuide: {
-      gearPlan: 'Wear high Magic attack gear plus strong Ranged/Melee defence (like barrows/tank legs or a switch) in case Prime or Supreme gets close while running down the ladder.',
-      fightFlow: 'Drop down the ladder with Protect from Magic/Melee ready, pull only Rex to the safe spot, and mage him down without aggroing Prime or Supreme.',
-      tripSetup: 'Bring charged trident/powered staff, prayer potions, a few food pieces, and teleport/house escape.'
+      gearPlan: 'Magic attack gear + defensive legs/shield if needed for ladder descent.',
+      fightFlow: 'Head down ladder safely, pull only Rex to safe spot, and mage him down without aggroing Prime/Supreme.',
+      tripSetup: 'Bring powered staff, prayer potions, light food, and teleport.'
     },
     loot: [
       { id: 532, qty: 1, rate: '100%', category: 'Regular' },
@@ -565,20 +721,20 @@ const pvmMethods = [
     uniqueSharePct: 32,
     wikiSlug: 'Money_making_guide/Killing_the_King_Black_Dragon',
     gear: {
-      weapon: 'Dragon hunter lance / Zamorakian hasta',
+      weapon: 'DHL / Zamorakian hasta / Bowfa',
       shield: 'Anti-dragonfire shield / Ward',
       helm: 'Helm of neitiznot / Serpentine',
       body: 'Bandos / Karil top',
       legs: 'Bandos / Karil skirt',
       neck: 'Amulet of torture',
       boots: 'Primordial boots',
-      special: 'Burning amulet tele + Super antifire'
+      special: 'Super antifire + Anti-dragon shield'
     },
-    notes: 'Classic dragon boss with dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
+    notes: 'Dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
     strategyGuide: {
-      gearPlan: 'Bring an anti-dragonfire shield (or ward) + super antifire potion so dragonfire breaths are reduced; keep gear value reasonable since the entrance is in Wilderness.',
-      fightFlow: 'Pray Protect from Melee in melee distance (or Protect from Magic if ranged/safespotting), stay topped off, and watch the entrance when stepping out.',
-      tripSetup: 'Bring super antifire, combat/ranging boost, prayer potion, food, and a one-click teleport.'
+      gearPlan: 'Anti-dragonfire shield (or ward) + super antifire potion; keep Wilderness risk reasonable.',
+      fightFlow: 'Pray Protect from Melee in melee distance (or Magic if ranging) and watch the entrance.',
+      tripSetup: 'Bring super antifire, combat/ranging boost, prayer potion, food, and 1-click teleport.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -597,20 +753,20 @@ const pvmMethods = [
     uniqueSharePct: 4,
     wikiSlug: 'Money_making_guide/Killing_brutal_black_dragons',
     gear: {
-      weapon: 'Dragon hunter crossbow / Twisted bow',
+      weapon: 'DHCB / Bowfa / Twisted bow',
       shield: 'Anti-dragonfire shield / Buckler',
       helm: 'Slayer helmet (i) / Masori',
       body: 'Blessed d\'hide / Masori top',
       legs: 'Blessed d\'hide / Masori chaps',
       neck: 'Necklace of anguish',
       boots: 'Pegasian / Dragon boots',
-      special: 'Protect from Magic + Ranged prayer'
+      special: 'Protect from Magic + Super antifire'
     },
-    notes: 'Low-effort Catacombs Slayer/alt staple; Dragon bones + black d\'hide + rune alchs.',
+    notes: 'Low-effort Catacombs Slayer/alt staple.',
     strategyGuide: {
-      gearPlan: 'Anti-dragonfire shield (or ward) + super antifire potion + ranged gear (Slayer helmet (i) if on a black dragon task).',
-      fightFlow: 'Camp Protect from Magic (their magic attack cannot be blocked with regular antifire alone) and turn on your ranged offensive prayer to speed up kills.',
-      tripSetup: 'Bring super antifire, ranging potions, prayer potions, and a teleport out when inventory fills with bones and hides.'
+      gearPlan: 'Anti-dragonfire shield + super antifire + ranged gear (Slayer helm on task).',
+      fightFlow: 'Camp Protect from Magic and ranged offensive prayer.',
+      tripSetup: 'Bring super antifire, ranging potions, prayer potions, and teleport.'
     },
     loot: [
       { id: 536, qty: 1, rate: '100%', category: 'Regular' },
@@ -629,7 +785,7 @@ const pvmMethods = [
     uniqueSharePct: 0,
     wikiSlug: 'Money_making_guide/Killing_the_Giant_Mole',
     gear: {
-      weapon: 'Osmumten\'s fang / Dragon hunter lance',
+      weapon: 'Fang / DHL / Whip',
       shield: 'Dragon defender / Avernic',
       helm: 'Helm of neitiznot',
       body: 'Bandos chestplate',
@@ -638,348 +794,10 @@ const pvmMethods = [
       boots: 'Primordial boots',
       special: 'Falador shield 3 (Mole locator)'
     },
-    notes: 'Mole claws & skins trade to Wyson for bird nests; ultra-steady zero-RNG GP.',
+    notes: 'Mole claws & skins trade for bird nests; zero-RNG GP.',
     strategyGuide: {
-      gearPlan: 'Equip Falador shield 3 (or 4) for the mole locator pulse, and bring your highest-DPS melee gear (Fang, DHL, or rapier/whip).',
-      fightFlow: 'Pray Protect from Melee, hit Mole until it burrows, check the shield locator to sprint to the new tunnel spot, and repeat.',
-      tripSetup: 'Bring super combat potions, a couple of prayer doses, light food, and Falador park/teleports.'
+      gearPlan: 'Falador shield 3/4 for mole locator + strong melee gear.',
+      fightFlow: 'Pray Protect from Melee, hit until burrow, use shield pulse to track, and repeat.',
+      tripSetup: 'Bring super combat potions, light prayer/food, and Falador teleports.'
     },
     loot: [
-      { id: 7416, qty: 1, rate: '100%', category: 'Regular' },
-      { id: 7418, qty: 2.2, rate: '100%', category: 'Regular' },
-      { id: 532, qty: 1, rate: '100%', category: 'Regular' }
-    ],
-    flatGpPerKill: 9500,
-    supplies: [[12695, 0.08], [2434, 0.22]]
-  },
-  {
-    name: 'Barrows (Morytania Hard Diary)',
-    tier: 'Beginner',
-    combatReq: '75+ Combat · Mory Hard',
-    defaultKph: 14,
-    uniqueSharePct: 55,
-    wikiSlug: 'Money_making_guide/Barrows',
-    gear: {
-      weapon: 'Trident / Blowpipe / Arclight',
-      shield: 'Book of darkness / Defender',
-      helm: 'Neitiznot / Slayer helm',
-      body: 'Ahrim / Karil / Bandos',
-      legs: 'Ahrim / Karil / Bandos',
-      neck: 'Occult / Torture',
-      boots: 'Boots of lightness / Primordial',
-      special: 'Barrows teleport + 86% reward potential'
-    },
-    notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
-    strategyGuide: {
-      gearPlan: 'Use Magic (Trident/warped sceptre/spells) on Dharok, Verac, Guthan, Torag, and Karil; bring a ranged or melee swap for Ahrim.',
-      fightFlow: 'Pray Protect from Melee against Dharok (especially in a tunnel), and pray against any brother whose special/style threatens your HP before looting the chest.',
-      tripSetup: 'Bring Barrows teleports (or Burgh de Rott/POH), spade, a couple of prayer doses, and light food.'
-    },
-    loot: [
-      { id: 562, qty: 160, rate: '~1/3', category: 'Regular' },
-      { id: 560, qty: 95, rate: '~1/4', category: 'Regular' },
-      { id: 565, qty: 55, rate: '~1/5', category: 'Regular' },
-      { id: 4740, qty: 22, rate: '~1/4', category: 'Regular' }
-    ],
-    flatGpPerKill: 48000,
-    supplies: [[2434, 0.15], [379, 1.5]]
-  },
-  {
-    name: 'Gargoyles (75 Slayer · AFK)',
-    tier: 'Beginner',
-    combatReq: '75 Slayer · Guthan\'s/SGS',
-    defaultKph: 95,
-    uniqueSharePct: 2,
-    wikiSlug: 'Money_making_guide/Killing_gargoyles',
-    gear: {
-      weapon: 'Abyssal whip / Guthan\'s warspear',
-      shield: 'Dragon defender',
-      helm: 'Slayer helmet (i) / Guthan helm',
-      body: 'Bandos / Guthan platebody',
-      legs: 'Bandos / Guthan chainskirt',
-      neck: 'Amulet of torture',
-      boots: 'Primordial boots',
-      special: 'Rock hammer / Granite hammer passive'
-    },
-    notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
-    strategyGuide: {
-      gearPlan: 'Slayer helmet (i) + strong melee gear, plus a rock hammer or unlocked granite hammer passive to finish low-HP gargoyles.',
-      fightFlow: 'Auto-retaliate with Protect from Melee (optional if tanking/Guthan/SGS), pick up valuable alchs/ores/mauls, and smash when prompted.',
-      tripSetup: 'Bring super combat potions, high alchemy runes (or alch notes/pouch), and a bank teleport.'
-    },
-    loot: [
-      { id: 451, qty: 0.08, rate: '~1/12', category: 'Regular' },
-      { id: 449, qty: 0.35, rate: '~1/3', category: 'Regular' },
-      { id: 560, qty: 12, rate: '~1/8', category: 'Regular' },
-      { id: 562, qty: 15, rate: '~1/8', category: 'Regular' }
-    ],
-    flatGpPerKill: 7200,
-    supplies: [[12695, 0.04]]
-  }
-];
-
-const ids = [...new Set([
-  NATURE_RUNE_ID,
-  ASTRAL_RUNE_ID,
-  ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]),
-  ...pvmMethods.flatMap((p) => [...p.loot.map((x) => x.id), ...p.supplies.map((x) => x[0])])
-])];
-
-let lastAttempt = null;
-let lastSuccess = null;
-let lastError = '';
-let refreshing = false;
-let completedCount = 0;
-let lastFailedIds = [];
-
-const price = (v) =>
-  typeof v === 'number' && Number.isFinite(v) && v >= 0
-    ? v
-    : typeof v === 'string' && /^\d+(?:\.\d+)?$/.test(v)
-    ? Number(v)
-    : null;
-
-function toMillis(ts) {
-  const n = price(ts);
-  if (n === null || n <= 0) return Date.now();
-  return n < 1e12 ? n * 1000 : n;
-}
-
-function unwrap(json) {
-  return json?.data?.item ?? json?.data ?? json?.item ?? json;
-}
-
-function parseGeTrackerItem(body, id) {
-  const x = unwrap(body);
-  const v = x?.latest ?? x;
-  const bid = price(v?.buying ?? v?.buy_price ?? v?.buyPrice ?? v?.low);
-  const ask = price(v?.selling ?? v?.sell_price ?? v?.sellPrice ?? v?.high);
-  if (bid === null || ask === null) {
-    throw Error('No validated buying/selling quotes returned for item ' + id);
-  }
-  const ts = v?.updated_at ?? v?.last_trade_at ?? v?.observedAt ?? Date.now();
-  return { id, bid, ask, vol24h: price(v?.volume) ?? 0, source: 'GE Tracker', observedAt: toMillis(ts) };
-}
-
-async function fetchGeTrackerOne(id) {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 8000);
-  try {
-    const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
-      headers: {
-        Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5'
-      },
-      signal: controller.signal
-    });
-    if (!res.ok) throw Error('HTTP ' + res.status);
-    return parseGeTrackerItem(await res.json(), id);
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function fetchWikiLatestAnd24h(targetIds) {
-  const headers = {
-    Accept: 'application/json',
-    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5 (osrs-profit-dashboard)'
-  };
-  const c1 = new AbortController();
-  const c2 = new AbortController();
-  const t1 = setTimeout(() => c1.abort(), 12000);
-  const t2 = setTimeout(() => c2.abort(), 12000);
-  let filled = 0;
-
-  try {
-    const [latestRes, dayRes] = await Promise.allSettled([
-      fetch('https://prices.runescape.wiki/api/v1/osrs/latest', { headers, signal: c1.signal }),
-      fetch('https://prices.runescape.wiki/api/v1/osrs/24h', { headers, signal: c2.signal })
-    ]);
-
-    if (latestRes.status !== 'fulfilled' || !latestRes.value.ok) {
-      throw Error('Wiki latest HTTP ' + (latestRes.status === 'fulfilled' ? latestRes.value.status : latestRes.reason?.message));
-    }
-    const latestJson = await latestRes.value.json();
-    const latestMap = latestJson?.data || {};
-
-    let dayMap = {};
-    if (dayRes.status === 'fulfilled' && dayRes.value.ok) {
-      const dayJson = await dayRes.value.json();
-      dayMap = dayJson?.data || {};
-    }
-
-    for (const id of targetIds) {
-      const entry = latestMap[String(id)];
-      const dayEntry = dayMap[String(id)];
-      const rawBid = price(entry?.low);
-      const rawAsk = price(entry?.high);
-      const bid = rawBid ?? rawAsk;
-      const ask = rawAsk ?? rawBid;
-      if (bid !== null && ask !== null) {
-        const ts = Math.max(price(entry?.lowTime) || 0, price(entry?.highTime) || 0) || Date.now();
-        const vol24h = (price(dayEntry?.highPriceVolume) || 0) + (price(dayEntry?.lowPriceVolume) || 0);
-        items.set(id, { id, bid, ask, vol24h, source: 'OSRS Wiki', observedAt: toMillis(ts) });
-        filled++;
-      }
-    }
-    return filled;
-  } finally {
-    clearTimeout(t1);
-    clearTimeout(t2);
-  }
-}
-
-async function getItemHistory(id) {
-  const cached = historyCache.get(id);
-  if (cached && Date.now() - cached.fetchedAt < 10 * 60 * 1000) {
-    return cached.points;
-  }
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 9000);
-  try {
-    const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
-      headers: {
-        Accept: 'application/json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.5 (osrs-profit-dashboard)'
-      },
-      signal: controller.signal
-    });
-    if (!res.ok) throw Error('Wiki timeseries HTTP ' + res.status);
-    const json = await res.json();
-    const rawList = Array.isArray(json?.data) ? json.data.slice(-24) : [];
-    const points = rawList
-      .map((pt) => ({
-        t: toMillis(pt?.timestamp),
-        avgHigh: price(pt?.avgHighPrice),
-        avgLow: price(pt?.avgLowPrice)
-      }))
-      .filter((p) => p.avgHigh !== null || p.avgLow !== null);
-    historyCache.set(id, { fetchedAt: Date.now(), points });
-    return points;
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-async function update() {
-  if (refreshing) return;
-  refreshing = true;
-  completedCount = 0;
-  lastAttempt = Date.now();
-  let success = 0;
-  let wikiErr = '';
-  const stillMissing = [];
-
-  try {
-    try {
-      success += await fetchWikiLatestAnd24h(ids);
-    } catch (e) {
-      wikiErr = e.message;
-    }
-    completedCount = ids.length;
-
-    const missingAfterWiki = ids.filter((id) => !items.has(id));
-    for (const id of missingAfterWiki) {
-      try {
-        items.set(id, await fetchGeTrackerOne(id));
-        success++;
-      } catch (_) {
-        stillMissing.push(id);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 60));
-    }
-
-    lastFailedIds = stillMissing;
-    if (success > 0 || items.size > 0) lastSuccess = Date.now();
-    lastError = wikiErr && items.size === 0
-      ? wikiErr
-      : lastFailedIds.length
-      ? `${lastFailedIds.length} item IDs missing: ${lastFailedIds.slice(0, 6).join(', ')}`
-      : '';
-    console.log(new Date().toISOString(), 'Price update', `${items.size}/${ids.length} cached`, lastError);
-  } catch (err) {
-    lastError = 'Update error: ' + err.message;
-    console.error(new Date().toISOString(), lastError);
-  } finally {
-    refreshing = false;
-  }
-}
-
-function respond(res, code, body, type = 'application/json; charset=utf-8') {
-  res.writeHead(code, {
-    'Content-Type': type,
-    'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
-}
-
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url, 'http://localhost');
-    if (url.pathname === '/ping') {
-      return respond(res, 200, {
-        ok: true,
-        service: 'OSRS Skill & PvM Profit Monitor',
-        now: Date.now(),
-        refreshing,
-        lastSuccess
-      });
-    }
-    if (url.pathname === '/api/state') {
-      return respond(res, 200, {
-        provider: 'OSRS Wiki Latest+24h + GE Tracker Fallback',
-        lastAttempt,
-        lastSuccess,
-        lastError,
-        refreshing,
-        completedCount,
-        totalItems: ids.length,
-        failedIds: lastFailedIds,
-        natureRuneId: NATURE_RUNE_ID,
-        intervalSeconds: 900,
-        items: Object.fromEntries(items),
-        recipes,
-        pvmMethods
-      });
-    }
-    const histMatch = url.pathname.match(/^\/api\/history\/(\d+)$/);
-    if (histMatch) {
-      const id = Number(histMatch[1]);
-      try {
-        const points = await getItemHistory(id);
-        return respond(res, 200, { id, points });
-      } catch (e) {
-        return respond(res, 502, { error: e.message, points: [] });
-      }
-    }
-    if (url.pathname === '/api/refresh' && req.method === 'POST') {
-      if (refreshing) {
-        return respond(res, 409, { message: 'A refresh is already in progress.', refreshing: true });
-      }
-      await update();
-      return respond(res, 200, {
-        message: 'Refresh completed.',
-        refreshing: false,
-        lastSuccess,
-        lastError
-      });
-    }
-    if (url.pathname === '/' || url.pathname === '/index.html') {
-      const htmlPath = path.join(__dirname, 'index.html');
-      if (!fs.existsSync(htmlPath)) {
-        return respond(res, 500, { error: 'index.html not found next to server.js' });
-      }
-      return respond(res, 200, fs.readFileSync(htmlPath, 'utf8'), 'text/html; charset=utf-8');
-    }
-    return respond(res, 404, { error: 'Not found' });
-  } catch (err) {
-    return respond(res, 500, { error: err.message });
-  }
-});
-
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Dashboard: http://localhost:${PORT}`);
-  void update();
-  setInterval(() => { void update(); }, INTERVAL);
-});
