@@ -3,49 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OSRS Skills Profit Monitor | GE Tracker</title>
+  <title>OSRS Skills Profit Monitor | Live GE Dashboard</title>
   <style>
-    :root{color-scheme:dark;font:15px system-ui;--bg:#111b17;--panel:#1d2b25;--line:#486252;--txt:#f0f4e9;--sun:#fce09b;--muted:#a8c1ad;--good:#a2edb0;--warn:#ffd28a;--bad:#ff9e9e}
+    :root{
+      color-scheme:dark;
+      font:15px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      --bg:#0b110e;
+      --bg-grad:radial-gradient(circle at 15% 0%,rgba(56,112,82,.22),transparent 45%),radial-gradient(circle at 85% 10%,rgba(168,132,52,.16),transparent 42%),#0b110e;
+      --panel:rgba(24,37,31,.9);
+      --panel-2:rgba(15,25,20,.92);
+      --line:#365243;
+      --line-hi:#648b75;
+      --txt:#f2f6ec;
+      --sun:#ffe29a;
+      --muted:#9fb8a6;
+      --good:#8ef0a7;
+      --warn:#ffd27d;
+      --bad:#ff9494;
+      --accent:#2e664b;
+      --accent-hi:#3e8563;
+      --gold:#8d6d2b
+    }
     *{box-sizing:border-box}
-    body{background:#0e1511;color:var(--txt);margin:0;padding:18px}
-    main{max-width:1240px;margin:auto}
-    h1{color:var(--sun);margin-bottom:4px}
-    h2,h3{color:var(--sun);margin-top:0}
-    p{line-height:1.55;color:var(--muted)}
-    .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
-    .panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px;margin-bottom:12px;min-width:0}
-    .value{font-size:clamp(16px,3vw,25px);color:var(--good);font-weight:800;overflow-wrap:anywhere}
-    .minor{font-size:12px;color:var(--muted)}
-    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:8px}
-    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-    button{font:inherit;cursor:pointer;color:white;border:1px solid #719278;background:#315443;border-radius:8px;padding:10px}
-    button[aria-selected=true]{background:#806a39}
-    button:disabled{opacity:.65;cursor:wait}
-    label{display:block;font-size:13px;color:var(--muted);min-width:135px;flex:1}
-    input,select{width:100%;display:block;background:#0d1e16;border:1px solid #728979;color:white;padding:10px;border-radius:7px;margin:5px 0}
-    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fce09b}
-    table{border-collapse:collapse;width:100%}
-    td,th{padding:10px 6px;border-bottom:1px solid #47604d;text-align:left;white-space:nowrap}
-    th{color:#e9d5a1}
+    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh}
+    main{max-width:1280px;margin:auto}
+
+    .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
+    h1{color:var(--sun);margin:0 0 4px;font-size:clamp(22px,3.2vw,32px);letter-spacing:-.02em}
+    h2,h3{color:var(--sun);margin:0 0 10px;font-size:17px;letter-spacing:-.01em}
+    p{line-height:1.55;color:var(--muted);margin:0}
+
+    .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .presets-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:2px}
+    .preset-btn{padding:7px 12px;font-size:13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+    .preset-btn:hover{border-color:var(--sun);color:var(--sun)}
+
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+    button{font:inherit;cursor:pointer;color:var(--txt);border:1px solid var(--line-hi);background:var(--accent);border-radius:9px;padding:9px 14px;transition:background .15s,border-color .15s,transform .08s}
+    button:hover:not(:disabled){background:var(--accent-hi);border-color:var(--sun)}
+    button:active:not(:disabled){transform:translateY(1px)}
+    button[aria-selected=true]{background:linear-gradient(180deg,#9c7b34,#745820);border-color:var(--sun);color:#fff;font-weight:700;box-shadow:0 0 0 1px rgba(255,226,154,.25)}
+    button:disabled{opacity:.6;cursor:wait}
+
+    .panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+    .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-bottom:14px;min-width:0;backdrop-filter:blur(6px)}
+    .kpi .minor{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+    .kpi .value{font-size:clamp(17px,2.4vw,26px);color:var(--good);font-weight:800;overflow-wrap:anywhere}
+    .kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}
+    .row:last-of-type{margin-bottom:4px}
+    label{display:block;font-size:12px;color:var(--muted);min-width:140px;flex:1}
+    input,select{width:100%;display:block;background:var(--panel-2);border:1px solid var(--line);color:var(--txt);padding:9px 11px;border-radius:8px;margin:5px 0 0;font:inherit;font-size:14px}
+    input:focus,select:focus{border-color:var(--sun)}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+
+    .check-pill{display:inline-flex;align-items:center;gap:7px;flex:0 1 auto;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;color:var(--txt);cursor:pointer;user-select:none}
+    .check-pill input{margin:0;width:auto;display:inline-block;accent-color:#e3ba5b;cursor:pointer}
+
+    .table-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .table{overflow-x:auto;border-radius:10px;border:1px solid rgba(72,98,82,.55)}
+    table{border-collapse:collapse;width:100%;background:rgba(11,19,15,.65)}
+    td,th{padding:10px 9px;border-bottom:1px solid rgba(71,96,77,.45);text-align:left;white-space:nowrap}
+    th{color:#eed99f;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:rgba(20,33,27,.95)}
     th.sortable{cursor:pointer;user-select:none}
     th.sortable:hover{color:var(--sun)}
+    tbody tr{transition:background .12s;cursor:pointer}
+    tbody tr:hover{background:rgba(62,133,99,.16)}
+    tbody tr.selected-row{background:rgba(156,123,52,.22)}
     td:nth-child(3){font-weight:800;color:var(--good)}
-    .table{overflow-x:auto}
+
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .b-good{background:rgba(142,240,167,.14);color:var(--good);border:1px solid rgba(142,240,167,.35)}
+    .b-warn{background:rgba(255,210,125,.14);color:var(--warn);border:1px solid rgba(255,210,125,.35)}
+    .b-bad{background:rgba(255,148,148,.14);color:var(--bad);border:1px solid rgba(255,148,148,.35)}
+
+    .inspector{border:1px solid var(--line-hi);border-radius:12px;background:var(--panel-2);padding:14px;margin-top:12px}
+    .inspector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:8px}
+    .ing-card{border:1px solid rgba(72,98,82,.6);border-radius:9px;padding:10px;background:rgba(22,35,29,.8);font-size:13px}
+    .ing-card strong{color:var(--sun);display:block;margin-bottom:3px}
+
     .warn{color:var(--warn);font-weight:700}
     .bad{color:var(--bad);font-weight:700}
     .ok{color:var(--good);font-weight:700}
     .link{color:var(--sun)}
-    .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     ul{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.55}
-    li{margin-bottom:4px}
+    li{margin-bottom:5px}
+
+    @media(max-width:920px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
-    @media(max-width:600px){body{padding:9px}.panels{gap:6px}.panel{padding:10px}td,th{font-size:12px}.value{font-size:17px}}
+    @media(max-width:600px){body{padding:10px}.panels{gap:8px}.panel{padding:12px}td,th{font-size:12px;padding:8px 6px}.kpi .value{font-size:18px}}
   </style>
 </head>
 <body>
   <main>
-    <h1>⚒ OSRS Skill Profit Monitor</h1>
-    <p>Live GE Tracker quotes feed Smithing, Herblore, Crafting, Fletching, and Cooking rankings. Quotes refresh on the server every 15 minutes while awake.</p>
+    <div class="topbar">
+      <div>
+        <h1>⚒ OSRS Skill Profit Monitor</h1>
+        <p>Live GE rankings across Smithing, Herblore, Crafting, Fletching, and Cooking. Click any row to inspect ingredient costs and 4-hour limits.</p>
+      </div>
+      <div class="presets" aria-label="Quick presets">
+        <span class="presets-label">Presets:</span>
+        <button class="preset-btn" type="button" data-preset="flip">Slow Flip</button>
+        <button class="preset-btn" type="button" data-preset="afk">AFK / Low Effort</button>
+        <button class="preset-btn" type="button" data-preset="maxgp">Max GP / Hr</button>
+        <button class="preset-btn" type="button" data-preset="all">Show All</button>
+      </div>
+    </div>
 
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" id="tab-Smithing" data-skill="Smithing" type="button">⚒ Smithing</button>
@@ -56,13 +121,30 @@
     </div>
 
     <div class="panels">
-      <article class="panel"><div class="minor">BEST GP / HOUR</div><div class="value" id="best">—</div></article>
-      <article class="panel"><div class="minor">BEST METHOD</div><div class="value" id="method">—</div></article>
-      <article class="panel"><div class="minor">GE TRACKER STATUS</div><div class="value" id="fresh">Checking…</div></article>
+      <article class="panel kpi">
+        <div class="minor">Best GP / Hour</div>
+        <div class="value" id="best">—</div>
+        <div class="sub" id="best-sub">Filtered leaderboard leader</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best Method</div>
+        <div class="value" id="method">—</div>
+        <div class="sub" id="method-sub">Click a row for breakdown</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Best XP / Hour</div>
+        <div class="value" id="bestxp">—</div>
+        <div class="sub" id="bestxp-sub">At current pace &amp; level</div>
+      </article>
+      <article class="panel kpi">
+        <div class="minor">Price Feed</div>
+        <div class="value" id="fresh">Checking…</div>
+        <div class="sub" id="fresh-sub">Auto-refreshes every 15m</div>
+      </article>
     </div>
 
     <section class="panel">
-      <h2>Profit model &amp; filters</h2>
+      <h2>Profit Model &amp; Filters</h2>
       <div class="row">
         <label>Skill level<input id="level" type="number" min="1" max="99" value="99"></label>
         <label>Banking time / trip (s)<input id="bank" type="number" min="0" max="300" step="0.5" value="9"></label>
@@ -94,18 +176,22 @@
         <label>Search method<input id="search" type="search" placeholder="Filter by item or method…"></label>
       </div>
       <div class="row">
-        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="doublemould" style="display:inline;width:auto"> Double ammo mould (8 cballs)</label>
-        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="coalbag" style="display:inline;width:auto"> Coal bag / fast BF pace</label>
-        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="gauntlets" style="display:inline;width:auto"> Cooking gauntlets</label>
-        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="profitable" checked style="display:inline;width:auto"> Profitable only</label>
-        <label style="flex:0 1 auto;min-width:0"><input type="checkbox" id="nearbreakeven" style="display:inline;width:auto"> Include minor loss (&le;250 gp)</label>
-        <button id="refresh" type="button">Refresh GE Tracker now</button>
+        <label class="check-pill"><input type="checkbox" id="doublemould"> Double ammo mould (8 cballs)</label>
+        <label class="check-pill"><input type="checkbox" id="coalbag"> Coal bag / fast BF pace</label>
+        <label class="check-pill"><input type="checkbox" id="gauntlets"> Cooking gauntlets</label>
+        <label class="check-pill"><input type="checkbox" id="profitable" checked> Profitable only</label>
+        <label class="check-pill"><input type="checkbox" id="nearbreakeven"> Minor loss (&le;250 gp)</label>
+        <button id="refresh" type="button">Refresh prices now</button>
+        <button id="copy-summary" type="button">Copy top 3</button>
       </div>
-      <div id="status" class="minor" role="status" aria-live="polite"></div>
+      <div id="status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
     </section>
 
     <section class="panel">
-      <h2 id="heading">Smithing profit leaderboard</h2>
+      <div class="table-head">
+        <h2 id="heading" style="margin:0">Smithing profit leaderboard</h2>
+        <span class="minor" id="row-count">0 methods shown</span>
+      </div>
       <div class="table">
         <table>
           <thead>
@@ -125,9 +211,17 @@
             </tr>
           </thead>
           <tbody id="results">
-            <tr><td colspan="12">Checking GE Tracker price availability…</td></tr>
+            <tr><td colspan="12">Checking GE price availability…</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="inspector" id="inspector" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3 id="insp-title" style="margin:0">Method Inspector</h3>
+          <span class="minor" id="insp-meta"></span>
+        </div>
+        <div class="inspector-grid" id="insp-grid"></div>
       </div>
     </section>
 
@@ -135,17 +229,15 @@
       <div>
         <h3>Market &amp; Calculation Notes</h3>
         <ul>
-          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at GE Tracker's selling price and sells output at its buying price; <em>Slow</em> models resting GE offers.</li>
+          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at ask/selling prices and sells output at bid/buying prices; <em>Slow</em> models resting GE offers.</li>
           <li><strong>GE tax:</strong> 2% seller tax per item sold (rounded down, capped at 5,000,000 gp per item; items under 50 gp are untaxed).</li>
-          <li><strong>Herblore &amp; Smithing perks:</strong> Chemistry bonus adds +5% or +15% expected yield on eligible potions; <em>Per-dose</em> scales `(3)`-dose outputs by 3x (or `(4)`-dose by 4x); <em>Coal bag / fast BF pace</em> speeds Blast Furnace cycles by ~15% and deducts <em>BF coffer fee / hr</em>.</li>
-          <li><strong>Cooking burns:</strong> Below level 99 (or below gauntlet cutoff), unbanked/burnt fish are estimated as a simple level-based burn reduction so you see realistic net outputs.</li>
+          <li><strong>Perks &amp; pacing:</strong> Chemistry bonus (+5% / +15%), dose scaling, Coal bag BF speed, BF coffer fees, and Cooking burn estimates apply dynamically to matching methods.</li>
         </ul>
       </div>
       <div>
-        <h3>OSRS Mechanics &amp; Reference Links</h3>
+        <h3>Reference Links &amp; Uptime</h3>
         <ul>
-          <li><strong>Row risk indicators:</strong> Spreads &ge; 30% or quotes older than 15m are flagged in warning/alert tones; when <em>Cash stack (gp)</em> is set, <em>Stack</em> shows whether a full 4h buy limit fits in your cash.</li>
-          <li><strong>Keep-alive tip:</strong> Point a free uptime monitor to <code>/ping</code> every 10–14 minutes so Render's free tier stays awake for its 15-minute GE Tracker refresh cycle.</li>
+          <li><strong>Keep-alive tip:</strong> Ping <code>/ping</code> every 10–14 minutes with a free uptime monitor so Render stays warm between 15-minute refreshes.</li>
           <li><strong>OSRS Wiki calculators:</strong>
             <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing</a> ·
             <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore</a> ·
@@ -175,11 +267,13 @@
     const ALLOWED_SKILLS = ['Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
     const INPUT_KEYS = ['level', 'bank', 'actionrate', 'budget', 'cashstack', 'cofferfee', 'mode', 'chem', 'dosemode'];
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven'];
-    const STORAGE_KEY = 'osrs_gp_optimizer_v3';
+    const STORAGE_KEY = 'osrs_gp_optimizer_v4';
 
     let skill = 'Smithing';
     let sortKey = 'gph';
     let sortAsc = false;
+    let selectedName = null;
+    let lastComputedRows = [];
     let state = null;
 
     function loadPrefs() {
@@ -215,11 +309,38 @@
 
     function setActiveTab(nextSkill) {
       skill = ALLOWED_SKILLS.includes(nextSkill) ? nextSkill : 'Smithing';
+      selectedName = null;
       document.querySelectorAll('[data-skill]').forEach((b) => {
         b.setAttribute('aria-selected', String(b.getAttribute('data-skill') === skill));
       });
       $('heading').textContent = skill + ' profit leaderboard';
       savePrefs();
+    }
+
+    function applyPreset(name) {
+      if (name === 'flip') {
+        $('mode').value = 'patient';
+        $('profitable').checked = true;
+        $('nearbreakeven').checked = true;
+      } else if (name === 'afk') {
+        $('bank').value = '14';
+        $('actionrate').value = '1600';
+        $('profitable').checked = false;
+        $('nearbreakeven').checked = true;
+      } else if (name === 'maxgp') {
+        $('mode').value = 'instant';
+        $('bank').value = '7';
+        $('actionrate').value = '2500';
+        $('profitable').checked = true;
+        $('nearbreakeven').checked = false;
+      } else if (name === 'all') {
+        $('budget').value = '0';
+        $('cashstack').value = '0';
+        $('profitable').checked = false;
+        $('nearbreakeven').checked = true;
+      }
+      savePrefs();
+      render();
     }
 
     function burnRateFor(r, lvl, hasGauntlets) {
@@ -237,6 +358,36 @@
 
     loadPrefs();
     setActiveTab(skill);
+
+    function renderInspector(row) {
+      const box = $('inspector');
+      if (!row || !row.completeQuotes) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      $('insp-title').textContent = `${row.name} (Lv ${row.lvl})`;
+      $('insp-meta').textContent = `Pace: ${Math.round(row.perHour).toLocaleString('en-US')}/hr · Output unit sell: ${money(row.unitSell)} gp (tax ${money(row.unitTax)} gp)`;
+
+      const grid = $('insp-grid');
+      grid.replaceChildren();
+
+      for (const ing of row.ingDetails) {
+        const card = document.createElement('div');
+        card.className = 'ing-card';
+        card.innerHTML = `<strong>Item #${ing.id} × ${ing.qty}</strong>`
+          + `Unit: ${money(ing.unitPrice)} gp (${ing.source})<br>`
+          + `Subtotal: ${money(ing.subtotal)} gp`;
+        grid.append(card);
+      }
+
+      const outCard = document.createElement('div');
+      outCard.className = 'ing-card';
+      outCard.innerHTML = `<strong>Output #${row.out} (eff. ${row.effectiveOut.toFixed(2)})</strong>`
+        + `Net proceeds: ${money(row.netProceeds)} gp<br>`
+        + `Net profit/action: <span class="${row.profit >= 0 ? 'ok' : 'bad'}">${signedMoney(row.profit)} gp</span>`;
+      grid.append(outCard);
+    }
 
     function render() {
       if (!state || !Array.isArray(state.recipes) || !state.items) return;
@@ -271,16 +422,21 @@
           let maxActionsFromLimits = Infinity;
           let maxSpread = hasOut ? spreadPct(rawOut) : 0;
           let oldestAge = hasOut ? quoteAgeMinutes(rawOut.observedAt) : 0;
+          const ingDetails = [];
 
           for (const [id, qty] of r.ingredients) {
             const v = state.items[id];
             if (!isFreshQuote(v)) {
               hasAllIngs = false;
+              ingDetails.push({ id, qty, unitPrice: 0, subtotal: 0, source: 'Missing' });
               continue;
             }
+            const unitPrice = patient ? v.bid : v.ask;
+            const subtotal = unitPrice * qty;
             maxSpread = Math.max(maxSpread, spreadPct(v));
             oldestAge = Math.max(oldestAge, quoteAgeMinutes(v.observedAt));
-            cost += (patient ? v.bid : v.ask) * qty;
+            cost += subtotal;
+            ingDetails.push({ id, qty, unitPrice, subtotal, source: v.source || 'GE' });
             if (r.buyLimit && qty > 0) {
               maxActionsFromLimits = Math.min(maxActionsFromLimits, Math.floor(r.buyLimit / qty));
             }
@@ -306,20 +462,26 @@
           const bfSpeedMult = (r.isBlastFurnace && coalBag) ? 1.15 : 1;
           const bars = r.ingredients.reduce((n, x) => n + x[1], 0);
           const batch = r.invActions || Math.max(1, Math.floor(27 / Math.max(1, bars)));
-          const basePerHour = isAnvil ? (3600 / (r.cycle + bank / batch)) * bfSpeedMult : actionRate;
+          const perHour = isAnvil ? (3600 / (r.cycle + bank / batch)) * bfSpeedMult : actionRate;
 
           const feeDeductionHr = r.isBlastFurnace ? cofferFee : 0;
-          const gph = completeQuotes ? ((profit * basePerHour) - feeDeductionHr) : 0;
-          const xph = r.xp * goodRate * basePerHour;
+          const gph = completeQuotes ? ((profit * perHour) - feeDeductionHr) : 0;
+          const xph = r.xp * goodRate * perHour;
           const gpPerXp = (completeQuotes && r.xp * goodRate > 0) ? (profit / (r.xp * goodRate)) : null;
           const alchNet = (r.highAlch && natPrice !== null) ? ((r.highAlch * outQty * goodRate) - natPrice) : null;
           const stock4h = (completeQuotes && Number.isFinite(maxActionsFromLimits)) ? (maxActionsFromLimits * cost) : null;
-          const limitHours = Number.isFinite(maxActionsFromLimits) && basePerHour > 0 ? (maxActionsFromLimits / basePerHour) : null;
+          const limitHours = Number.isFinite(maxActionsFromLimits) && perHour > 0 ? (maxActionsFromLimits / perHour) : null;
           const fitsStack = stock4h === null || cashStack <= 0 ? null : (stock4h <= cashStack);
 
           return {
             ...r,
             completeQuotes,
+            ingDetails,
+            effectiveOut,
+            unitSell,
+            unitTax,
+            netProceeds,
+            perHour,
             cost,
             profit,
             gph,
@@ -359,10 +521,19 @@
           return sortAsc ? (aNum - bNum) : (bNum - aNum);
         });
 
+      lastComputedRows = rows;
+      $('row-count').textContent = `${rows.length} of ${availableForSkill.length} methods shown`;
+
       const tbody = $('results');
       tbody.replaceChildren();
       for (const [i, r] of rows.entries()) {
         const tr = document.createElement('tr');
+        if (r.name === selectedName) tr.classList.add('selected-row');
+        tr.addEventListener('click', () => {
+          selectedName = selectedName === r.name ? null : r.name;
+          render();
+        });
+
         const cells = [
           String(i + 1),
           r.name + ' · Lv ' + r.lvl,
@@ -377,9 +548,17 @@
           r.limitText,
           r.spreadAgeText
         ];
+
         cells.forEach((s, idx) => {
           const td = document.createElement('td');
-          td.textContent = s;
+          if (idx === 5 && r.completeQuotes) {
+            const span = document.createElement('span');
+            span.textContent = s;
+            span.className = 'badge ' + (r.profit > 0 ? 'b-good' : (r.profit >= -250 ? 'b-warn' : 'b-bad'));
+            td.append(span);
+          } else {
+            td.textContent = s;
+          }
           if (idx === 9 && r.fitsStack !== null) {
             td.className = r.fitsStack ? 'ok' : 'bad';
           } else if (idx === 11) {
@@ -390,32 +569,41 @@
         });
         tbody.append(tr);
       }
+
       if (!rows.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.colSpan = 12;
-        td.textContent = `No ${skill} methods match the current filters (${profitableCount}/${availableForSkill.length} quoted methods are currently net-profitable). Uncheck "Profitable only", check "Include minor loss (<=250 gp)", or switch GE execution mode.`;
+        td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable). Try "Show All" or switch GE execution mode.`;
         tr.append(td);
         tbody.append(tr);
       }
 
+      const activeRow = rows.find((r) => r.name === selectedName) || rows[0] || null;
+      renderInspector(activeRow);
+
+      const topXpRow = [...rows].sort((a, b) => b.xph - a.xph)[0];
       $('method').textContent = rows[0]?.name || 'Not available';
+      $('method-sub').textContent = rows[0] ? `${signedMoney(rows[0].profit)} gp/action · ${rows[0].limitText} limit` : 'No matching method';
       $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
+      $('best-sub').textContent = rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters';
+      $('bestxp').textContent = topXpRow ? money(topXpRow.xph) + ' xp' : '—';
+      $('bestxp-sub').textContent = topXpRow ? topXpRow.name : 'No XP data';
       $('fresh').textContent = state.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString() : 'No live data';
 
       const freshList = Object.values(state.items).filter(isFreshQuote);
       const maxAge = freshList.length ? Math.max(...freshList.map((v) => quoteAgeMinutes(v.observedAt))) : 0;
+      $('fresh-sub').textContent = freshList.length ? `${freshList.length} items · oldest ${maxAge}m` : 'Waiting for quotes';
+
       const prog = (state.refreshing && state.totalItems)
         ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
         : (state.refreshing ? 'Refreshing prices now.' : '');
       const parts = [
         prog,
         state.lastError || '',
-        state.lastSuccess ? 'Last successful batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No successful item quote fetch yet.',
+        state.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No quote fetch yet.',
         `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
-        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : '',
-        'Verified quotes: ' + freshList.length,
-        freshList.length ? 'Oldest quote age: ' + maxAge + 'm' : ''
+        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : ''
       ].filter(Boolean);
       $('status').textContent = parts.join(' · ');
     }
@@ -432,7 +620,7 @@
       const isBusy = !!state?.refreshing;
       $('refresh').disabled = isBusy;
       if (!isBusy && $('refresh').textContent !== 'Refreshing…') {
-        $('refresh').textContent = 'Refresh GE Tracker now';
+        $('refresh').textContent = 'Refresh prices now';
       }
     }
 
@@ -440,17 +628,34 @@
       const btn = $('refresh');
       btn.disabled = true;
       btn.textContent = 'Refreshing…';
-      $('status').textContent = 'Refreshing prices from GE Tracker…';
+      $('status').textContent = 'Refreshing prices…';
       try {
         const res = await fetch('/api/refresh', { method: 'POST' });
         if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
       } catch (e) {
         $('status').textContent = 'Refresh error: ' + e.message;
       } finally {
-        btn.textContent = 'Refresh GE Tracker now';
+        btn.textContent = 'Refresh prices now';
         btn.disabled = false;
         await poll();
       }
+    });
+
+    $('copy-summary').addEventListener('click', async () => {
+      const top = lastComputedRows.slice(0, 3);
+      if (!top.length) return;
+      const lines = top.map((r, i) => `#${i + 1} ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`);
+      const text = `${skill} Top Methods:\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('status').textContent = `Copied top ${top.length} ${skill} methods to clipboard.`;
+      } catch (_) {
+        $('status').textContent = text;
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset')));
     });
 
     document.querySelectorAll('[data-skill]').forEach((btn) => {
