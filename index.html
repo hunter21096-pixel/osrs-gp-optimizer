@@ -25,11 +25,11 @@
     }
     *{box-sizing:border-box}
     body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh;position:relative;overflow-x:hidden}
-    main{max-width:1300px;margin:auto;position:relative;z-index:1}
+    main{max-width:1300px;margin:auto;position:relative;z-index:2}
 
     /* Walking RuneScape-style adventurers & monsters */
-    #rs-walkers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-    .walker{position:fixed;left:0;top:0;will-change:transform;opacity:.92;filter:drop-shadow(0 3px 6px rgba(0,0,0,.75))}
+    #rs-walkers{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1;overflow:hidden}
+    .walker{position:absolute;left:0;top:0;will-change:transform;opacity:.92;filter:drop-shadow(0 3px 6px rgba(0,0,0,.75))}
     .walker.monster-entity .walker-bubble{color:#ffb3b3;border-color:rgba(255,148,148,.55)}
     .walker-inner{display:flex;flex-direction:column;align-items:center;animation:rsBob var(--bob,0.65s) ease-in-out infinite}
     .walker.flip .walker-sprite{transform:scaleX(-1)}
@@ -308,7 +308,7 @@
     const ALLOWED_SKILLS = ['All', 'Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
     const INPUT_KEYS = ['level', 'bank', 'actionrate', 'budget', 'cashstack', 'cofferfee', 'mode', 'chem', 'dosemode'];
     const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'walkersToggle', 'monstersToggle'];
-    const STORAGE_KEY = 'osrs_gp_optimizer_v10';
+    const STORAGE_KEY = 'osrs_gp_optimizer_v11';
 
     let skill = 'Smithing';
     let sortKey = 'gph';
@@ -324,50 +324,4 @@
       { kind: 'adventurer', helm: '#634eb8', cape: '#9b51e0', armor: '#473787', leg: '#2e264d', bubble: 'Superglass Make' },
       { kind: 'adventurer', helm: '#b58d26', cape: '#e03e32', armor: '#cfa534', leg: '#594b2d', bubble: 'Wave:flash2:!' },
       { kind: 'adventurer', helm: '#8c6948', cape: '#4b8c60', armor: '#6b4f35', leg: '#3b2d20', bubble: 'Yew longbows' },
-      { kind: 'adventurer', helm: '#4d7399', cape: '#e69d35', armor: '#385573', leg: '#27384a', bubble: 'Karambwans' }
-    ];
-
-    const MONSTER_PRESETS = [
-      { kind: 'monster', monsterType: 'goblin', bubble: 'Grrr!' },
-      { kind: 'monster', monsterType: 'skeleton', bubble: 'Rattle bones!' },
-      { kind: 'monster', monsterType: 'demon', bubble: 'Smite!' },
-      { kind: 'monster', monsterType: 'dragon', bubble: 'ROAR!' }
-    ];
-
-    const walkerLayer = $('rs-walkers');
-    const walkers = [];
-
-    function createAdventurerSvg(p) {
-      return `
-        <svg class="walker-sprite" width="28" height="42" viewBox="0 0 28 42" shape-rendering="crispEdges">
-          <polygon points="6,13 11,13 9,31 4,31" fill="${p.cape}"/>
-          <rect class="walker-leg-l" x="9" y="28" width="4" height="11" fill="${p.leg}"/>
-          <rect class="walker-leg-r" x="15" y="28" width="4" height="11" fill="${p.leg}"/>
-          <rect x="10" y="14" width="9" height="14" fill="${p.armor}"/>
-          <rect x="10" y="5" width="9" height="8" fill="#f0c295"/>
-          <rect x="9" y="3" width="11" height="4" fill="${p.helm}"/>
-          <rect x="9" y="5" width="2" height="5" fill="${p.helm}"/>
-        </svg>
-      `;
-    }
-
-    function createMonsterSvg(type) {
-      if (type === 'goblin') {
-        return `
-          <svg class="walker-sprite" width="30" height="40" viewBox="0 0 30 40" shape-rendering="crispEdges">
-            <rect class="walker-leg-l" x="10" y="27" width="4" height="10" fill="#5e9e38"/>
-            <rect class="walker-leg-r" x="16" y="27" width="4" height="10" fill="#5e9e38"/>
-            <rect x="9" y="15" width="12" height="12" fill="#6b4423"/>
-            <rect x="8" y="6" width="14" height="9" fill="#78c248"/>
-            <polygon points="8,8 3,6 8,11" fill="#78c248"/>
-            <polygon points="22,8 27,6 22,11" fill="#78c248"/>
-            <rect x="11" y="9" width="2" height="2" fill="#e63946"/>
-            <rect x="17" y="9" width="2" height="2" fill="#e63946"/>
-          </svg>
-        `;
-      }
-      if (type === 'skeleton') {
-        return `
-          <svg class="walker-sprite" width="28" height="42" viewBox="0 0 28 42" shape-rendering="crispEdges">
-            <rect class="walker-leg-l" x="10" y="27" width="3" height="12" fill="#e6e2d3"/>
-            <rect class="walker
+      { kind: 'adventurer', helm: '#4d7399', cape: '#e69d35', armor: '#385573', leg: '#27
