@@ -66,6 +66,22 @@
     return 'All';
   };
 
+  const syncTierSelectDom = (tierValue) => {
+    const sel = byId('pvm-tier-select');
+    if (!sel) return;
+    const normalized = normalizeTierChoice(tierValue);
+    const options = Array.from(sel.options || []);
+    const exact = options.find((o) => o.value === normalized);
+    if (exact) {
+      sel.value = exact.value;
+      return;
+    }
+    const byNorm = options.find((o) => normalizeTierChoice(o.value) === normalized);
+    if (byNorm) {
+      sel.value = byNorm.value;
+    }
+  };
+
   const isRaidsOrColosseumMethod = (method) => {
     const curTier = normalizeText(method?.tier);
     const curName = normalizeText(method?.name);
@@ -1133,9 +1149,9 @@
   const ALLOWED_SKILLS = ['All', 'Smithing', 'Herblore', 'Crafting', 'Fletching', 'Cooking'];
   const INPUT_KEYS = ['level', 'targetlevel', 'currentxp', 'bank', 'actionrate', 'minvol', 'mingph', 'budget', 'cashstack', 'cofferfee', 'mode', 'chem', 'dosemode'];
   const CHECK_KEYS = ['doublemould', 'coalbag', 'gauntlets', 'profitable', 'nearbreakeven', 'favonly'];
-  const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique', 'pvm-tier-select'];
+  const PVM_INPUT_KEYS = ['pvm-kph-mult', 'pvm-custom-kph', 'pvm-supply-mult', 'pvm-max-unique'];
   const PVM_CHECK_KEYS = ['pvm-include-uniques', 'pvm-favonly'];
-  const SESSION_KEY = 'osrs_gp_session_v47';
+  const SESSION_KEY = 'osrs_gp_session_v48';
 
   let domain = 'pvm';
   let skill = 'Smithing';
@@ -1628,8 +1644,10 @@
     const list = (Array.isArray(state?.pvmMethods) && state.pvmMethods.length)
       ? state.pvmMethods
       : FALLBACK_PVM_METHODS;
-    const tierFilter = normalizeTierChoice(strVal('pvm-tier-select', pvmTier));
+    const tierFilter = normalizeTierChoice(pvmTier);
     pvmTier = tierFilter;
+    syncTierSelectDom(tierFilter);
+
     const kphMult = numVal('pvm-kph-mult', 25, 200, 100) / 100;
     const customKph = numVal('pvm-custom-kph', 0, 500, 0);
     const supplyMult = numVal('pvm-supply-mult', 0, 300, 100) / 100;
@@ -1808,7 +1826,7 @@
     setText('method-sub', rows[0] ? `${signedMoney(rows[0].netKill)} gp/kill net` : 'No matching boss');
     setText('bestxp', bestKph ? `${bestKph.kph.toFixed(1)} kills/hr` : '—');
     setText('bestxp-sub', bestKph ? bestKph.name : 'No pace data');
-    setText('pvm-status', `Showing ${rows.length} of ${computed.length} PvM encounters · Click any row to expand strategy, drops & gear.`);
+    setText('pvm-status', `Tier: ${tierFilter} · Showing ${rows.length} of ${computed.length} PvM encounters · Click any row to expand strategy, drops & gear.`);
   }
 
   function render() {
@@ -2134,13 +2152,12 @@
 
     const handleTierChange = (e) => {
       pvmTier = normalizeTierChoice(e.target.value);
-      if (byId('pvm-tier-select')) byId('pvm-tier-select').value = pvmTier;
+      syncTierSelectDom(pvmTier);
       expandedPvmName = null;
       saveSessionTabState();
       render();
     };
     byId('pvm-tier-select')?.addEventListener('change', handleTierChange);
-    byId('pvm-tier-select')?.addEventListener('input', handleTierChange);
 
     byId('pin-compare')?.addEventListener('click', () => {
       if (!currentInspectedRow) return;
@@ -2156,8 +2173,8 @@
 
     byId('pvm-clear-filters')?.addEventListener('click', () => {
       resetFilterValuesOnly();
-      if (byId('pvm-tier-select')) byId('pvm-tier-select').value = 'All';
       pvmTier = 'All';
+      syncTierSelectDom('All');
       saveSessionTabState();
       render();
     });
@@ -2246,17 +2263,14 @@
     });
 
     [...PVM_INPUT_KEYS, ...PVM_CHECK_KEYS, 'pvm-search'].forEach((k) => {
-      byId(k)?.addEventListener('input', () => {
-        if (k === 'pvm-tier-select') saveSessionTabState();
-        render();
-      });
+      byId(k)?.addEventListener('input', () => render());
     });
   }
 
   function init() {
     loadSessionTabState();
     setActiveSkill(skill);
-    if (byId('pvm-tier-select')) byId('pvm-tier-select').value = pvmTier;
+    syncTierSelectDom(pvmTier);
     bindEvents();
     setDomain(domain);
     poll();
