@@ -1894,3 +1894,274 @@
             td.textContent = s;
           }
           if (idx === 7) {
+            if (r.outVol24h >= 25000) td.className = 'ok';
+            else if (r.outVol24h > 0 && r.outVol24h < 2500) td.className = 'warn';
+          } else if (idx === 8 && r.fitsStack !== null) {
+            td.className = r.fitsStack ? 'ok' : 'bad';
+          } else if (idx === 9 && r.limitHours !== null) {
+            if (r.limitHours < 0.5) td.className = 'bad';
+            else if (r.limitHours < 1.0) td.className = 'warn';
+          } else if (idx === 10) {
+            if (!r.completeQuotes || r.maxSpread >= 30 || r.oldestAge > 240) td.className = 'bad';
+            else if (r.maxSpread >= 15 || r.oldestAge > 60) td.className = 'warn';
+          }
+          tr.append(td);
+        });
+        tbody.append(tr);
+      }
+
+      if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 13;
+        td.textContent = `No ${skill} methods match current filters (${profitableCount}/${availableForSkill.length} quoted methods are net-profitable). Try "Show All" or click "Reset defaults".`;
+        tr.append(td);
+        tbody.append(tr);
+      }
+
+      const activeRow = rows.find((r) => r.rowKey === selectedKey) || rows[0] || null;
+      renderInspector(activeRow, availableForSkill);
+
+      const topXpRow = [...rows].sort((a, b) => b.xph - a.xph)[0];
+      $('method').textContent = rows[0]?.name || 'Not available';
+      $('method-sub').textContent = rows[0] ? `${rows[0].skill} · ${signedMoney(rows[0].profit)} gp/action` : 'No matching method';
+      $('best').textContent = rows.length && rows[0].completeQuotes ? money(rows[0].gph) + ' gp' : '—';
+      $('best-sub').textContent = rows.length ? `${skill} · ${patient ? 'Slow offers' : 'Instant GE'}` : 'Adjust filters';
+      $('bestxp').textContent = topXpRow ? money(topXpRow.xph) + ' xp' : '—';
+      $('bestxp-sub').textContent = topXpRow ? topXpRow.name : 'No XP data';
+
+      const prog = (state.refreshing && state.totalItems)
+        ? `Refreshing prices (${state.completedCount || 0}/${state.totalItems})…`
+        : (state.refreshing ? 'Refreshing prices now.' : '');
+      const parts = [
+        prog,
+        state.lastError || '',
+        state.lastSuccess ? 'Last batch: ' + new Date(state.lastSuccess).toLocaleString() : 'No quote fetch yet.',
+        `${skill} profitable: ${profitableCount}/${availableForSkill.length}`,
+        favorites.size ? `Favorites: ${favorites.size}` : '',
+        comparedKey ? `Comparing: ${comparedKey.split(':')[1] || comparedKey}` : '',
+        missingRecipeQuotes ? `Incomplete quotes in ${skill}: ${missingRecipeQuotes}` : ''
+      ].filter(Boolean);
+      $('status').textContent = parts.join(' · ');
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server HTTP ' + res.status);
+        state = await res.json();
+        render();
+      } catch (e) {
+        $('status').textContent = 'Cannot connect to price server: ' + e.message;
+        render();
+      }
+      const isBusy = !!state?.refreshing;
+      $('refresh').disabled = isBusy;
+      if ($('pvm-refresh')) $('pvm-refresh').disabled = isBusy;
+      if (!isBusy) {
+        $('refresh').textContent = 'Refresh prices now';
+        if ($('pvm-refresh')) $('pvm-refresh').textContent = 'Refresh prices now';
+      }
+    }
+
+    async function triggerRefresh() {
+      $('refresh').disabled = true;
+      $('refresh').textContent = 'Refreshing…';
+      if ($('pvm-refresh')) {
+        $('pvm-refresh').disabled = true;
+        $('pvm-refresh').textContent = 'Refreshing…';
+      }
+      $('status').textContent = 'Refreshing prices…';
+      if ($('pvm-status')) $('pvm-status').textContent = 'Refreshing prices…';
+      try {
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        if (!res.ok && res.status !== 409) throw new Error('Refresh HTTP ' + res.status);
+      } catch (e) {
+        $('status').textContent = 'Refresh error: ' + e.message;
+      } finally {
+        $('refresh').textContent = 'Refresh prices now';
+        $('refresh').disabled = false;
+        if ($('pvm-refresh')) {
+          $('pvm-refresh').textContent = 'Refresh prices now';
+          $('pvm-refresh').disabled = false;
+        }
+        await poll();
+      }
+    }
+
+    $('refresh').addEventListener('click', triggerRefresh);
+    $('pvm-refresh').addEventListener('click', triggerRefresh);
+
+    document.querySelectorAll('[data-domain]').forEach((btn) => {
+      btn.addEventListener('click', () => setDomain(btn.getAttribute('data-domain')));
+    });
+
+    $('skill-select').addEventListener('change', (e) => {
+      setActiveSkill(e.target.value);
+      render();
+    });
+
+    $('pvm-tier-select').addEventListener('change', (e) => {
+      pvmTier = e.target.value;
+      selectedPvmName = null;
+      savePrefs();
+      render();
+    });
+
+    $('pin-compare').addEventListener('click', () => {
+      if (!currentInspectedRow) return;
+      comparedKey = comparedKey === currentInspectedRow.rowKey ? null : currentInspectedRow.rowKey;
+      render();
+    });
+
+    $('reset-filters').addEventListener('click', resetDefaults);
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        (domain === 'pvm' ? $('pvm-search') : $('search'))?.focus();
+      }
+    });
+
+    $('copy-buylist').addEventListener('click', async () => {
+      const r = currentInspectedRow;
+      if (!r || !r.completeQuotes) return;
+      const mult = Number.isFinite(r.maxActionsFromLimits) && r.maxActionsFromLimits > 0 ? r.maxActionsFromLimits : 1000;
+      const label = Number.isFinite(r.maxActionsFromLimits) ? `4h GE limit (${mult.toLocaleString('en-US')} actions)` : `1,000-action batch`;
+      const lines = r.ingDetails.map((ing) => `- ${itemName(ing.id)}: ${Math.round(ing.qty * mult).toLocaleString('en-US')} @ ~${money(ing.unitPrice)} gp/ea`);
+      const text = `${r.name} — ${label}\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('status').textContent = `Copied GE buy list for ${r.name}.`;
+      } catch (_) {
+        $('status').textContent = text;
+      }
+    });
+
+    $('copy-pvm-supplies').addEventListener('click', async () => {
+      const r = currentInspectedPvm;
+      if (!r) return;
+      const lines = r.supplyDetails.length
+        ? r.supplyDetails.map((s) => `- ${itemName(s.id)}: ${Math.ceil(s.qty * r.kph).toLocaleString('en-US')} (~${money(s.total * r.kph)} gp)`)
+        : ['- No tradeable consumables required'];
+      const text = `${r.name} — 1-Hour Supplies (${r.kph.toFixed(1)} kills/hr)\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('pvm-status').textContent = `Copied 1-hour supply list for ${r.name}.`;
+      } catch (_) {
+        $('pvm-status').textContent = text;
+      }
+    });
+
+    $('export-csv').addEventListener('click', () => {
+      if (!lastComputedRows.length) return;
+      const headers = ['Rank', 'Skill', 'Method', 'Level', 'GP/hr', 'XP/hr', 'Cost/action', 'Profit/action', 'GP/XP', '4h Stock', '24h Volume'];
+      const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+      const lines = [
+        headers.map(esc).join(','),
+        ...lastComputedRows.map((r, i) => [
+          i + 1,
+          r.skill,
+          r.name,
+          r.lvl,
+          Math.round(r.gph),
+          Math.round(r.xph),
+          Math.round(r.cost),
+          Math.round(r.profit),
+          r.gpXp !== null ? r.gpXp.toFixed(2) : '',
+          r.stock4h !== null ? Math.round(r.stock4h) : '',
+          r.outVol24h
+        ].map(esc).join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `osrs-${skill.toLowerCase()}-profits.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $('copy-summary').addEventListener('click', async () => {
+      const top = lastComputedRows.slice(0, 3);
+      if (!top.length) return;
+      const lines = top.map((r, i) => `#${i + 1} [${r.skill}] ${r.name}: ${money(r.gph)} gp/hr (${signedMoney(r.profit)}/action, ${money(r.xph)} xp/hr)`);
+      const text = `${skill} Top Methods:\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('status').textContent = `Copied top ${top.length} ${skill} methods to clipboard.`;
+      } catch (_) {
+        $('status').textContent = text;
+      }
+    });
+
+    $('pvm-copy-top').addEventListener('click', async () => {
+      const top = lastComputedPvm.slice(0, 3);
+      if (!top.length) return;
+      const lines = top.map((r, i) => `#${i + 1} ${r.name}: ${money(r.netGph)} gp/hr (${r.kph.toFixed(1)} kills/hr, ${signedMoney(r.netKill)}/kill)`);
+      const text = `Top PvM Money Makers:\n` + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        $('pvm-status').textContent = `Copied top ${top.length} PvM encounters to clipboard.`;
+      } catch (_) {
+        $('pvm-status').textContent = text;
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.getAttribute('data-preset')));
+    });
+
+    document.querySelectorAll('th.sortable[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort');
+        if (sortKey === key) {
+          sortAsc = !sortAsc;
+        } else {
+          sortKey = key;
+          sortAsc = false;
+        }
+        savePrefs();
+        render();
+      });
+    });
+
+    document.querySelectorAll('th.sortable-pvm[data-pvmsort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-pvmsort');
+        if (pvmSortKey === key) {
+          pvmSortAsc = !pvmSortAsc;
+        } else {
+          pvmSortKey = key;
+          pvmSortAsc = false;
+        }
+        savePrefs();
+        render();
+      });
+    });
+
+    [...INPUT_KEYS, ...CHECK_KEYS, 'search'].forEach((k) => {
+      const el = $(k);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (k !== 'search') savePrefs();
+        render();
+      });
+    });
+
+    [...PVM_INPUT_KEYS, ...PVM_CHECK_KEYS, 'pvm-search'].forEach((k) => {
+      const el = $(k);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (k !== 'pvm-search') savePrefs();
+        render();
+      });
+    });
+
+    poll();
+    setInterval(poll, 30000);
+  })();
+  </script>
+</body>
+</html>
