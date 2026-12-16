@@ -24,22 +24,8 @@
       --accent-hi:#3e8563
     }
     *{box-sizing:border-box}
-    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh;position:relative;overflow-x:hidden}
-    main{max-width:1300px;margin:auto;position:relative;z-index:2}
-
-    #rs-walkers{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1;overflow:hidden}
-    .walker{position:absolute;left:0;top:0;will-change:transform;opacity:.92;filter:drop-shadow(0 3px 6px rgba(0,0,0,.75))}
-    .walker.monster-entity .walker-bubble{color:#ffb3b3;border-color:rgba(255,148,148,.55)}
-    .walker-inner{display:flex;flex-direction:column;align-items:center;animation:rsBob var(--bob,0.65s) ease-in-out infinite}
-    .walker.flip .walker-sprite{transform:scaleX(-1)}
-    .walker-bubble{font-size:10px;font-weight:700;color:var(--sun);background:rgba(12,20,16,.92);border:1px solid rgba(255,226,154,.45);padding:1px 6px;border-radius:999px;margin-bottom:2px;white-space:nowrap;letter-spacing:.02em}
-    .walker-leg-l{transform-box:fill-box;transform-origin:center top;animation:rsLegA var(--bob,0.65s) ease-in-out infinite}
-    .walker-leg-r{transform-box:fill-box;transform-origin:center top;animation:rsLegB var(--bob,0.65s) ease-in-out infinite}
-    .walker-wing{transform-box:fill-box;transform-origin:right center;animation:rsWing var(--bob,0.65s) ease-in-out infinite}
-    @keyframes rsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-    @keyframes rsLegA{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
-    @keyframes rsLegB{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
-    @keyframes rsWing{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+    body{background:var(--bg-grad);color:var(--txt);margin:0;padding:20px;min-height:100vh}
+    main{max-width:1300px;margin:auto}
 
     .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
     .title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
@@ -53,7 +39,7 @@
     .preset-btn{padding:7px 12px;font-size:13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
     .preset-btn:hover{border-color:var(--sun);color:var(--sun)}
 
-    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;position:relative;z-index:5}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
     button{font:inherit;cursor:pointer;color:var(--txt);border:1px solid var(--line-hi);background:var(--accent);border-radius:9px;padding:9px 14px;transition:background .15s,border-color .15s,transform .08s}
     button:hover:not(:disabled){background:var(--accent-hi);border-color:var(--sun)}
     button:active:not(:disabled){transform:translateY(1px)}
@@ -116,147 +102,6 @@
   </style>
 </head>
 <body>
-  <div id="rs-walkers" aria-hidden="true"></div>
-
-  <script>
-  (() => {
-    try {
-      const layer = document.getElementById('rs-walkers');
-      if (!layer) return;
-
-      const roster = [
-        { kind: 'adventurer', helm: '#8fa3b8', cape: '#c92a2a', armor: '#647d96', leg: '#3c4650', bubble: '99 Smithing!' },
-        { kind: 'adventurer', helm: '#3b8c52', cape: '#f0b429', armor: '#2e6e40', leg: '#473628', bubble: 'Buying coal' },
-        { kind: 'adventurer', helm: '#634eb8', cape: '#9b51e0', armor: '#473787', leg: '#2e264d', bubble: 'Superglass Make' },
-        { kind: 'adventurer', helm: '#b58d26', cape: '#e03e32', armor: '#cfa534', leg: '#594b2d', bubble: 'Wave:flash2:!' },
-        { kind: 'adventurer', helm: '#8c6948', cape: '#4b8c60', armor: '#6b4f35', leg: '#3b2d20', bubble: 'Yew longbows' },
-        { kind: 'adventurer', helm: '#4d7399', cape: '#e69d35', armor: '#385573', leg: '#27384a', bubble: 'Karambwans' },
-        { kind: 'monster', monsterType: 'goblin', bubble: 'Grrr!' },
-        { kind: 'monster', monsterType: 'skeleton', bubble: 'Rattle bones!' },
-        { kind: 'monster', monsterType: 'demon', bubble: 'Smite!' },
-        { kind: 'monster', monsterType: 'dragon', bubble: 'ROAR!' }
-      ];
-
-      function spriteHtml(p) {
-        if (p.kind !== 'monster') {
-          return `<svg class="walker-sprite" width="28" height="42" viewBox="0 0 28 42" shape-rendering="crispEdges">
-            <polygon points="6,13 11,13 9,31 4,31" fill="${p.cape}"/>
-            <rect class="walker-leg-l" x="9" y="28" width="4" height="11" fill="${p.leg}"/>
-            <rect class="walker-leg-r" x="15" y="28" width="4" height="11" fill="${p.leg}"/>
-            <rect x="10" y="14" width="9" height="14" fill="${p.armor}"/>
-            <rect x="10" y="5" width="9" height="8" fill="#f0c295"/>
-            <rect x="9" y="3" width="11" height="4" fill="${p.helm}"/>
-            <rect x="9" y="5" width="2" height="5" fill="${p.helm}"/>
-          </svg>`;
-        }
-        if (p.monsterType === 'goblin') {
-          return `<svg class="walker-sprite" width="30" height="40" viewBox="0 0 30 40" shape-rendering="crispEdges">
-            <rect class="walker-leg-l" x="10" y="27" width="4" height="10" fill="#5e9e38"/>
-            <rect class="walker-leg-r" x="16" y="27" width="4" height="10" fill="#5e9e38"/>
-            <rect x="9" y="15" width="12" height="12" fill="#6b4423"/>
-            <rect x="8" y="6" width="14" height="9" fill="#78c248"/>
-            <polygon points="8,8 3,6 8,11" fill="#78c248"/>
-            <polygon points="22,8 27,6 22,11" fill="#78c248"/>
-            <rect x="11" y="9" width="2" height="2" fill="#e63946"/>
-            <rect x="17" y="9" width="2" height="2" fill="#e63946"/>
-          </svg>`;
-        }
-        if (p.monsterType === 'skeleton') {
-          return `<svg class="walker-sprite" width="28" height="42" viewBox="0 0 28 42" shape-rendering="crispEdges">
-            <rect class="walker-leg-l" x="10" y="27" width="3" height="12" fill="#e6e2d3"/>
-            <rect class="walker-leg-r" x="15" y="27" width="3" height="12" fill="#e6e2d3"/>
-            <rect x="10" y="14" width="8" height="13" fill="#d6d1c1"/>
-            <rect x="11" y="16" width="6" height="2" fill="#2b2d2f"/>
-            <rect x="11" y="20" width="6" height="2" fill="#2b2d2f"/>
-            <rect x="9" y="4" width="10" height="9" fill="#ece8d9"/>
-            <rect x="11" y="7" width="2" height="2" fill="#1d1f21"/>
-            <rect x="15" y="7" width="2" height="2" fill="#1d1f21"/>
-          </svg>`;
-        }
-        if (p.monsterType === 'demon') {
-          return `<svg class="walker-sprite" width="34" height="46" viewBox="0 0 34 46" shape-rendering="crispEdges">
-            <rect class="walker-leg-l" x="11" y="30" width="4" height="12" fill="#a82424"/>
-            <rect class="walker-leg-r" x="19" y="30" width="4" height="12" fill="#a82424"/>
-            <rect x="10" y="15" width="14" height="15" fill="#bd2a2a"/>
-            <polygon points="10,16 4,21 10,24" fill="#8f1d1d"/>
-            <rect x="11" y="5" width="12" height="9" fill="#cf3232"/>
-            <polygon points="11,5 8,0 14,5" fill="#d9d4c7"/>
-            <polygon points="23,5 26,0 20,5" fill="#d9d4c7"/>
-            <rect x="13" y="8" width="2" height="2" fill="#ffe29a"/>
-            <rect x="19" y="8" width="2" height="2" fill="#ffe29a"/>
-          </svg>`;
-        }
-        return `<svg class="walker-sprite" width="42" height="44" viewBox="0 0 42 44" shape-rendering="crispEdges">
-          <polygon class="walker-wing" points="18,16 6,5 12,21" fill="#2d7a47"/>
-          <rect class="walker-leg-l" x="15" y="29" width="4" height="11" fill="#296e40"/>
-          <rect class="walker-leg-r" x="23" y="29" width="4" height="11" fill="#296e40"/>
-          <rect x="14" y="16" width="15" height="13" fill="#389456"/>
-          <polygon points="14,22 3,26 14,27" fill="#389456"/>
-          <rect x="26" y="10" width="11" height="9" fill="#3da35e"/>
-          <polygon points="27,10 25,5 30,10" fill="#d9d4c7"/>
-          <rect x="32" y="12" width="2" height="2" fill="#ffd27d"/>
-        </svg>`;
-      }
-
-      const walkers = [];
-      function build() {
-        layer.innerHTML = '';
-        walkers.length = 0;
-        const vw = Math.max(360, window.innerWidth || 1200);
-        const vh = Math.max(480, window.innerHeight || 800);
-        roster.forEach((p, idx) => {
-          const el = document.createElement('div');
-          el.className = p.kind === 'monster' ? 'walker monster-entity' : 'walker';
-          const dir = idx % 2 === 0 ? 1 : -1;
-          const speed = 24 + ((idx * 7) % 28);
-          el.style.setProperty('--bob', (0.54 + (idx % 3) * 0.12).toFixed(2) + 's');
-          if (dir < 0) el.classList.add('flip');
-          el.innerHTML = `<div class="walker-inner"><span class="walker-bubble">${p.bubble}</span>${spriteHtml(p)}</div>`;
-          layer.appendChild(el);
-          const x = ((idx + 0.5) / roster.length) * vw;
-          const y = Math.min(vh - 80, Math.max(90, ((idx + 0.65) / roster.length) * (vh - 120)));
-          el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-          walkers.push({ el, kind: p.kind, x, y, dir, speed });
-        });
-        sync();
-      }
-
-      function sync() {
-        const showAdv = document.getElementById('walkersToggle')?.checked ?? true;
-        const showMon = document.getElementById('monstersToggle')?.checked ?? true;
-        walkers.forEach((w) => {
-          w.el.style.display = (w.kind === 'monster' ? showMon : showAdv) ? 'block' : 'none';
-        });
-      }
-
-      window.__rsWalkersSync = sync;
-      window.__rsWalkersCount = () => walkers.filter((w) => w.el.style.display !== 'none').length;
-      window.__rsWalkersTotal = () => walkers.length;
-
-      build();
-      window.addEventListener('resize', build);
-
-      let prev = performance.now();
-      function tick(now) {
-        const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000));
-        prev = now;
-        const showAdv = document.getElementById('walkersToggle')?.checked ?? true;
-        const showMon = document.getElementById('monstersToggle')?.checked ?? true;
-        const vw = Math.max(360, window.innerWidth || 1200);
-        for (const w of walkers) {
-          if (!(w.kind === 'monster' ? showMon : showAdv)) continue;
-          w.x += w.dir * w.speed * dt;
-          if (w.dir > 0 && w.x > vw + 40) w.x = -55;
-          if (w.dir < 0 && w.x < -55) w.x = vw + 40;
-          w.el.style.transform = `translate3d(${w.x.toFixed(1)}px,${w.y.toFixed(1)}px,0)`;
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    } catch (_) {}
-  })();
-  </script>
-
   <main>
     <div class="topbar">
       <div>
@@ -331,4 +176,111 @@
           </select>
         </label>
         <label>Herblore dose view
-          <select id
+          <select id="dosemode">
+            <option value="as_is" selected>As listed ((3) / (4) dose)</option>
+            <option value="per_dose">Per-dose value (x3 / x4)</option>
+          </select>
+        </label>
+        <label>BF coffer fee / hr (gp)<input id="cofferfee" type="number" min="0" max="500000" step="100" value="0"></label>
+        <label>Search method<input id="search" type="search" placeholder="Filter by item or method…"></label>
+      </div>
+      <div class="row">
+        <label class="check-pill"><input type="checkbox" id="doublemould"> Double ammo mould (8 cballs)</label>
+        <label class="check-pill"><input type="checkbox" id="coalbag"> Coal bag / fast BF pace</label>
+        <label class="check-pill"><input type="checkbox" id="gauntlets"> Cooking gauntlets</label>
+        <label class="check-pill"><input type="checkbox" id="profitable" checked> Profitable only</label>
+        <label class="check-pill"><input type="checkbox" id="nearbreakeven"> Minor loss (&le;250 gp)</label>
+        <button id="refresh" type="button">Refresh prices now</button>
+        <button id="copy-summary" type="button">Copy top 3</button>
+      </div>
+      <div id="status" class="minor" role="status" aria-live="polite" style="margin-top:8px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="table-head">
+        <h2 id="heading" style="margin:0">Smithing profit leaderboard</h2>
+        <span class="minor" id="row-count">0 methods shown</span>
+      </div>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Method</th>
+              <th class="sortable" data-sort="gph">GP/hr ↕</th>
+              <th class="sortable" data-sort="xph">XP/hr ↕</th>
+              <th class="sortable" data-sort="cost">Cost/action ↕</th>
+              <th class="sortable" data-sort="profit">Profit/action ↕</th>
+              <th class="sortable" data-sort="gpXp">GP/XP ↕</th>
+              <th class="sortable" data-sort="alchNet">Alch Net ↕</th>
+              <th class="sortable" data-sort="stock4h">4h Stock ↕</th>
+              <th>Stack</th>
+              <th class="sortable" data-sort="limitHours">Limit hrs ↕</th>
+              <th class="sortable" data-sort="maxSpread">Spread / Age ↕</th>
+            </tr>
+          </thead>
+          <tbody id="results">
+            <tr><td colspan="12">Checking GE price availability…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inspector" id="inspector" hidden>
+        <div class="inspector-top">
+          <div>
+            <h3 id="insp-title" style="margin:0 0 4px">Method Inspector</h3>
+            <div class="minor" id="insp-meta"></div>
+          </div>
+          <div class="spark-box">
+            <div class="spark-label">
+              <span>24h Output High Price</span>
+              <span id="spark-range">—</span>
+            </div>
+            <svg id="spark-svg" viewBox="0 0 240 46" width="100%" height="46" role="img" aria-label="24-hour output price sparkline">
+              <text x="120" y="27" text-anchor="middle" fill="#9fb8a6" font-size="11">Select a row to load history</text>
+            </svg>
+          </div>
+        </div>
+        <div class="inspector-grid" id="insp-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel notes-grid">
+      <div>
+        <h3>Market &amp; Calculation Notes</h3>
+        <ul>
+          <li><strong>Execution modes:</strong> <em>Instant</em> buys ingredients at ask/selling prices and sells output at bid/buying prices; <em>Slow</em> models resting GE offers.</li>
+          <li><strong>GE tax:</strong> 2% seller tax per item sold (rounded down, capped at 5,000,000 gp per item; items under 50 gp are untaxed).</li>
+          <li><strong>Expanded recipes:</strong> Includes gem cutting, Superglass Make, broad/adamant/rune bolts, dart tips, bars, anvil items, potions, bows, and cooking.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference Links &amp; Uptime</h3>
+        <ul>
+          <li><strong>Keep-alive tip:</strong> Ping <code>/ping</code> every 10–14 minutes with a free uptime monitor so Render stays warm between 15-minute refreshes.</li>
+          <li><strong>OSRS Wiki calculators:</strong>
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Smithing/Bars">Smithing</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Herblore/Potions">Herblore</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Crafting">Crafting</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Fletching">Fletching</a> ·
+            <a class="link" target="_blank" rel="noopener" href="https://oldschool.runescape.wiki/w/Calculator:Cooking">Cooking</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => Math.round(n).toLocaleString('en-US');
+    const signedMoney = (n) => (n > 0 ? '+' : '') + Math.round(n).toLocaleString('en-US');
+    const int = (id, min, max, def) => {
+      const el = $(id);
+      if (!el) return def;
+      const v = el.value;
+      const n = Number(v);
+      return v.trim() !== '' && Number.isFinite(n) && n >= min && n <= max ? n : def;
+    };
+    const quoteAgeMinutes = (obs) => Math.max(0
