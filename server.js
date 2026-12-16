@@ -95,8 +95,23 @@ const pvmMethods = [
     defaultKph: 32,
     uniqueSharePct: 6,
     wikiSlug: 'Money_making_guide/Killing_Vorkath',
+    gear: {
+      weapon: 'Dragon hunter lance',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Helm of neitiznot / Serpentine',
+      body: 'Bandos chestplate / Torva',
+      legs: 'Bandos tassets / Torva',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Salve amulet (ei) + Void/Melee swap'
+    },
     notes: 'Steady non-unique loot (Superior dragon bones + blue d\'hide + rune alchs); low variance.',
-    loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+    loot: [
+      { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+      { id: 1751, qty: 2, rate: '~1/12', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+      { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+    ],
     flatGpPerKill: 26000,
     supplies: [[12695, 0.15], [3024, 0.25], [391, 1.5], [11951, 0.08]]
   },
@@ -107,8 +122,24 @@ const pvmMethods = [
     defaultKph: 28,
     uniqueSharePct: 6,
     wikiSlug: 'Money_making_guide/Killing_Vorkath',
+    gear: {
+      weapon: 'Dragon hunter crossbow',
+      shield: 'Anti-dragonfire shield / Ward',
+      helm: 'Elite void ranger helm',
+      body: 'Elite void top / Karil',
+      legs: 'Elite void robe / Karil',
+      neck: 'Salve amulet (ei)',
+      boots: 'Pegasian boots',
+      special: 'Ruby & Diamond dragon bolts (e)'
+    },
     notes: 'Ruby & diamond dragon bolts (e) + Salve (ei); very consistent profit per trip.',
-    loot: [[22124, 2], [1751, 2], [1127, 0.25], [1615, 0.15]],
+    loot: [
+      { id: 22124, qty: 2, rate: '100%', category: 'Regular' },
+      { id: 21944, qty: 3.5, rate: '~1/18', category: 'Regular' },
+      { id: 21946, qty: 3.5, rate: '~1/18', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' },
+      { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+    ],
     flatGpPerKill: 26000,
     supplies: [[2444, 0.15], [3024, 0.3], [391, 1.8], [21944, 3], [21946, 3], [11951, 0.08]]
   },
@@ -119,8 +150,23 @@ const pvmMethods = [
     defaultKph: 27,
     uniqueSharePct: 38,
     wikiSlug: 'Money_making_guide/Killing_the_Alchemical_Hydra',
+    gear: {
+      weapon: 'Dragon hunter crossbow / Bowfa',
+      shield: 'Buckler / Dragonfire ward',
+      helm: 'Slayer helmet (i)',
+      body: 'Karil / Armadyl / Masori',
+      legs: 'Karil / Armadyl / Masori',
+      neck: 'Necklace of anguish',
+      boots: 'Pegasian boots',
+      special: 'Blowpipe / Dragon claws spec'
+    },
     notes: 'Hydra bones + alchs cover supplies; Hydra claw & leather carry long-term EV.',
-    loot: [[22786, 2], [536, 1.2], [1127, 0.45], [565, 65]],
+    loot: [
+      { id: 22786, qty: 2, rate: '100%', category: 'Regular' },
+      { id: 536, qty: 1.2, rate: '~1/15', category: 'Regular' },
+      { id: 565, qty: 65, rate: '~1/12', category: 'Regular' },
+      { id: 1127, qty: 0.45, rate: '~1/24', category: 'Alch' }
+    ],
     flatGpPerKill: 68000,
     supplies: [[2444, 0.12], [2434, 0.45], [385, 1.0]]
   },
@@ -131,8 +177,22 @@ const pvmMethods = [
     defaultKph: 23,
     uniqueSharePct: 48,
     wikiSlug: 'Money_making_guide/Killing_the_Phantom_Muspah',
+    gear: {
+      weapon: 'Bow of faerdhinen / Tbow',
+      shield: 'Crystal / Book of dead',
+      helm: 'Crystal helm / Masori',
+      body: 'Crystal body / Masori',
+      legs: 'Crystal legs / Masori',
+      neck: 'Necklace of anguish',
+      boots: 'Pegasian boots',
+      special: 'Ancient sceptre / Shadow swap'
+    },
     notes: 'Ancient essence every kill plus high-value Venator shard (1/100) EV.',
-    loot: [[27616, 1050], [1127, 0.35], [566, 95]],
+    loot: [
+      { id: 27616, qty: 1050, rate: '100%', category: 'Regular' },
+      { id: 566, qty: 95, rate: '~1/14', category: 'Regular' },
+      { id: 1127, qty: 0.35, rate: '~1/30', category: 'Alch' }
+    ],
     flatGpPerKill: 95000,
     supplies: [[2444, 0.16], [3024, 0.4], [391, 1.6]]
   },
@@ -143,8 +203,23 @@ const pvmMethods = [
     defaultKph: 30,
     uniqueSharePct: 24,
     wikiSlug: 'Money_making_guide/Killing_Zulrah',
+    gear: {
+      weapon: 'Twisted bow / Trident / Shadow',
+      shield: 'Spirit shield / Elidinis ward',
+      helm: 'Serpentine helm / Ancestral',
+      body: 'Masori / Ancestral top',
+      legs: 'Masori / Ancestral robe',
+      neck: 'Anguish / Occult necklace',
+      boots: 'Pegasian / Eternal boots',
+      special: 'Ring of suffering (ri)'
+    },
     notes: 'Guaranteed Zulrah\'s scales every kill; high supply burn if using Zul-andra teleports.',
-    loot: [[12934, 210], [1747, 1.2], [562, 60], [560, 45]],
+    loot: [
+      { id: 12934, qty: 210, rate: '100%', category: 'Regular' },
+      { id: 562, qty: 60, rate: '~1/16', category: 'Regular' },
+      { id: 560, qty: 45, rate: '~1/16', category: 'Regular' },
+      { id: 1747, qty: 1.2, rate: '~1/18', category: 'Regular' }
+    ],
     flatGpPerKill: 42000,
     supplies: [[12938, 0.35], [12913, 0.15], [391, 1.8], [2434, 0.25], [2444, 0.15]]
   },
@@ -155,8 +230,23 @@ const pvmMethods = [
     defaultKph: 6,
     uniqueSharePct: 52,
     wikiSlug: 'Money_making_guide/Corrupted_Gauntlet',
+    gear: {
+      weapon: 'Corrupted halberd & bow/staff',
+      shield: 'None (Crystal items)',
+      helm: 'Corrupted helm (T1/T2)',
+      body: 'Corrupted body (T1/T2)',
+      legs: 'Corrupted legs (T1/T2)',
+      neck: 'None required',
+      boots: 'None required',
+      special: 'Rigour + Piety + Mystic Might'
+    },
     notes: 'Zero supply cost; ~2.0M/hr in regular rune/gem drops plus Enhanced crystal weapon seed EV.',
-    loot: [[1127, 1.4], [1615, 0.8], [565, 180], [560, 140]],
+    loot: [
+      { id: 1127, qty: 1.4, rate: '~1/8', category: 'Alch' },
+      { id: 1615, qty: 0.8, rate: '~1/12', category: 'Regular' },
+      { id: 565, qty: 180, rate: '~1/6', category: 'Regular' },
+      { id: 560, qty: 140, rate: '~1/6', category: 'Regular' }
+    ],
     flatGpPerKill: 410000,
     supplies: []
   },
@@ -167,10 +257,291 @@ const pvmMethods = [
     defaultKph: 55,
     uniqueSharePct: 68,
     wikiSlug: 'Money_making_guide/Killing_demonic_gorillas',
+    gear: {
+      weapon: 'Arclight / Fang + Blowpipe/Bowfa',
+      shield: 'Dragon defender / Buckler',
+      helm: 'Slayer helmet (i)',
+      body: 'Bandos + Masori/Karil switch',
+      legs: 'Bandos + Masori/Karil switch',
+      neck: 'Torture + Anguish switch',
+      boots: 'Primordial / Pegasian',
+      special: '3-style prayer & gear swaps'
+    },
     notes: 'High variance: Zenyte shards (1/300) make up ~68% of long-term profit.',
-    loot: [[532, 1], [1127, 0.18], [563, 18]],
+    loot: [
+      { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 563, qty: 18, rate: '~1/15', category: 'Regular' },
+      { id: 1127, qty: 0.18, rate: '~1/50', category: 'Alch' }
+    ],
     flatGpPerKill: 66000,
     supplies: [[12695, 0.08], [2444, 0.08], [2434, 0.25], [385, 1.1]]
+  },
+  {
+    name: 'General Graardor (Bandos GWD)',
+    tier: 'Mid-Game',
+    combatReq: '90+ Combat · GWD',
+    defaultKph: 18,
+    uniqueSharePct: 64,
+    wikiSlug: 'Money_making_guide/Killing_General_Graardor',
+    gear: {
+      weapon: 'Bow of faerdhinen / Fang',
+      shield: 'Crystal shield / Defender',
+      helm: 'Crystal helm / Torva',
+      body: 'Crystal body / Bandos',
+      legs: 'Crystal legs / Bandos',
+      neck: 'Necklace of anguish / Torture',
+      boots: 'Pegasian / Primordial',
+      special: '6:0 or 7:0 altar-door / Blood barrage'
+    },
+    notes: 'Bandos chestplate, tassets, boots, and hilt drive long-term profit; minion drops add steady coins.',
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 565, qty: 55, rate: '~1/16', category: 'Regular' },
+      { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' },
+      { id: 1615, qty: 0.12, rate: '~1/80', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 74000,
+    supplies: [[2444, 0.15], [3024, 0.45], [391, 1.5], [12913, 0.1]]
+  },
+  {
+    name: 'Commander Zilyana (Saradomin GWD)',
+    tier: 'Mid-Game',
+    combatReq: '90+ Combat · GWD',
+    defaultKph: 20,
+    uniqueSharePct: 62,
+    wikiSlug: 'Money_making_guide/Killing_Commander_Zilyana',
+    gear: {
+      weapon: 'Bow of faerdhinen / Twisted bow',
+      shield: 'Crystal shield / Buckler',
+      helm: 'Crystal helm / Masori',
+      body: 'Crystal body / Masori',
+      legs: 'Crystal legs / Masori',
+      neck: 'Necklace of anguish',
+      boots: 'Pegasian boots',
+      special: 'Stamina kite-run around room'
+    },
+    notes: 'Saradomin hilt & Armadyl crossbow carry unique EV; rune/potion drops keep trips sustained.',
+    loot: [
+      { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 560, qty: 50, rate: '~1/16', category: 'Regular' },
+      { id: 563, qty: 65, rate: '~1/16', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/40', category: 'Alch' }
+    ],
+    flatGpPerKill: 69000,
+    supplies: [[2444, 0.14], [3024, 0.4], [391, 1.4]]
+  },
+  {
+    name: 'Kree\'arra (Armadyl GWD)',
+    tier: 'Endgame',
+    combatReq: '95+ Combat · GWD',
+    defaultKph: 15,
+    uniqueSharePct: 66,
+    wikiSlug: 'Money_making_guide/Killing_Kree%27arra',
+    gear: {
+      weapon: 'Bow of faerdhinen / Twisted bow',
+      shield: 'Twisted buckler / Crystal shield',
+      helm: 'Crystal helm / Masori mask',
+      body: 'Crystal body / Masori top',
+      legs: 'Crystal legs / Masori chaps',
+      neck: 'Necklace of anguish',
+      boots: 'Pegasian boots',
+      special: 'Chinchompas on minions + Blood barrage'
+    },
+    notes: 'Armadyl helmet, chestplate, chainskirt, and hilt make up the bulk of long-term value.',
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 565, qty: 60, rate: '~1/16', category: 'Regular' },
+      { id: 1127, qty: 0.35, rate: '~1/28', category: 'Alch' },
+      { id: 1615, qty: 0.15, rate: '~1/65', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 92000,
+    supplies: [[2444, 0.16], [3024, 0.5], [391, 1.7]]
+  },
+  {
+    name: 'K\'ril Tsutsaroth (Zamorak GWD)',
+    tier: 'Mid-Game',
+    combatReq: '90+ Combat · GWD',
+    defaultKph: 19,
+    uniqueSharePct: 58,
+    wikiSlug: 'Money_making_guide/Killing_K%27ril_Tsutsaroth',
+    gear: {
+      weapon: 'Arclight / Emberlight / Bowfa',
+      shield: 'Dragon defender / Crystal shield',
+      helm: 'Slayer helmet (i) / Crystal helm',
+      body: 'Bandos / Crystal body',
+      legs: 'Bandos / Crystal legs',
+      neck: 'Amulet of torture / Anguish',
+      boots: 'Primordial / Pegasian',
+      special: 'Greater demon task + Zamorakian spear/staff'
+    },
+    notes: 'Zamorakian spear, Staff of the dead, and Zamorak hilt drive profit; strong rune/brew drops.',
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 565, qty: 50, rate: '~1/16', category: 'Regular' },
+      { id: 1127, qty: 0.3, rate: '~1/32', category: 'Alch' },
+      { id: 6687, qty: 1.5, rate: '~1/15', category: 'Regular' }
+    ],
+    flatGpPerKill: 64000,
+    supplies: [[12695, 0.12], [3024, 0.4], [391, 1.5]]
+  },
+  {
+    name: 'Cerberus (91 Slayer)',
+    tier: 'Mid-Game',
+    combatReq: '91 Slayer · Hellhounds Task',
+    defaultKph: 42,
+    uniqueSharePct: 65,
+    wikiSlug: 'Money_making_guide/Killing_Cerberus',
+    gear: {
+      weapon: 'Arclight / Osmumten\'s fang',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Slayer helmet (i)',
+      body: 'Bandos chestplate',
+      legs: 'Bandos tassets',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Spectral spirit shield / Ghost prayer cycle'
+    },
+    notes: 'Primordial, Pegasian, and Eternal crystals (1/512 each) dominate EV; prayer-heavy boss.',
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 565, qty: 55, rate: '~1/18', category: 'Regular' },
+      { id: 1127, qty: 0.2, rate: '~1/45', category: 'Alch' },
+      { id: 1615, qty: 0.1, rate: '~1/90', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 58000,
+    supplies: [[12695, 0.1], [3024, 0.55], [391, 1.3]]
+  },
+  {
+    name: 'Abyssal Sire (85 Slayer)',
+    tier: 'Mid-Game',
+    combatReq: '85 Slayer · Abyssal Demons',
+    defaultKph: 28,
+    uniqueSharePct: 60,
+    wikiSlug: 'Money_making_guide/Killing_the_Abyssal_Sire',
+    gear: {
+      weapon: 'Arclight / Osmumten\'s fang',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Slayer helmet (i)',
+      body: 'Bandos chestplate',
+      legs: 'Bandos tassets',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Shadow barrage on vents + PoH pool'
+    },
+    notes: 'Unsired drops (Abyssal bludgeon, dagger) carry high EV alongside solid rune & herb drops.',
+    loot: [
+      { id: 565, qty: 75, rate: '~1/14', category: 'Regular' },
+      { id: 560, qty: 90, rate: '~1/14', category: 'Regular' },
+      { id: 1127, qty: 0.25, rate: '~1/36', category: 'Alch' }
+    ],
+    flatGpPerKill: 62000,
+    supplies: [[12695, 0.1], [2434, 0.3], [385, 1.1]]
+  },
+  {
+    name: 'Kalphite Queen',
+    tier: 'Beginner',
+    combatReq: '85+ Combat · Desert Hard',
+    defaultKph: 22,
+    uniqueSharePct: 30,
+    wikiSlug: 'Money_making_guide/Killing_the_Kalphite_Queen',
+    gear: {
+      weapon: 'Osmumten\'s fang / Blowpipe',
+      shield: 'Dragon defender / Buckler',
+      helm: 'Verac / Serpentine / Masori',
+      body: 'Bandos / Masori top',
+      legs: 'Bandos / Masori chaps',
+      neck: 'Torture / Anguish',
+      boots: 'Primordial / Pegasian',
+      special: 'Two phases (Melee / Ranged-Magic)'
+    },
+    notes: 'Steady rune/potion/grape drops; Kalphite princess & Dragon chainbody add occasional spikes.',
+    loot: [
+      { id: 565, qty: 45, rate: '~1/16', category: 'Regular' },
+      { id: 1127, qty: 0.28, rate: '~1/35', category: 'Alch' },
+      { id: 1149, qty: 0.04, rate: '~1/128', category: 'Unique / Rare' },
+      { id: 1615, qty: 0.12, rate: '~1/80', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 24000,
+    supplies: [[12695, 0.1], [2444, 0.1], [2434, 0.3], [385, 1.6]]
+  },
+  {
+    name: 'Sarachnis',
+    tier: 'Beginner',
+    combatReq: '75+ Combat · Mid-Level',
+    defaultKph: 48,
+    uniqueSharePct: 26,
+    wikiSlug: 'Money_making_guide/Killing_Sarachnis',
+    gear: {
+      weapon: 'Abyssal whip / Cudgel / Fang',
+      shield: 'Dragon defender',
+      helm: 'Helm of neitiznot',
+      body: 'Fighter torso / Bandos',
+      legs: 'Dragon / Bandos tassets',
+      neck: 'Amulet of fury / Torture',
+      boots: 'Dragon / Primordial boots',
+      special: 'Sarachnis cudgel + red spider eggs'
+    },
+    notes: 'Great beginner boss for red spiders\' eggs, rune items, and Sarachnis cudgel.',
+    loot: [
+      { id: 223, qty: 35, rate: '~1/10', category: 'Regular' },
+      { id: 562, qty: 45, rate: '~1/14', category: 'Regular' },
+      { id: 1127, qty: 0.12, rate: '~1/64', category: 'Alch' }
+    ],
+    flatGpPerKill: 16500,
+    supplies: [[12695, 0.06], [2434, 0.2], [379, 1.2]]
+  },
+  {
+    name: 'Dagannoth Rex (Safe-Spot)',
+    tier: 'Beginner',
+    combatReq: '70+ Combat · Fremennik Isles',
+    defaultKph: 45,
+    uniqueSharePct: 54,
+    wikiSlug: 'Money_making_guide/Killing_Dagannoth_Rex',
+    gear: {
+      weapon: 'Trident of the seas / Sanguinesti',
+      shield: 'Tome of fire / Book of darkness',
+      helm: 'Farseer / Ahrim hood',
+      body: 'Ahrim robetop / Mystic',
+      legs: 'Ahrim robeskirt / Mystic',
+      neck: 'Occult necklace',
+      boots: 'Infinity / Eternal boots',
+      special: 'Safe-spot spinolyp & Rex on ladder'
+    },
+    notes: 'Berserker ring & Warrior ring carry high EV; low supply usage when safe-spotting.',
+    loot: [
+      { id: 532, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 560, qty: 25, rate: '~1/16', category: 'Regular' },
+      { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 14000,
+    supplies: [[2434, 0.15], [379, 0.6]]
+  },
+  {
+    name: 'King Black Dragon',
+    tier: 'Beginner',
+    combatReq: '75+ Combat · Wilderness Cave',
+    defaultKph: 40,
+    uniqueSharePct: 32,
+    wikiSlug: 'Money_making_guide/Killing_the_King_Black_Dragon',
+    gear: {
+      weapon: 'Dragon hunter lance / Zamorakian hasta',
+      shield: 'Anti-dragonfire shield / Ward',
+      helm: 'Helm of neitiznot / Serpentine',
+      body: 'Bandos / Karil top',
+      legs: 'Bandos / Karil skirt',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Burning amulet tele + Super antifire'
+    },
+    notes: 'Classic dragon boss with dragon bones, black d\'hide, and Dragon pickaxe/visage chance.',
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 1747, qty: 2, rate: '~1/12', category: 'Regular' },
+      { id: 1127, qty: 0.14, rate: '~1/50', category: 'Alch' },
+      { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+    ],
+    flatGpPerKill: 11500,
+    supplies: [[12695, 0.08], [2434, 0.25], [385, 1.0], [11951, 0.06]]
   },
   {
     name: 'Brutal Black Dragons (77 Slayer)',
@@ -179,8 +550,23 @@ const pvmMethods = [
     defaultKph: 38,
     uniqueSharePct: 4,
     wikiSlug: 'Money_making_guide/Killing_brutal_black_dragons',
+    gear: {
+      weapon: 'Dragon hunter crossbow / Twisted bow',
+      shield: 'Anti-dragonfire shield / Buckler',
+      helm: 'Slayer helmet (i) / Masori',
+      body: 'Blessed d\'hide / Masori top',
+      legs: 'Blessed d\'hide / Masori chaps',
+      neck: 'Necklace of anguish',
+      boots: 'Pegasian / Dragon boots',
+      special: 'Protect from Magic + Ranged prayer'
+    },
     notes: 'Low-effort Catacombs Slayer/alt staple; Dragon bones + black d\'hide + rune alchs.',
-    loot: [[536, 1], [1747, 2], [1127, 0.14], [1149, 0.03]],
+    loot: [
+      { id: 536, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 1747, qty: 2, rate: '~1/10', category: 'Regular' },
+      { id: 1127, qty: 0.14, rate: '~1/50', category: 'Alch' },
+      { id: 1149, qty: 0.03, rate: '~1/128', category: 'Unique / Rare' }
+    ],
     flatGpPerKill: 8500,
     supplies: [[2444, 0.12], [2434, 0.3], [11951, 0.05]]
   },
@@ -191,8 +577,22 @@ const pvmMethods = [
     defaultKph: 52,
     uniqueSharePct: 0,
     wikiSlug: 'Money_making_guide/Killing_the_Giant_Mole',
+    gear: {
+      weapon: 'Osmumten\'s fang / Dragon hunter lance',
+      shield: 'Dragon defender / Avernic',
+      helm: 'Helm of neitiznot',
+      body: 'Bandos chestplate',
+      legs: 'Bandos tassets',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Falador shield 3 (Mole locator)'
+    },
     notes: 'Mole claws & skins trade to Wyson for bird nests; ultra-steady zero-RNG GP.',
-    loot: [[7416, 1], [7418, 2.2], [532, 1]],
+    loot: [
+      { id: 7416, qty: 1, rate: '100%', category: 'Regular' },
+      { id: 7418, qty: 2.2, rate: '100%', category: 'Regular' },
+      { id: 532, qty: 1, rate: '100%', category: 'Regular' }
+    ],
     flatGpPerKill: 9500,
     supplies: [[12695, 0.08], [2434, 0.22]]
   },
@@ -203,8 +603,23 @@ const pvmMethods = [
     defaultKph: 14,
     uniqueSharePct: 55,
     wikiSlug: 'Money_making_guide/Barrows',
+    gear: {
+      weapon: 'Trident / Blowpipe / Arclight',
+      shield: 'Book of darkness / Defender',
+      helm: 'Neitiznot / Slayer helm',
+      body: 'Ahrim / Karil / Bandos',
+      legs: 'Ahrim / Karil / Bandos',
+      neck: 'Occult / Torture',
+      boots: 'Boots of lightness / Primordial',
+      special: 'Barrows teleport + 86% reward potential'
+    },
     notes: '+50% runes from Morytania Hard diary; Barrows armor pieces add ~55% of chest EV.',
-    loot: [[562, 160], [560, 95], [565, 55], [4740, 22]],
+    loot: [
+      { id: 562, qty: 160, rate: '~1/3', category: 'Regular' },
+      { id: 560, qty: 95, rate: '~1/4', category: 'Regular' },
+      { id: 565, qty: 55, rate: '~1/5', category: 'Regular' },
+      { id: 4740, qty: 22, rate: '~1/4', category: 'Regular' }
+    ],
     flatGpPerKill: 48000,
     supplies: [[2434, 0.15], [379, 1.5]]
   },
@@ -215,8 +630,23 @@ const pvmMethods = [
     defaultKph: 95,
     uniqueSharePct: 2,
     wikiSlug: 'Money_making_guide/Killing_gargoyles',
+    gear: {
+      weapon: 'Abyssal whip / Guthan\'s warspear',
+      shield: 'Dragon defender',
+      helm: 'Slayer helmet (i) / Guthan helm',
+      body: 'Bandos / Guthan platebody',
+      legs: 'Bandos / Guthan chainskirt',
+      neck: 'Amulet of torture',
+      boots: 'Primordial boots',
+      special: 'Rock hammer / Granite hammer passive'
+    },
     notes: 'Classic AFK Slayer money maker with alchables, rune ores, and granite mauls.',
-    loot: [[451, 0.08], [449, 0.35], [560, 12], [562, 15]],
+    loot: [
+      { id: 451, qty: 0.08, rate: '~1/12', category: 'Regular' },
+      { id: 449, qty: 0.35, rate: '~1/3', category: 'Regular' },
+      { id: 560, qty: 12, rate: '~1/8', category: 'Regular' },
+      { id: 562, qty: 15, rate: '~1/8', category: 'Regular' }
+    ],
     flatGpPerKill: 7200,
     supplies: [[12695, 0.04]]
   }
@@ -226,7 +656,7 @@ const ids = [...new Set([
   NATURE_RUNE_ID,
   ASTRAL_RUNE_ID,
   ...recipes.flatMap((r) => [r.out, ...r.ingredients.map((x) => x[0])]),
-  ...pvmMethods.flatMap((p) => [...p.loot.map((x) => x[0]), ...p.supplies.map((x) => x[0])])
+  ...pvmMethods.flatMap((p) => [...p.loot.map((x) => x.id), ...p.supplies.map((x) => x[0])])
 ])];
 
 let lastAttempt = null;
@@ -272,7 +702,7 @@ async function fetchGeTrackerOne(id) {
     const res = await fetch('https://www.ge-tracker.com/api/items/' + id, {
       headers: {
         Accept: 'application/x.getracker.v2.1+json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.2'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3'
       },
       signal: controller.signal
     });
@@ -286,7 +716,7 @@ async function fetchGeTrackerOne(id) {
 async function fetchWikiLatestAnd24h(targetIds) {
   const headers = {
     Accept: 'application/json',
-    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.2 (osrs-profit-dashboard)'
+    'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3 (osrs-profit-dashboard)'
   };
   const c1 = new AbortController();
   const c2 = new AbortController();
@@ -344,7 +774,7 @@ async function getItemHistory(id) {
     const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/timeseries?timestep=1h&id=${id}`, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.2 (osrs-profit-dashboard)'
+        'User-Agent': 'OSRS-Skill-Profit-Monitor/3.3 (osrs-profit-dashboard)'
       },
       signal: controller.signal
     });
