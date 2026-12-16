@@ -257,7 +257,22 @@
           Tier / Category
           <select id="pvm-tier-select">
             <option value="All">All Encounters (Raids, Colosseum &amp; Bosses)</option>
-            <option value="Raids">Raids &amp; Fortis Colosseum</option>
+            const normalizeTierChoice = (raw) => {
+  const norm = normalizeText(String(raw || '').replace(/&amp;/g, '&'));
+  if (!norm || norm === 'all') return 'All';
+  if (
+    norm === 'raids' ||
+    norm === 'raids & fortis colosseum' ||
+    norm === 'fortis colosseum' ||
+    norm === 'colosseum'
+  ) {
+    return 'Raids & Fortis Colosseum';
+  }
+  if (norm === 'endgame') return 'Endgame';
+  if (norm === 'mid-game' || norm === 'midgame') return 'Mid-Game';
+  if (norm === 'beginner') return 'Beginner';
+  return 'All';
+};
             <option value="Endgame">Endgame Bosses</option>
             <option value="Mid-Game">Mid-Game Bosses</option>
             <option value="Beginner">Beginner / Slayer</option>
