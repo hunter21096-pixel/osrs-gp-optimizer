@@ -2112,25 +2112,43 @@
 
   async function poll() {
     try {
-      const res = await fetch('/api/state', { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const live = await res.json();
-      state = {
-        ...state,
-        ...live,
-        items: { ...FALLBACK_ITEMS, ...(live?.items || {}) },
-        recipes: (Array.isArray(live?.recipes) && live.recipes.length) ? live.recipes : FALLBACK_RECIPES,
-        pvmMethods: (Array.isArray(live?.pvmMethods) && live.pvmMethods.length) ? live.pvmMethods : FALLBACK_PVM_METHODS
-      };
-    } catch (_) {
-      state = {
-        ...state,
-        items: state?.items || FALLBACK_ITEMS,
-        recipes: state?.recipes || FALLBACK_RECIPES,
-        pvmMethods: state?.pvmMethods || FALLBACK_PVM_METHODS
-      };
-    }
-    render();
+    const mergePvmMethods = (incoming) => {
+      const base = Array.isArray(FALLBACK_PVM_METHODS) ? FALLBACK_PVM_METHODS : [];
+      if (!Array.isArray(incoming) || !incoming.length) return base;
+      const seen = new Set(incoming.map((m) => normalizeText(m?.name)));
+      const missingFallback = base.filter((m) => !seen.has(normalizeText(m?.name)));
+      return [...incoming, ...missingFallback];
+    };
+
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const live = await res.json();
+    state = {
+      ...state,
+      ...live,
+      items: { ...FALLBACK_ITEMS, ...(live?.items || {}) },
+      recipes: (Array.isArray(live?.recipes) && live.recipes.length) ? live.recipes : FALLBACK_RECIPES,
+      pvmMethods: mergePvmMethods(live?.pvmMethods)
+    };
+  } catch (_) {
+    const mergePvmMethods = (incoming) => {
+      const base = Array.isArray(FALLBACK_PVM_METHODS) ? FALLBACK_PVM_METHODS : [];
+      if (!Array.isArray(incoming) || !incoming.length) return base;
+      const seen = new Set(incoming.map((m) => normalizeText(m?.name)));
+      const missingFallback = base.filter((m) => !seen.has(normalizeText(m?.name)));
+      return [...incoming, ...missingFallback];
+    };
+
+    state = {
+      ...state,
+      items: state?.items || FALLBACK_ITEMS,
+      recipes: state?.recipes || FALLBACK_RECIPES,
+      pvmMethods: mergePvmMethods(state?.pvmMethods)
+    };
+  }
+  syncTierSelectDom(pvmTier);
+  render();
+}
   }
 
   async function triggerRefresh() {
