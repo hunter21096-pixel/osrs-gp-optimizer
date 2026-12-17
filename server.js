@@ -1641,9 +1641,13 @@
 
   function renderPvm() {
     const itemsMap = state?.items || FALLBACK_ITEMS;
-    const list = (Array.isArray(state?.pvmMethods) && state.pvmMethods.length)
-      ? state.pvmMethods
-      : FALLBACK_PVM_METHODS;
+    const list = (() => {
+  const base = Array.isArray(FALLBACK_PVM_METHODS) ? FALLBACK_PVM_METHODS : [];
+  if (!Array.isArray(state?.pvmMethods) || !state.pvmMethods.length) return base;
+  const seen = new Set(state.pvmMethods.map((m) => normalizeText(m?.name)));
+  const missingFallback = base.filter((m) => !seen.has(normalizeText(m?.name)));
+  return [...state.pvmMethods, ...missingFallback];
+})();
     const tierFilter = normalizeTierChoice(pvmTier);
     pvmTier = tierFilter;
     syncTierSelectDom(tierFilter);
